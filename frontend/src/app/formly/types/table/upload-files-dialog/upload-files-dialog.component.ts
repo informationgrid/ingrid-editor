@@ -195,10 +195,10 @@ export class UploadFilesDialogComponent implements OnInit, OnDestroy {
         }),
     )
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         catchError((error) => this.handleExtractError(error)),
         filter((result) => result),
         map(UploadFilesDialogComponent.convertExtractResponse),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((allFiles) => {
         this.dlgRef.close(allFiles);

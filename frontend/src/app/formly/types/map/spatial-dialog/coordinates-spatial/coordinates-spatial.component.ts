@@ -80,11 +80,11 @@ export class CoordinatesSpatialComponent
   ngOnInit(): void {
     this.form.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         debounceTime(300),
         tap(() => this.removeBoundingBoxes()),
         filter((value) => this.coordinatesValid(value)),
         tap((value) => this.drawCoordinates(value)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }

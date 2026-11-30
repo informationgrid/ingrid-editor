@@ -19,10 +19,11 @@
  */
 import {
   Component,
+  DoCheck,
   DestroyRef,
+  ChangeDetectorRef,
   inject,
   OnInit,
-  signal,
   ChangeDetectionStrategy,
 } from "@angular/core";
 import {
@@ -34,6 +35,7 @@ import {
   FormlyFieldProps,
   FormlyValidationMessage,
 } from "@ngx-formly/core";
+import { FormArray } from "@angular/forms";
 import {
   CdkDrag,
   CdkDragDrop,
@@ -41,8 +43,7 @@ import {
   CdkDropList,
   moveItemInArray,
 } from "@angular/cdk/drag-drop";
-import { clone, groupByWithIndexReference } from "../../../shared/utils";
-import { debounceTime, startWith, tap } from "rxjs/operators";
+import { clone } from "../../../shared/utils";
 import { FormErrorComponent } from "../../../+form/form-shared/ige-form-error/form-error.component";
 import { MatIcon } from "@angular/material/icon";
 import { MatTooltip } from "@angular/material/tooltip";
@@ -64,6 +65,13 @@ export interface RepeatProps extends FormlyFieldProps {
   canRemove: (id: number) => boolean;
 }
 
+interface GroupedField {
+  key: string;
+  entries: { field: FormlyFieldConfig; index: number }[];
+}
+
+const builtTypes = new WeakMap<FormlyFieldConfig, string | undefined>();
+
 @Component({
   selector: "ige-repeat",
   templateUrl: "./repeat.component.html",
@@ -84,14 +92,18 @@ export interface RepeatProps extends FormlyFieldProps {
 })
 export class RepeatComponent
   extends FieldArrayType<FieldTypeConfig<RepeatProps>>
-  implements OnInit
+  implements OnInit, DoCheck
 {
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   canBeDragged = false;
 
-  groupedFields: { [key: string]: number[] };
-  groupedFieldsKeys = signal<string[]>([]);
+  groupedFields: GroupedField[] = [];
+  private groupedEntries: {
+    field: FormlyFieldConfig;
+    type: string;
+  }[] = [];
   menuSections: any;
 
   ngOnInit(): void {
@@ -101,14 +113,17 @@ export class RepeatComponent
         return res;
       }, {}) ?? null;
 
+    this.createGroupedFields();
+    this.updateDragState();
+
     this.formControl.valueChanges
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        startWith(this.formControl.value as any[]),
-        debounceTime(0),
-        tap((value) => this.createGroupedFields(value)),
-      )
-      .subscribe((value) => this.updateDragState(value));
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.cdr.markForCheck());
+  }
+
+  ngDoCheck(): void {
+    this.createGroupedFields();
+    this.updateDragState();
   }
 
   drop(event: CdkDragDrop<FormlyFieldConfig>) {
@@ -123,7 +138,7 @@ export class RepeatComponent
       this.field.fieldGroup[i].key = `${i}`;
     }
     this.options.build(this.field);
-    this.createGroupedFields(this.formControl.value);
+    this.createGroupedFields();
   }
 
   onPopulate(field: FieldTypeConfig<RepeatProps>) {
@@ -132,14 +147,36 @@ export class RepeatComponent
       return;
     }
 
-    const initialLength = field.fieldGroup?.length ?? 0;
+    field.fieldGroup = field.fieldGroup ?? [];
+    const firstChangedEntry = field.fieldGroup.findIndex(
+      (entry, index) => builtTypes.get(entry) !== field.model?.[index]?._type,
+    );
+
+    if (firstChangedEntry !== -1) {
+      const formArray = field.formControl as unknown as FormArray | undefined;
+      for (let i = field.fieldGroup.length - 1; i >= firstChangedEntry; i--) {
+        const entry = field.fieldGroup[i];
+        field.fieldGroup.splice(i, 1);
+        const controlIndex =
+          formArray?.controls.indexOf(entry.formControl) ?? -1;
+        if (formArray && controlIndex !== -1) {
+          const control = formArray.at(controlIndex);
+          formArray.removeAt(controlIndex, { emitEvent: false });
+          control.setParent(null);
+        }
+      }
+    }
+
+    const initialLength = field.fieldGroup.length;
     super.onPopulate(field);
 
     const length = field.model ? field.model.length : 0;
 
     for (let i = initialLength; i < length; i++) {
-      const fields = this.getFieldsFromModelType(field, field.model[i]._type);
+      const type = field.model[i]?._type;
+      const fields = this.getFieldsFromModelType(field, type);
       field.fieldGroup[i] = { ...clone(fields), key: `${i}` };
+      builtTypes.set(field.fieldGroup[i], type);
     }
   }
 
@@ -158,20 +195,41 @@ export class RepeatComponent
     }
   }
 
-  private updateDragState(value: any) {
+  private updateDragState() {
     this.canBeDragged =
       this.formControl.enabled &&
       !this.field.props.menuOptions &&
       !this.props.noDrag &&
-      value?.length > 1;
+      this.formControl.value?.length > 1;
   }
 
-  private createGroupedFields(value: any[]) {
-    this.groupedFields = groupByWithIndexReference(
-      value,
-      (i) => i?._type ?? "none",
-    );
-    this.groupedFieldsKeys.set(Object.keys(this.groupedFields));
+  private createGroupedFields() {
+    const entries = (this.field.fieldGroup ?? []).map((field, index) => ({
+      field,
+      type: this.model?.[index]?._type ?? "none",
+    }));
+    if (
+      entries.length === this.groupedEntries.length &&
+      entries.every(
+        (entry, index) =>
+          entry.field === this.groupedEntries[index].field &&
+          entry.type === this.groupedEntries[index].type,
+      )
+    ) {
+      return;
+    }
+
+    this.groupedEntries = entries;
+    const groups = new Map<string, GroupedField>();
+    entries.forEach(({ field, type }, index) => {
+      let group = groups.get(type);
+      if (!group) {
+        group = { key: type, entries: [] };
+        groups.set(type, group);
+      }
+      group.entries.push({ field, index });
+    });
+    this.groupedFields = [...groups.values()];
   }
 
   protected removeItem(index: number) {

@@ -116,10 +116,10 @@ export class SelectCswRecordDialog implements OnInit {
   ngOnInit(): void {
     this.urlControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         debounceTime(500),
         filter((_) => this.urlControl.valid),
         tap((_) => this.phase.set("analyzing")),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((url) => this.analyzeUrl(url));
   }

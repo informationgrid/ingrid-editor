@@ -106,12 +106,12 @@ export class AddressTypeComponent
   ngOnInit(): void {
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(this.formControl.value as AddressRef[]),
         debounceTime(0),
         distinctUntilChanged((a: AddressRef[], b: AddressRef[]) =>
           this.compareAddressRefs(a, b),
         ),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((value) => this.prepareAddressCards(value));
 
@@ -121,9 +121,9 @@ export class AddressTypeComponent
     // in case they have changed, like address state or data
     this.documentService.reload$
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         filter((info) => info.forAddress === false),
         map((item) => item.uuid),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
         this.resolvedAddresses.set([]);
@@ -187,16 +187,15 @@ export class AddressTypeComponent
   }
 
   drop(event: CdkDragDrop<FormlyFieldConfig>) {
-    moveItemInArray(
-      this.formControl.value,
-      event.previousIndex,
-      event.currentIndex,
-    );
+    const addresses = [...(this.formControl.value ?? [])];
+    moveItemInArray(addresses, event.previousIndex, event.currentIndex);
     // also update address in template
     this.resolvedAddresses.update((value) => {
-      moveItemInArray(value, event.previousIndex, event.currentIndex);
-      return value;
+      const copy = [...value];
+      moveItemInArray(copy, event.previousIndex, event.currentIndex);
+      return copy;
     });
+    this.updateFormControl(addresses);
   }
 
   private removeDuplicates(values: AddressRef[]) {

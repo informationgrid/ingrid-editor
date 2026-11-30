@@ -88,4 +88,22 @@ describe("Document Type", () => {
       doctype.fields[initialFieldLength + 1].fieldGroup[0].props.hasContextHelp,
     ).toBeTruthy();
   });
+
+  it("returns fresh field definitions for each form", () => {
+    const firstFields = doctype.getFields();
+    const secondFields = doctype.getFields();
+    const masterNestedField = doctype.fields.find(
+      (field) => field.fieldGroup?.length,
+    );
+    const copiedNestedField = firstFields.find(
+      (field) => field.fieldGroup?.length,
+    );
+
+    expect(firstFields).not.toBe(doctype.fields);
+    expect(firstFields).not.toBe(secondFields);
+    expect(firstFields[0]).not.toBe(doctype.fields[0]);
+    expect(copiedNestedField.fieldGroup[0]).not.toBe(
+      masterNestedField.fieldGroup[0],
+    );
+  });
 });

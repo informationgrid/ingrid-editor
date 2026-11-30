@@ -472,28 +472,22 @@ export class DynamicFormComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     try {
-      if (this.needDoctypeSwitch(doctype)) {
+      const doctypeSwitch = this.needDoctypeSwitch(doctype);
+      if (doctypeSwitch) {
         this.handleDoctypeSwitch(doctype);
         // make sure to create a new form to prevent data coming from another
         // form type into the new form
         this.createNewForm();
-
-        // make sure to reset the model before detecting changes, so that the old
-        // data is not included in the new form
-        // @ts-ignore
-        this.model = {};
         this.formInfoModel.set(null);
-
-        // do change detection to update formly component with new fields and form
-        // THIS IS IMPORTANT OTHERWISE FORM DATA CAN BE CORRUPTED
-        this.cdr.detectChanges();
+        this.model = data.document;
+      } else {
+        this.formOptions.resetModel(data.document);
       }
 
-      this.formOptions.resetModel(data.document);
-      this.model = data.document;
       this.prepareForm(data.metadata.hasWritePermission && !this.readonly);
 
       this.formInfoModel.set({ ...this.model });
+      this.cdr.markForCheck();
 
       this.documentService.setDocLoadingState(false);
     } catch (ex: any) {

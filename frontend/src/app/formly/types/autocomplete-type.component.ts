@@ -114,7 +114,6 @@ export class AutocompleteTypeComponent
       : this.props.dynamicCodelistId?.();
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(<string>this.formControl.value ?? ""),
         debounceTime(0),
         map((value) => {
@@ -147,6 +146,7 @@ export class AutocompleteTypeComponent
           return this.filterParameterByName(name);
         }),
         filter((value) => value !== null),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((values) => this.filteredOptions.set(values));
 
@@ -156,10 +156,10 @@ export class AutocompleteTypeComponent
     }
     options
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         filter((data) => data !== undefined),
         // take(1),
         tap((data) => this.initInputListener(data)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }

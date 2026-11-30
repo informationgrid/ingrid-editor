@@ -77,9 +77,9 @@ export class UploadTypeComponent
 
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         distinctUntilChanged(),
         map((value) => this.mapStringValue(value)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((value) => (this.upload = value || this.defaultValue));
 

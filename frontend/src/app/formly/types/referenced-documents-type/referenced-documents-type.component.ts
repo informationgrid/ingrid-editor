@@ -110,8 +110,8 @@ export class ReferencedDocumentsTypeComponent
     this.isLoading.set(false);
 
     const reloadEvent = this.documentService.reload$.pipe(
-      takeUntilDestroyed(this.destroyRef),
       map((item) => item.uuid),
+      takeUntilDestroyed(this.destroyRef),
     );
 
     reloadEvent

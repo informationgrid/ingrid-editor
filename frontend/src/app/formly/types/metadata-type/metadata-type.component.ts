@@ -41,6 +41,7 @@ import {
   FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
+  ValidatorFn,
 } from "@angular/forms";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { debounceTime, distinctUntilChanged, startWith } from "rxjs/operators";
@@ -125,6 +126,7 @@ export class MetadataTypeComponent
 
   displayedOptions = signal<MetadataOption[]>([]);
   private previousValue: any;
+  private metadataValidator: ValidatorFn;
   showShort: boolean = true;
   hasOptionsSelected: boolean;
 
@@ -143,9 +145,9 @@ export class MetadataTypeComponent
     this.initForm();
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(this.formControl.value),
         debounceTime(10),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((value) => {
         const data = value ?? {};
@@ -159,8 +161,8 @@ export class MetadataTypeComponent
       });
     this.aForm.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((data) => {
         this.previousValue = this.formControl.value;
@@ -168,17 +170,19 @@ export class MetadataTypeComponent
         this.props?.change?.(this.field, this.previousValue);
       });
 
-    this.formControl.addValidators(
-      (_control: AbstractControl): ValidationErrors | null => {
-        if (this.aForm.invalid) return { required: true };
-        return null;
-      },
-    );
+    this.metadataValidator = (
+      _control: AbstractControl,
+    ): ValidationErrors | null =>
+      this.aForm.invalid ? { required: true } : null;
+    this.formControl.addValidators(this.metadataValidator);
   }
 
   ngOnDestroy() {
     super.ngOnDestroy();
-    this.formControl?.clearValidators();
+    if (this.formControl && this.metadataValidator) {
+      this.formControl.removeValidators(this.metadataValidator);
+      this.formControl.updateValueAndValidity({ emitEvent: false });
+    }
   }
 
   private hasValue(data: any) {

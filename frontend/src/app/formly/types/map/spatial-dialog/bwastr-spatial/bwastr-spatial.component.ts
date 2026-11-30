@@ -122,11 +122,11 @@ export class BwastrSpatialComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.searchInput.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef), debounceTime(500))
+      .pipe(debounceTime(500), takeUntilDestroyed(this.destroyRef))
       .subscribe((query) => this.searchLocation(query));
 
     this.limitForm.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef), debounceTime(300))
+      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.updateSection());
 
     if (this.value.bwastr) {

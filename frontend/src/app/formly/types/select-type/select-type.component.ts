@@ -119,10 +119,10 @@ export class SelectTypeComponent
 
     combineLatest([this.formControl.valueChanges, this.optionsLoaded$])
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         debounceTime(0),
         filter(([, ready]) => ready),
         tap(([value]) => this.updateSelectField(value)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
 
@@ -132,7 +132,6 @@ export class SelectTypeComponent
     }
     options
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         filter((data) => data !== undefined && data.length > 0),
         // take(1),
         map((options) =>
@@ -148,9 +147,11 @@ export class SelectTypeComponent
           let value = this.formControl.value;
           if (!value && this.props.useFirstValueInitially) {
             this.formControl.setValue(this.filteredOptions()[0].key);
+            value = this.formControl.value;
           }
           this.updateSelectField(value);
         }),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }

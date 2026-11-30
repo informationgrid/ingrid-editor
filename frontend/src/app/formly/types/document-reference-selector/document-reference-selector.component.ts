@@ -89,9 +89,9 @@ export class DocumentReferenceSelectorComponent
   ngOnInit() {
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(<any[]>this.formControl.value || <any>this.formControl.value),
         debounceTime(10),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((_) => this.buildModel());
   }
@@ -168,26 +168,25 @@ export class DocumentReferenceSelectorComponent
   private updateValue(item: any, index?: number) {
     if (this.allowMultiSelect()) {
       const isNotNew = index >= 0;
-      let docArray: any[] = this.formControl.value;
+      const docArray: any[] = [...(this.formControl.value ?? [])];
       if (isNotNew) {
         docArray.splice(index, 1, item);
       } else {
         docArray.push(item);
       }
-      setTimeout(() => this.formControl.setValue(docArray));
+      this.formControl.setValue(docArray);
     } else {
-      setTimeout(() =>
-        this.formControl.setValue(
-          item.isExternalRef
-            ? {
-                title: item.title,
-                uuid: item.uuid,
-                isExternalRef: true,
-              }
-            : item.uuid,
-        ),
+      this.formControl.setValue(
+        item.isExternalRef
+          ? {
+              title: item.title,
+              uuid: item.uuid,
+              isExternalRef: true,
+            }
+          : item.uuid,
       );
     }
+    this.formControl.markAsDirty();
     this.props.change?.(this.field);
   }
 
@@ -236,12 +235,12 @@ export class DocumentReferenceSelectorComponent
 
   removeItem(index: number, event: MouseEvent) {
     event.stopImmediatePropagation();
-    this.myModel.splice(index, 1);
-    this.props.change?.(this.field, event);
-    if (this.myModel.length == 0) {
+    const newModel = [...(this.myModel ?? [])];
+    newModel.splice(index, 1);
+    if (newModel.length == 0) {
       this.formControl.setValue(this.allowMultiSelect() ? [] : null);
     } else {
-      const newJson = this.myModel.map(
+      const newJson = newModel.map(
         (item: any) =>
           <DocumentReference>{
             title: item.isExternalRef ? item.title : undefined,
@@ -249,8 +248,11 @@ export class DocumentReferenceSelectorComponent
             isExternalRef: item.isExternalRef ?? false,
           },
       );
-      setTimeout(() => this.formControl.setValue(newJson));
+      this.formControl.setValue(newJson);
     }
+    this.formControl.markAsDirty();
+    this.props.change?.(this.field, event);
+    this.myModel = newModel;
   }
 
   async openReference(item: DocumentAbstract | DocumentReference) {

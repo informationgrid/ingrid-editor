@@ -156,10 +156,10 @@ export class LeafletTypeComponent
       this.formControl.valueChanges
         .pipe(
           startWith(this.formControl.value),
-          takeUntilDestroyed(this.destroyRef),
           debounceTime(0),
           distinctUntilChanged(),
           switchMap((value) => this.updateBoundingBoxObservable(value || [])),
+          takeUntilDestroyed(this.destroyRef),
         )
         .subscribe();
     } catch (e: any) {
@@ -177,6 +177,8 @@ export class LeafletTypeComponent
   private updateBoundingBoxObservable(
     locations: SpatialLocation[],
   ): Observable<any> {
+    if (!this.leafletReference) return of([]);
+
     this.updateLocations([]);
     this.leafletService.removeDrawnBoundingBoxes(
       this.leafletReference,

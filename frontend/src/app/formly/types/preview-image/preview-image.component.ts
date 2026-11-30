@@ -144,7 +144,6 @@ export class PreviewImageComponent extends FieldArrayType implements OnInit {
     this.additionalSelectors = this.props.additionalSelectors ?? [];
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(this.formControl.value),
         debounceTime(100),
         distinctUntilChanged((a: any[], b: any[]) => {
@@ -157,6 +156,7 @@ export class PreviewImageComponent extends FieldArrayType implements OnInit {
           // we do not start to access the previous images
           this.imageLinks.set([]);
         }),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((value) => this.createImageLinkUris(value));
   }

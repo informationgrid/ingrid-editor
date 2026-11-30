@@ -100,7 +100,7 @@ export abstract class BaseDoctype extends FormFieldHelper implements Doctype {
   abstract documentFields(): FormlyFieldConfig[];
 
   getFields(): FormlyFieldConfig[] {
-    return this.fields;
+    return clone(this.fields);
   }
 
   /**

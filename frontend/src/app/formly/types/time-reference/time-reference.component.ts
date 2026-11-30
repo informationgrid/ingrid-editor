@@ -21,6 +21,7 @@ import {
   Component,
   DestroyRef,
   inject,
+  OnDestroy,
   OnInit,
   signal,
   ChangeDetectionStrategy,
@@ -30,6 +31,7 @@ import {
   FormGroup,
   ReactiveFormsModule,
   Validators,
+  ValidatorFn,
 } from "@angular/forms";
 import { FieldType } from "@ngx-formly/material/form-field";
 import { FieldTypeConfig, FormlyFieldProps } from "@ngx-formly/core";
@@ -103,9 +105,10 @@ interface TimeReferenceProps extends FormlyFieldProps {
 })
 export class TimeReferenceComponent
   extends FieldType<FieldTypeConfig<TimeReferenceProps>>
-  implements OnInit
+  implements OnInit, OnDestroy
 {
   private destroyRef = inject(DestroyRef);
+  private temporalValidator: ValidatorFn;
 
   protected readonly showTimepicker = signal<boolean>(false);
   protected readonly showTimezone = signal<boolean>(false);
@@ -149,7 +152,10 @@ export class TimeReferenceComponent
 
     // reflect external Formly control changes into inner form
     this.formControl?.valueChanges
-      .pipe(startWith(this.formControl.value))
+      .pipe(
+        startWith(this.formControl.value),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe((value) => {
         const next = { ...defaults, ...this.mapForForm(value) };
         this.temporalForm.patchValue(next, { emitEvent: false });
@@ -159,16 +165,19 @@ export class TimeReferenceComponent
 
     // reflect internal form changes into Formly control
     this.temporalForm.valueChanges
-      .pipe(map((value) => this.mapForBackend(value)))
+      .pipe(
+        map((value) => this.mapForBackend(value)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe((value) => {
         this.formControl?.patchValue(value);
         this.formControl?.markAsDirty();
         this.formControl?.markAsTouched();
       });
 
-    this.formControl.addValidators((_) => {
-      return this.temporalForm.valid ? null : { someError: true };
-    });
+    this.temporalValidator = () =>
+      this.temporalForm.valid ? null : { someError: true };
+    this.formControl.addValidators(this.temporalValidator);
 
     this.filterCtrl.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -184,6 +193,14 @@ export class TimeReferenceComponent
           this.handleDisabledStates(this.temporalForm.value);
         }
       });
+  }
+
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
+    if (this.formControl && this.temporalValidator) {
+      this.formControl.removeValidators(this.temporalValidator);
+      this.formControl.updateValueAndValidity({ emitEvent: false });
+    }
   }
 
   private mapForForm(value: any) {

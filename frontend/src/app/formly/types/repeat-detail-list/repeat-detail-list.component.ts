@@ -98,9 +98,9 @@ export class RepeatDetailListComponent
   ngOnInit(): void {
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(this.formControl.value),
         debounceTime(0),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((items) => this.previewItems.set(items));
   }

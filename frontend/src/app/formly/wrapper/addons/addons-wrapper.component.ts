@@ -48,7 +48,7 @@ export class AddonsWrapperComponent
     const matPrefix = this.matPrefix();
     if (matPrefix) {
       if (this.props?.addonLeft?.icon != undefined) {
-        this.props.prefix = this.matSuffix();
+        this.props.prefix = matPrefix;
       } else {
         this.props.textPrefix = matPrefix;
       }

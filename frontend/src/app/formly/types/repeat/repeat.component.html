@@ -10,18 +10,18 @@
 }
 
 <div [attr.data-cy]="'repeat-' + key">
-    @for (key of groupedFieldsKeys(); track key) {
+    @for (group of groupedFields; track group.key) {
         <div
             cdkDropList
             cdkDropListOrientation="vertical"
             (cdkDropListDropped)="drop($event)"
         >
-            @if (menuSections && key !== "none") {
+            @if (menuSections && group.key !== "none") {
                 <div class="section-title">
-                    {{ menuSections[key] }}
+                    {{ menuSections[group.key] }}
                 </div>
             }
-            @for (fieldRef of groupedFields[key]; track fieldRef) {
+            @for (entry of group.entries; track entry.field) {
                 <div
                     class="flex-row"
                     cdkDrag
@@ -35,22 +35,22 @@
                         </mat-icon>
                     }
                     <formly-field
-                        [field]="field.fieldGroup[fieldRef]"
+                        [field]="entry.field"
                         class="flex-1"
-                        [attr.data-cy]="fieldRef"
+                        [attr.data-cy]="entry.index"
                     ></formly-field>
                     @if (formControl.enabled) {
                         <button
                             data-cy="btn-remove"
                             [disabled]="
                                 props.minLength &&
-                                groupedFields[key].length <= props.minLength
+                                group.entries.length <= props.minLength
                             "
                             mat-icon-button
                             class="close"
                             type="button"
                             aria-label="Löschen"
-                            (click)="removeItem(fieldRef)"
+                            (click)="removeItem(entry.index)"
                         >
                             <mat-icon
                                 class="gray"
@@ -78,9 +78,9 @@
         [showRequiredError]="
             showError && formControl.invalid && formControl.errors?.required
         "
-        [showTitle]="groupedFieldsKeys().length == 0 || !!props.addButtonTitle"
+        [showTitle]="groupedFields.length == 0 || !!props.addButtonTitle"
         [matTooltip]="
-            groupedFieldsKeys().length == 0 || !!props.addButtonTitle
+            groupedFields.length == 0 || !!props.addButtonTitle
                 ? undefined
                 : 'Hinzufügen'
         "

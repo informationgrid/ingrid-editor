@@ -281,10 +281,10 @@ export class RepeatListComponent
     if (this.props.options instanceof Observable) {
       this.props.options
         .pipe(
-          takeUntilDestroyed(this.destroyRef),
           filter((data) => data !== undefined),
           // take(1),
           tap((data) => this.updateOptions(data)),
+          takeUntilDestroyed(this.destroyRef),
         )
         .subscribe();
     } else {
@@ -329,7 +329,7 @@ export class RepeatListComponent
     }
 
     this.formControl.statusChanges
-      .pipe(takeUntilDestroyed(this.destroyRef), distinctUntilChanged())
+      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe((status) => {
         status === "DISABLED"
           ? this.inputControl.disable()
@@ -444,11 +444,11 @@ export class RepeatListComponent
   private handleRestCall() {
     this.inputControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(""),
         debounceTime(300),
         tap(() => this.formControl.updateValueAndValidity()),
         filter((query) => query?.length > 1),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((query) => this.search(query));
   }
@@ -462,12 +462,12 @@ export class RepeatListComponent
       this.manualUpdate.asObservable(),
     )
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(""),
         debounceTime(0),
         filter((value) => value !== undefined && value !== null),
         map((value) => this._filter(value)),
         tap((value) => this._markSelected(value)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((value) => this.filteredOptions.set(value));
   }

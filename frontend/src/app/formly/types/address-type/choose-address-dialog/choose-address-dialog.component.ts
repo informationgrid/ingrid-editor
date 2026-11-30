@@ -133,13 +133,13 @@ export class ChooseAddressDialogComponent implements OnInit, OnDestroy {
     this.typeSelectionEnabled.set(!(this.data.allowedTypes?.length === 1));
     this.codelists$
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         map((item) => item[this.addressTypeCodelistId]),
         map((codelist) => CodelistService.mapToSelect(codelist)),
         tap((items) => {
           this.availableReferenceTypes = this.prepareReferenceTypes(items);
           this.updateTypes();
         }),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
 

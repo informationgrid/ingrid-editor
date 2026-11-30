@@ -104,7 +104,7 @@ export class DateRangeTypeComponent
     ]);
 
     this.formControl.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef), debounceTime(0))
+      .pipe(debounceTime(0), takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
         this.rangeFormGroup.setValue(
           value ?? {

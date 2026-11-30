@@ -74,10 +74,10 @@ export class UvpSectionsComponent extends FieldArrayType implements OnInit {
   ngOnInit(): void {
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         debounceTime(100),
         startWith(this.formControl.value),
         map((values) => this.getLabelFromSections(values)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((value) => this.formService.setAdditionalSections(value));
 

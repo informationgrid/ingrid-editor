@@ -81,9 +81,9 @@ export class UnitInputComponent
 
       this.field.fieldGroup[1].formControl.valueChanges
         .pipe(
-          takeUntilDestroyed(this.destroyRef),
           startWith(unitValue),
           debounceTime(0),
+          takeUntilDestroyed(this.destroyRef),
         )
         .subscribe((value: BackendOption) => {
           this.updateUnit(
@@ -93,7 +93,7 @@ export class UnitInputComponent
         });
 
       this.field.fieldGroup[0].formControl.valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef), debounceTime(0))
+        .pipe(debounceTime(0), takeUntilDestroyed(this.destroyRef))
         .subscribe((value: string) => {
           const unitControl = this.field.fieldGroup[1].formControl;
           if (unitControl.value === undefined) {

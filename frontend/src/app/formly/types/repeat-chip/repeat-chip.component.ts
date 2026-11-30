@@ -147,9 +147,9 @@ export class RepeatChipComponent extends FieldArrayType implements OnInit {
       this.type = "object";
       this.inputControl.valueChanges
         .pipe(
-          takeUntilDestroyed(this.destroyRef),
           startWith(""),
           debounceTime(300),
+          takeUntilDestroyed(this.destroyRef),
         )
         .subscribe((query) => this.search(query));
     }

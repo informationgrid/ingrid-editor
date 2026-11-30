@@ -109,11 +109,11 @@ export class FreeSpatialComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.searchInput.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef), debounceTime(500))
+      .pipe(debounceTime(500), takeUntilDestroyed(this.destroyRef))
       .subscribe((query) => this.searchLocation(query));
 
     this.arsControl.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef), debounceTime(500))
+      .pipe(debounceTime(500), takeUntilDestroyed(this.destroyRef))
       .subscribe((ars) => (this.value().ars = ars));
 
     const value = this.value();

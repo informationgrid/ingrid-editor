@@ -180,11 +180,11 @@ export class TableTypeComponent
 
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(this.formControl.value),
         // distinctUntilChanged(),
         debounceTime(0),
         tap((value) => this.prepareFormattedValues(value)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((value) => {
         this.dataSource.set(new MatTableDataSource<any>(value || []));

@@ -115,9 +115,9 @@ export class DocumentReferenceTypeComponent
     this.onlyInternalRefs.set(this.props.onlyInternalRefs);
     this.formControl.valueChanges
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
         startWith(<any[]>this.formControl.value),
         debounceTime(10),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((_) => this.buildModel());
   }

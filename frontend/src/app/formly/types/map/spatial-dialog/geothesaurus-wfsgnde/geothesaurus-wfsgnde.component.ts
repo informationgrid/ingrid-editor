@@ -93,7 +93,7 @@ export class GeothesaurusWfsgndeComponent implements OnInit {
 
   ngOnInit(): void {
     this.searchInput.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef), debounceTime(500))
+      .pipe(debounceTime(500), takeUntilDestroyed(this.destroyRef))
       .subscribe((query) => this.searchLocation(query));
 
     const value = this.value();
