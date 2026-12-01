@@ -36,8 +36,49 @@ class GemetThesaurusTest :
         val thesaurus = spyk(SNSGemetThesaurus())
 
         every {
-            thesaurus.sendRequest(any(), match { it.contains("language=en") })
-        } returns """{"preferredLabel": {"string": "wood"}}"""
+            thesaurus.sendRequest(any(), any())
+        } answers {
+            throw IllegalStateException("Unexpected GEMET request: ${secondArg<String>()}")
+        }
+
+        every {
+            thesaurus.sendRequest(any(), match { it.contains("search_mode=0") })
+        } returns """[{"uri":"http://www.eionet.europa.eu/gemet/concept/9349","preferredLabel":{"string":"Wald"}}]"""
+
+        every {
+            thesaurus.sendRequest(any(), match { it.contains("search_mode=3") })
+        } returns """[
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9349","preferredLabel":{"string":"Wald"}},
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9350","preferredLabel":{"string":"Waldgebiet"}},
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9351","preferredLabel":{"string":"Waldfläche"}},
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9352","preferredLabel":{"string":"Waldökosystem"}},
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9353","preferredLabel":{"string":"Waldschutz"}},
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9354","preferredLabel":{"string":"Waldbrand"}},
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9355","preferredLabel":{"string":"Waldweg"}},
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9356","preferredLabel":{"string":"Waldtier"}},
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9357","preferredLabel":{"string":"Waldpflanze"}},
+            {"uri":"http://www.eionet.europa.eu/gemet/concept/9358","preferredLabel":{"string":"Waldwirtschaft"}}
+        ]"""
+
+        val englishLabels = mapOf(
+            "http://www.eionet.europa.eu/gemet/concept/9349" to "wood",
+            "http://www.eionet.europa.eu/gemet/concept/9350" to "forest area",
+            "http://www.eionet.europa.eu/gemet/concept/9351" to "forest surface",
+            "http://www.eionet.europa.eu/gemet/concept/9352" to "forest ecosystem",
+            "http://www.eionet.europa.eu/gemet/concept/9353" to "forest protection",
+            "http://www.eionet.europa.eu/gemet/concept/9354" to "forest fire",
+            "http://www.eionet.europa.eu/gemet/concept/9355" to "forest path",
+            "http://www.eionet.europa.eu/gemet/concept/9356" to "forest animal",
+            "http://www.eionet.europa.eu/gemet/concept/9357" to "forest plant",
+            "http://www.eionet.europa.eu/gemet/concept/9358" to "forest management",
+        )
+        every {
+            thesaurus.sendRequest(any(), match { it.contains("/getConcept?") && it.contains("language=en") })
+        } answers {
+            val uri = secondArg<String>().substringAfter("concept_uri=").substringBefore("&")
+            val label = englishLabels[uri] ?: error("Unexpected GEMET concept URI: $uri")
+            """{"preferredLabel":{"string":"$label"}}"""
+        }
 
         should("return an empty list when search with empty string") {
             thesaurus.search("", searchOptions) shouldBe emptyList()
