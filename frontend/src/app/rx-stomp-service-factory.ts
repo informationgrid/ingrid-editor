@@ -35,6 +35,5 @@ export function rxStompServiceFactory(configService: ConfigService) {
 
   const rxStomp = new RxStompService();
   rxStomp.configure(igeStompConfig);
-  rxStomp.activate();
   return rxStomp;
 }

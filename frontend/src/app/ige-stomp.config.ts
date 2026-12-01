@@ -29,8 +29,8 @@ export const igeStompConfig: RxStompConfig = {
 
   // How often to heartbeat?
   // Interval in milliseconds, set to 0 to disable
-  heartbeatIncoming: 0, // Typical value 0 - disabled
-  heartbeatOutgoing: 20000, // Typical value 20000 - every 20 seconds
+  heartbeatIncoming: 25000,
+  heartbeatOutgoing: 25000,
 
   // Wait in milliseconds before attempting auto reconnect
   // Set to 0 to disable

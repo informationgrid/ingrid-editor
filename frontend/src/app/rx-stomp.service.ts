@@ -18,13 +18,62 @@
  * limitations under the Licence.
  */
 import { Injectable } from "@angular/core";
-import { RxStomp } from "@stomp/rx-stomp";
+import { IWatchParams, RxStomp } from "@stomp/rx-stomp";
+import { IMessage, StompHeaders } from "@stomp/stompjs";
+import { defer, Observable } from "rxjs";
+import { finalize } from "rxjs/operators";
 
 @Injectable({
   providedIn: "root",
 })
 export class RxStompService extends RxStomp {
+  private activeWatchCount = 0;
+  private disconnectTimeout?: ReturnType<typeof setTimeout>;
+  private readonly disconnectGracePeriod = 10000;
+
   constructor() {
     super();
+  }
+
+  override watch(
+    destination: string,
+    headers?: StompHeaders,
+  ): Observable<IMessage>;
+  override watch(options: IWatchParams): Observable<IMessage>;
+  override watch(
+    destination: string | IWatchParams,
+    headers?: StompHeaders,
+  ): Observable<IMessage> {
+    return defer(() => {
+      this.acquireWatch();
+      const messages =
+        typeof destination === "string"
+          ? super.watch(destination, headers)
+          : super.watch(destination);
+      return messages.pipe(finalize(() => this.releaseWatch()));
+    });
+  }
+
+  private acquireWatch() {
+    if (this.disconnectTimeout) {
+      clearTimeout(this.disconnectTimeout);
+      this.disconnectTimeout = undefined;
+    }
+
+    if (this.activeWatchCount === 0 && !this.active) {
+      this.activate();
+    }
+    this.activeWatchCount++;
+  }
+
+  private releaseWatch() {
+    this.activeWatchCount--;
+    if (this.activeWatchCount === 0) {
+      this.disconnectTimeout = setTimeout(() => {
+        if (this.activeWatchCount === 0) {
+          this.deactivate();
+        }
+      }, this.disconnectGracePeriod);
+    }
   }
 }
