@@ -1810,8 +1810,10 @@ export abstract class IngridShared extends BaseDoctype {
                 !field.form.value.properties?.isOpenData ||
                 ctrl.value?.some((row: any) => row.type?.key === "9990") || // one reference of type "Datendownload"
                 field.form.value.fileReferences?.length > 0, // or one item in "Dateien"
-              message:
-                "Bei aktivierter 'Open Data'-Checkbox muss mindestens ein Link vom Typ 'Datendownload' angegeben sein ODER eine Datei im Abschnitt 'Dateien' hochgeladen werden.",
+              message: (_error: any, field: FormlyFieldConfig) =>
+                field.form?.get("fileReferences")
+                  ? "Bei aktivierter 'Open Data'-Checkbox muss mindestens ein Link vom Typ 'Datendownload' angegeben sein ODER eine Datei im Abschnitt 'Dateien' hochgeladen werden."
+                  : "Bei aktivierter 'Open Data'-Checkbox muss mindestens ein Link vom Typ 'Datendownload' angegeben sein.",
             },
           }),
           requiredFieldsInItems: {

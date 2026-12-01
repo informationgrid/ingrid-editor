@@ -111,7 +111,14 @@ export interface RepeatDetailListOptions extends Options {
   backendUrl?: string;
   fields?: FormlyFieldConfig[];
   _types?: AddButtonOptions[];
-  validators?: { [x: string]: { expression: any; message: string } | string[] };
+  validators?: {
+    [x: string]:
+      | {
+          expression: any;
+          message: string | ((_error: any, field: FormlyFieldConfig) => string);
+        }
+      | string[];
+  };
   titleField?: string;
   infoText?: string;
   supportUpload?: boolean;
