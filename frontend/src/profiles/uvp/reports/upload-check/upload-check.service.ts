@@ -30,9 +30,24 @@ export class UploadCheckService {
     private config: ConfigService,
   ) {}
 
-  analyse() {
-    return this.http.get<any[]>(
-      `${this.config.getConfiguration().backendUrl}uvp/upload-check`,
+  start() {
+    return this.sendCommand("start");
+  }
+
+  stop() {
+    return this.sendCommand("stop");
+  }
+
+  private sendCommand(command: "start" | "stop") {
+    return this.http.post<void>(
+      `${this.config.getConfiguration().backendUrl}uvp/upload-check?command=${command}`,
+      null,
+    );
+  }
+
+  getJobInfo() {
+    return this.http.get<any>(
+      `${this.config.getConfiguration().backendUrl}jobs/uvp-upload-check/info`,
     );
   }
 }

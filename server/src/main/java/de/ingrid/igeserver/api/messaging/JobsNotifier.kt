@@ -32,6 +32,7 @@ data class DatasetInfo(val title: String, val type: String, val uuid: String, va
 
 enum class NotificationType(val uri: String) {
     URL_CHECK("/url-check"),
+    UVP_UPLOAD_CHECK("/uvp-upload-check"),
     IMPORT("/import"),
     CODELIST_SYNCHRONISATION("/codelist-sync"),
 }

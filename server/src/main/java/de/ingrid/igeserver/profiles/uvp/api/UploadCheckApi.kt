@@ -19,24 +19,27 @@
  */
 package de.ingrid.igeserver.profiles.uvp.api
 
+import de.ingrid.igeserver.model.JobCommand
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestParam
 import java.security.Principal
 
 @Tag(name = "UVP Report", description = "API to create UVP reports")
 interface UploadCheckApi {
 
     @Operation
-    @GetMapping(value = [""], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @PostMapping(value = [""], produces = [MediaType.APPLICATION_JSON_VALUE])
     @ApiResponses(value = [ApiResponse(responseCode = "200", description = "")])
     fun checkUploads(
         principal: Principal,
-    ): ResponseEntity<List<UploadCheckReport>>
+        @RequestParam command: JobCommand,
+    ): ResponseEntity<Unit>
 }
 
 data class UploadCheckReport(
