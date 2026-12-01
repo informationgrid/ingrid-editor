@@ -1,0 +1,50 @@
+<ige-dialog-template
+    label="Geführte Erfassung mit KI"
+    [submitLabel]="navigation.isLast() ? 'Erstellen' : 'Weiter'"
+    [disabled]="
+        navigation.isLast() || !stepValidity()[navigation.selectedIndex()]
+    "
+    [showCancel]="navigation.isFirst()"
+    (submit)="navigation.next()"
+>
+    <mat-stepper content igeStepByStep #navigation="igeStepByStep">
+        <!-- The content of a step is created when it is opened for the first time. -->
+        <mat-step label="Datensatztyp">
+            <ng-template matStepContent>
+                <ige-dataset-type-step [(datasetType)]="datasetType" />
+            </ng-template>
+        </mat-step>
+        <mat-step label="Quellen">
+            <ng-template matStepContent>
+                <ige-sources-step
+                    [(files)]="files"
+                    [(links)]="links"
+                    [(valid)]="sourcesValid"
+                />
+            </ng-template>
+        </mat-step>
+        <mat-step label="Verarbeitung">
+            <ng-template matStepContent>
+                <ige-processing-step />
+            </ng-template>
+        </mat-step>
+        <mat-step label="Abschluss">
+            <ng-template matStepContent>
+                <ige-final-step />
+            </ng-template>
+        </mat-step>
+    </mat-stepper>
+
+    <ng-container startActions>
+        @if (!navigation.isFirst()) {
+            <button
+                mat-button
+                color="primary"
+                data-cy="step-back"
+                (click)="navigation.previous()"
+            >
+                Zurück
+            </button>
+        }
+    </ng-container>
+</ige-dialog-template>

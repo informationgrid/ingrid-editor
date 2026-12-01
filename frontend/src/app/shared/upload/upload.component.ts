@@ -79,7 +79,7 @@ export class UploadComponent implements AfterViewInit {
    By the default, it's set to 'image/*'. */
   readonly accept = input("*.*");
 
-  /* automatically upload files after drop/select */
+  /* automatically upload files after drop/select, otherwise they are only listed */
   readonly autoupload = input(true);
 
   /* hide everything except the progressed files */

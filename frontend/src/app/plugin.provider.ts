@@ -44,6 +44,7 @@ import { DocumentsAsParentBehaviour } from "./+catalog/+behaviours/system/AllowD
 import { ArchivePlugin } from "./+catalog/+behaviours/system/Archive/archive.plugin";
 import { ToggleWriteAccessInTreeBehaviour } from "./+catalog/+behaviours/system/ToggleWriteAccessInTree/toggle-write-access-in-tree.behaviour";
 import { ShowAiAssistantBehaviour } from "./+catalog/+behaviours/system/ShowAiAssistant/show-ai-assistant-behaviour.service";
+import { GuidedDatasetCreationPlugin } from "./+catalog/+behaviours/system/GuidedDatasetCreation/guided-dataset-creation.plugin";
 import { AlwaysShowContextHelpBehaviour } from "./+catalog/+behaviours/system/AlwaysShowContextHelp/always-show-context-help.behaviour";
 
 export const pluginProvider = [
@@ -93,6 +94,7 @@ export const pluginProvider = [
   { provide: PluginToken, useClass: ExpiredDocumentsBehaviour, multi: true },
   { provide: PluginToken, useClass: ArchivePlugin, multi: true },
   { provide: PluginToken, useClass: ShowAiAssistantBehaviour, multi: true },
+  { provide: PluginToken, useClass: GuidedDatasetCreationPlugin, multi: true },
   {
     provide: PluginToken,
     useClass: AlwaysShowContextHelpBehaviour,

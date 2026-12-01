@@ -1,0 +1,53 @@
+@if (links().length > 0) {
+    <div class="link-items" role="list" aria-label="Links">
+        @for (link of links(); track link) {
+            <div class="link-item" role="listitem" data-cy="link-item">
+                <span class="link">{{ link }}</span>
+                <button
+                    mat-icon-button
+                    type="button"
+                    data-cy="link-remove"
+                    [attr.aria-label]="link + ' entfernen'"
+                    (click)="remove(link)"
+                >
+                    <mat-icon class="gray" svgIcon="Entfernen"></mat-icon>
+                </button>
+            </div>
+        }
+    </div>
+}
+
+<div class="input-row" *transloco="let t; read: 'form.validationMessages'">
+    <mat-form-field appearance="outline">
+        <input
+            matInput
+            type="url"
+            placeholder="https://..."
+            autocomplete="off"
+            aria-label="Link"
+            data-cy="link-input"
+            [formControl]="control"
+            (keydown.enter)="add()"
+        />
+        @if (hasPendingInput()) {
+            <mat-hint>Der Link wurde noch nicht hinzugefügt</mat-hint>
+        }
+        <mat-error>
+            @if (control.hasError("duplicate")) {
+                Dieser Link wurde bereits hinzugefügt
+            } @else {
+                {{ t("url") }}
+            }
+        </mat-error>
+    </mat-form-field>
+    <button
+        mat-stroked-button
+        type="button"
+        color="primary"
+        data-cy="link-add"
+        [disabled]="!hasPendingInput()"
+        (click)="add()"
+    >
+        Hinzufügen
+    </button>
+</div>

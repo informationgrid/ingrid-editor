@@ -37,6 +37,7 @@
                     [file]="file"
                     [flow]="flow"
                     [showOnlyProgress]="showOnlyProgress()"
+                    [selectionOnly]="!autoupload()"
                     (remove)="removeFile.emit($event)"
                     (useExisting)="updateFileToUseExisting($event)"
                     (retryUpload)="retryUpload(file, $event)"

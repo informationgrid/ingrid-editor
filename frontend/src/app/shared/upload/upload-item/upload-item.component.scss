@@ -10,5 +10,10 @@
     grid-template-columns: 24px 1fr auto;
     align-items: center;
     gap: 16px;
+
+    &.selection-only {
+      grid-template-columns: 1fr auto;
+      overflow-wrap: anywhere;
+    }
   }
 }

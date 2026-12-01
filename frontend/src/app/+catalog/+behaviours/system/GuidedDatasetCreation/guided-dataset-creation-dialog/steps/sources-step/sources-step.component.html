@@ -1,0 +1,27 @@
+<p class="comment">
+    Fügen Sie mindestens eine Datei oder einen Link hinzu. Diese Quellen dienen
+    der KI als Grundlage für die Metadaten.
+</p>
+
+<div class="dlg-field-label required">Dateien</div>
+<!-- The files are not uploaded here, so there is no target. -->
+<ige-file-upload
+    target=""
+    [autoupload]="false"
+    [multiple]="true"
+    (chosenFiles)="updateFiles($event)"
+></ige-file-upload>
+<div class="comment total-size" data-cy="total-file-size">
+    {{ totalSize() | size }} von maximal {{ maxTotalSize | size }}
+</div>
+<div role="alert">
+    @if (isTooLarge()) {
+        <div class="error-box">
+            Die Dateien sind zusammen größer als {{ maxTotalSize | size }}.
+            Bitte entfernen Sie eine oder mehrere Dateien.
+        </div>
+    }
+</div>
+
+<div class="dlg-field-label required links-label">Links</div>
+<ige-link-list [(links)]="links" [(hasPendingInput)]="hasPendingLink" />
