@@ -71,9 +71,8 @@ interface DocumentWrapperRepository :
     fun getDocumentsByState(catalogIdentifier: String, uuids: Collection<String>, state: DocumentState): List<Array<Any>>
 
     @PostFilter("hasAnyAuthority('ROLE_cat-admin', 'ROLE_ige-super-admin') || hasPermission(filterObject, 'READ')")
-    fun findAllByCatalog_IdentifierAndParent_IdAndCategory(
+    fun findAllByCatalog_IdentifierAndParentIsNullAndCategory(
         catalog_identifier: String,
-        parentUuid: Int?,
         category: String,
     ): List<DocumentWrapper>
 
