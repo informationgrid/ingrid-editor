@@ -731,17 +731,19 @@ class ZabbixService(
         }
     } catch (e: ClientRequestException) {
         // handles 400 errors
-        log.error("Client error: ${e.response.status} - ${runBlocking { e.response.bodyAsText() }}")
+        log.error("Zabbix API call ${methodOf(requestBody)} failed: client error ${e.response.status} - ${runBlocking { e.response.bodyAsText() }}")
         throw e
     } catch (e: ServerResponseException) {
         // handles 500 errors
-        log.error("Server error: ${e.response.status} - ${runBlocking { e.response.bodyAsText()} }")
+        log.error("Zabbix API call ${methodOf(requestBody)} failed: server error ${e.response.status} - ${runBlocking { e.response.bodyAsText() }}")
         throw e
     } catch (e: Exception) {
         // catch unexpected exceptions
-        log.error("An unexpected error occurred: ${e.message}")
+        log.error("Zabbix API call ${methodOf(requestBody)} failed: ${e.javaClass.simpleName}: ${e.message}")
         throw e
     }
+
+    private fun methodOf(requestBody: String): String = runCatching { objectMapper.readTree(requestBody).get("method")?.asString() }.getOrNull() ?: "unknown"
 
     fun getTriggerEvents(triggerId: String): List<ZabbixModel.Problem>? {
         val jsonEventsGet = zabbixRequest(
