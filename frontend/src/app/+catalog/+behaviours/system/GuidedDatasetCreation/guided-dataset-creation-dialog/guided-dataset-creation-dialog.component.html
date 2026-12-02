@@ -1,36 +1,42 @@
 <ige-dialog-template
     label="Geführte Erfassung mit KI"
-    [submitLabel]="navigation.isLast() ? 'Erstellen' : 'Weiter'"
-    [disabled]="
-        navigation.isLast() || !stepValidity()[navigation.selectedIndex()]
-    "
+    [submitLabel]="submitLabel()"
+    [disabled]="isSubmitDisabled()"
+    [closeDisabled]="isSaving()"
     [showCancel]="navigation.isFirst()"
-    (submit)="navigation.next()"
+    (submit)="next()"
 >
     <mat-stepper content igeStepByStep #navigation="igeStepByStep">
-        <!-- The content of a step is created when it is opened for the first time. -->
         <mat-step label="Datensatztyp">
             <ng-template matStepContent>
                 <ige-dataset-type-step [(datasetType)]="datasetType" />
             </ng-template>
         </mat-step>
+
         <mat-step label="Quellen">
             <ng-template matStepContent>
                 <ige-sources-step
                     [(files)]="files"
                     [(links)]="links"
                     [(valid)]="sourcesValid"
+                    [error]="sourcesError()"
                 />
             </ng-template>
         </mat-step>
-        <mat-step label="Verarbeitung">
+
+        <mat-step label="Verarbeitung" [editable]="false">
             <ng-template matStepContent>
                 <ige-processing-step />
             </ng-template>
         </mat-step>
+
         <mat-step label="Abschluss">
             <ng-template matStepContent>
-                <ige-final-step />
+                <ige-final-step
+                    [datasetType]="datasetType()"
+                    [result]="creationResult()"
+                    [(valid)]="creationValid"
+                />
             </ng-template>
         </mat-step>
     </mat-stepper>
@@ -41,7 +47,8 @@
                 mat-button
                 color="primary"
                 data-cy="step-back"
-                (click)="navigation.previous()"
+                [disabled]="isSaving()"
+                (click)="back()"
             >
                 Zurück
             </button>

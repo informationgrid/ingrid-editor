@@ -33,7 +33,9 @@
             <mat-hint>Der Link wurde noch nicht hinzugefügt</mat-hint>
         }
         <mat-error>
-            @if (control.hasError("duplicate")) {
+            @if (control.hasError("max")) {
+                {{ "ai.create.tooManyLinks" | transloco: { count: maxLinks } }}
+            } @else if (control.hasError("duplicate")) {
                 Dieser Link wurde bereits hinzugefügt
             } @else {
                 {{ t("url") }}

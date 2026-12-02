@@ -24,7 +24,7 @@ import { MatButton, MatIconButton } from "@angular/material/button";
 import { MatError, MatFormField, MatHint } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
-import { TranslocoDirective } from "@jsverse/transloco";
+import { TranslocoDirective, TranslocoPipe } from "@jsverse/transloco";
 
 /**
  * Returns the normalized URL or null if it's not a valid http(s) URL.
@@ -32,7 +32,10 @@ import { TranslocoDirective } from "@jsverse/transloco";
  * The existing UrlValidator is not used, since it rejects valid URLs, like
  * those with long top-level domains, umlauts or a query without a path.
  */
-function normalizeUrl(value: string): string | null {
+/** The backend only loads this number of links. */
+export const MAX_LINKS = 10;
+
+export function normalizeUrl(value: string): string | null {
   // the parser itself also accepts whitespaces and missing slashes
   if (!/^https?:\/\/[^\s/]\S*$/i.test(value)) return null;
   return URL.canParse(value) ? new URL(value).href : null;
@@ -53,6 +56,7 @@ function normalizeUrl(value: string): string | null {
     MatIconButton,
     MatInput,
     TranslocoDirective,
+    TranslocoPipe,
   ],
 })
 export class LinkListComponent {
@@ -60,6 +64,8 @@ export class LinkListComponent {
 
   /** True if the input contains a link, which has not been added yet. */
   readonly hasPendingInput = model(false);
+
+  readonly maxLinks = MAX_LINKS;
 
   readonly control = new FormControl("", { nonNullable: true });
 
@@ -74,7 +80,9 @@ export class LinkListComponent {
     if (!link) return;
 
     const url = normalizeUrl(link);
-    if (url === null) {
+    if (this.links().length >= MAX_LINKS) {
+      this.showError("max");
+    } else if (url === null) {
       this.showError("url");
     } else if (this.links().some((item) => normalizeUrl(item) === url)) {
       this.showError("duplicate");
@@ -89,7 +97,7 @@ export class LinkListComponent {
   }
 
   // the error is removed automatically with the next change of the input
-  private showError(error: "url" | "duplicate") {
+  private showError(error: "url" | "duplicate" | "max") {
     this.control.setErrors({ [error]: true });
     this.control.markAsTouched();
   }

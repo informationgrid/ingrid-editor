@@ -19,7 +19,6 @@
  */
 package de.ingrid.igeserver.services.ai
 
-import de.ingrid.igeserver.ClientException
 import de.ingrid.igeserver.ServerException
 import de.ingrid.igeserver.configuration.GeneralProperties
 import de.ingrid.igeserver.model.AiSettings
@@ -170,17 +169,17 @@ class AiService(
 
     private fun getSourceContents(files: List<MultipartFile>, links: List<String>): List<Content> {
         if (files.isEmpty() && links.isEmpty()) {
-            throw ClientException.withReason("At least one file or link is required.")
+            throw AiSourceException.missing()
         }
 
         // Content of files must not be empty, such as empty PDF.
         if (files.any { it.isEmpty }) {
-            throw ClientException.withReason("Files must not be empty.")
+            throw AiSourceException.emptyFiles()
         }
 
         val remainingSize = MAX_TOTAL_SOURCE_SIZE - files.sumOf { it.size }
         if (remainingSize < 0) {
-            throw ClientException.withReason("The total size of the files and links must not exceed 10 MB.")
+            throw AiSourceException.tooLarge()
         }
 
         // Convert the files and links subsequently

@@ -74,6 +74,11 @@ export class StepByStepDirective implements AfterContentInit {
     this.stepper.previous();
   }
 
+  /** Opens a previous step, which can also be one before the directly previous step. */
+  select(index: number) {
+    if (index < this.selectedIndex()) this.stepper.selectedIndex = index;
+  }
+
   private updateState(selectedIndex: number) {
     this.stepper.steps.forEach(
       (step, index) => (step.completed = index < selectedIndex),

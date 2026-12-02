@@ -22,6 +22,7 @@ import {
   Component,
   computed,
   effect,
+  input,
   model,
   signal,
 } from "@angular/core";
@@ -33,17 +34,22 @@ import { LinkListComponent } from "./link-list/link-list.component";
 /** Maximum size of all files together in bytes (10 MB). */
 export const MAX_TOTAL_FILE_SIZE = 10 * 1024 * 1024;
 
+import { SourcesError } from "../../sources-error";
+
+import { TranslocoDirective } from "@jsverse/transloco";
 @Component({
   selector: "ige-sources-step",
   templateUrl: "./sources-step.component.html",
   styleUrl: "./sources-step.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UploadComponent, LinkListComponent, SizePipe],
+  imports: [UploadComponent, LinkListComponent, SizePipe, TranslocoDirective],
 })
 export class SourcesStepComponent {
   readonly files = model.required<File[]>();
   readonly links = model.required<string[]>();
   readonly valid = model.required<boolean>();
+  /** The error of the last request to create the dataset. */
+  readonly error = input<SourcesError | null>(null);
 
   readonly maxTotalSize = MAX_TOTAL_FILE_SIZE;
   readonly hasPendingLink = signal(false);

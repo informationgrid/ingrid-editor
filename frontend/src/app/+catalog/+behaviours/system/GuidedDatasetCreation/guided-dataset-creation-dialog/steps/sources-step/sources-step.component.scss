@@ -9,3 +9,17 @@
 .links-label {
   margin-top: 24px;
 }
+
+.request-error {
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+
+  .error-group {
+    margin-top: 12px;
+  }
+
+  ul {
+    margin: 4px 0 0;
+    padding-left: 20px;
+  }
+}

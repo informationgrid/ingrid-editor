@@ -19,7 +19,6 @@
  */
 package de.ingrid.igeserver.services.ai
 
-import de.ingrid.igeserver.ClientException
 import de.ingrid.igeserver.services.ai.model.AiSource
 import dev.langchain4j.data.message.Content
 import dev.langchain4j.data.message.PdfFileContent
@@ -47,7 +46,7 @@ object AiSourceConverter {
 
         val unsupported = converted.filter { (_, content) -> content == null }.map { (source, _) -> source.name }
         if (unsupported.isNotEmpty()) {
-            throw ClientException.withReason("The following files or links are not supported or contain no text: ${unsupported.joinToString()}")
+            throw AiSourceException.unsupported(unsupported)
         }
 
         // The name is sent separately, because the AI needs it to specify the sources.

@@ -85,8 +85,7 @@ export class GuidedDatasetCreationPlugin extends Plugin {
 
   private openDialog() {
     this.dialog.open(GuidedDatasetCreationDialogComponent, {
-      // fixed width, so that the size does not depend on the content of a step
-      width: "900px",
+      width: "1100px",
       maxWidth: "90vw",
       disableClose: true,
     });

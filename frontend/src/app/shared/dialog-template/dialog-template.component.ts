@@ -54,11 +54,8 @@ export class DialogTemplateComponent {
   label = input<string>("");
   submitLabel = input<string>("Übernehmen");
   disabled = input<boolean>(false);
-  /**
-   * Show the cancel button. Without it, the close button in the header is the
-   * only way to close the dialog, so it's also available for screen readers.
-   */
   showCancel = input<boolean>(true);
+  closeDisabled = input<boolean>(false);
   contentColor = input<string>("#ffffff");
   submit = output<void>();
   cancel = output<void>();

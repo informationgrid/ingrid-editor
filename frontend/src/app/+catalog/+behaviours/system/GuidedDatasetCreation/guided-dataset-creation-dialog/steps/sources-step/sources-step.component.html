@@ -3,6 +3,31 @@
     der KI als Grundlage für die Metadaten.
 </p>
 
+<div role="alert">
+    @if (error(); as currentError) {
+        <div
+            class="error-box request-error"
+            data-cy="sources-error"
+            *transloco="let t; read: 'ai.create'"
+        >
+            <div>
+                {{ t(currentError.message) }}
+                @if (currentError.errorId) {
+                    ({{ t("errorId", { id: currentError.errorId }) }})
+                }
+            </div>
+            @for (group of currentError.groups; track group.title) {
+                <div class="error-group">{{ t(group.title) }}</div>
+                <ul>
+                    @for (item of group.items; track item) {
+                        <li>{{ item }}</li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+</div>
+
 <div class="dlg-field-label required">Dateien</div>
 <!-- The files are not uploaded here, so there is no target. -->
 <ige-file-upload

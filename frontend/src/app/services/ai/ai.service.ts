@@ -44,6 +44,14 @@ export interface Evaluation {
   reason: string;
   options?: any[];
 }
+export interface CreationResult {
+  /** The values by field name, e.g. "lineage.statement". */
+  attributes: Record<string, any>;
+  /** The sources of each value by field name. */
+  sources: Record<string, string[]>;
+  /** The fields which could not be filled. */
+  missing: { key: string; reason: string }[];
+}
 
 export interface AiSettings {
   hostUrl?: string;
@@ -90,6 +98,27 @@ export class AiService {
     return this.http.post<EvaluationResult>(
       this.configuration.backendUrl + "ai/dataset/evaluate",
       uuid,
+    );
+  }
+  /**
+   * Creates the attributes of a new dataset from the given files and links.
+   * The links must be normalized, e.g. by `new URL(link).href`.
+   */
+  createDataset(files: File[], links: string[]): Observable<CreationResult> {
+    const formData = new FormData();
+
+    // Append files to the form data.
+    files.forEach((file) => formData.append("files", file, file.name));
+
+    // Append links to the form data as a JSON string.
+    formData.append(
+      "links",
+      new Blob([JSON.stringify(links)], { type: "application/json" }),
+    );
+
+    return this.http.post<CreationResult>(
+      this.configuration.backendUrl + "ai/dataset/create",
+      formData,
     );
   }
 

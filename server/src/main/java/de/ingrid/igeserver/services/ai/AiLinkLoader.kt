@@ -19,7 +19,6 @@
  */
 package de.ingrid.igeserver.services.ai
 
-import de.ingrid.igeserver.ClientException
 import de.ingrid.igeserver.services.ai.model.AiSource
 import org.apache.hc.client5.http.classic.methods.HttpGet
 import org.apache.hc.client5.http.config.ConnectionConfig
@@ -91,14 +90,12 @@ object AiLinkLoader {
                     val content = load(client, link, remainingSize)
                     remainingSize -= content.size
                     AiSource.fromLink(link, content)
-                } catch (ex: ClientException) {
+                } catch (ex: AiSourceException) {
                     throw ex
                 } catch (_: WebsiteException) {
                     websites.add(link)
                     null
                 } catch (ex: Exception) {
-                    // The reason is not returned, since it could reveal details about the internal network.
-                    // The link is not logged, since it could contain secrets.
                     log.info("Link could not be loaded for the AI: ${ex.javaClass.simpleName}")
                     failed.add(link)
                     null
@@ -108,11 +105,7 @@ object AiLinkLoader {
 
         // Any errors stop the request, so the AI is never called.
         // That lets users fix everything in one go before any AI cost is spent.
-        val errors = listOfNotNull(
-            failed.takeIf { it.isNotEmpty() }?.let { "The following links could not be loaded: ${it.joinToString()}." },
-            websites.takeIf { it.isNotEmpty() }?.let { "The following links point to websites, which are not supported: ${it.joinToString()}." },
-        )
-        if (errors.isNotEmpty()) throw ClientException.withReason(errors.joinToString(" "))
+        if (failed.isNotEmpty() || websites.isNotEmpty()) throw AiSourceException.invalidLinks(failed, websites)
 
         return sources
     }
@@ -144,7 +137,7 @@ object AiLinkLoader {
             // Check the validity of content.
             if (System.nanoTime() >= deadline) throw IOException("Timeout")
             if (content.size > maxSize) {
-                throw ClientException.withReason("The total size of the files and links must not exceed 10 MB.")
+                throw AiSourceException.tooLarge()
             }
             if (content.isEmpty()) throw IOException("No content")
             if (AiSourceConverter.isWebsite(content, declaredType)) throw WebsiteException()

@@ -7,6 +7,7 @@
             mat-icon-button
             mat-dialog-close
             (click)="cancel.emit()"
+            [disabled]="closeDisabled()"
             [attr.aria-hidden]="showCancel() ? 'true' : null"
             aria-label="Dialog schließen"
         >
@@ -29,6 +30,7 @@
                 mat-button
                 color="primary"
                 mat-dialog-close
+                [disabled]="closeDisabled()"
                 (click)="cancel.emit()"
             >
                 Abbrechen
