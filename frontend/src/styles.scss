@@ -352,6 +352,16 @@ ige-section-wrapper > h2 {
   min-height: unset;
 }
 
+// Firefox aligns inline SVG icons to the text baseline of the surrounding
+// line box instead of centering them vertically, which shifts the icon
+// (e.g. the context help "i" inside input fields) out of center. Flex-center
+// the SVG within its mat-icon box, which renders identically in all browsers.
+.mat-mdc-icon-button .mat-icon:has(svg) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 ige-tree-header ige-search-input .mat-mdc-form-field-subscript-wrapper {
   height: 6px;
 }
