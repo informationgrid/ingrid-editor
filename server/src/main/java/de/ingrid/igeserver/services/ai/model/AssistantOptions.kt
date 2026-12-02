@@ -37,12 +37,18 @@ data class AssistantOptions(
     val apiKey: String,
     val reasoningEffort: String?,
     val maxOutputTokens: Int?,
-    val instruction: String?,
-    val input: String,
     val mcpServer: McpServer,
+    // Only these tools of the mcp server can be used.
+    val toolNames: List<String>,
+    // Used as the system message if given.
+    val instruction: String? = null,
+    // Not needed if the user message is only passed to the method of the assistant.
+    val input: String? = null,
+    // Use the default timeout of the chat client if not given.
+    val timeout: Duration? = null,
 )
 
-fun AssistantOptions.buildAssistant(): ChatAssistant {
+fun AssistantOptions.buildAssistant(mcpClient: McpClient): ChatAssistant {
     val httpClientBuilder = JdkHttpClient.builder()
         .httpClientBuilder(HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1))
 
@@ -59,19 +65,36 @@ fun AssistantOptions.buildAssistant(): ChatAssistant {
     // Sent as "max_tokens", which is the most widely supported parameter.
     maxOutputTokens?.let { modelBuilder.maxTokens(it) }
 
+    timeout?.let { modelBuilder.timeout(it) }
+
     val model = modelBuilder.build()
 
     // Create the chat assistant.
     val assistant = AiServices.builder(ChatAssistant::class.java)
         .chatModel(model)
-        .userMessage(input)
+
+    // Add user message if available.
+    if (input != null) {
+        assistant.userMessage(input)
+    }
 
     // Add system message if available.
     if (instruction != null) {
         assistant.systemMessage(instruction)
     }
 
-    // Create the mcp sever.
+    // Add the tools from the mcp server.
+    val toolProvider = McpToolProvider.builder()
+        .mcpClients(mcpClient)
+        .filterToolNames(toolNames)
+        .build()
+    assistant.toolProvider(toolProvider)
+
+    return assistant.build()
+}
+
+// The client must be closed by the caller.
+fun AssistantOptions.buildMcpClient(): McpClient {
     val transport = StreamableHttpMcpTransport.builder()
         .url(mcpServer.url)
         .customHeaders(
@@ -85,15 +108,7 @@ fun AssistantOptions.buildAssistant(): ChatAssistant {
         .timeout(Duration.ofSeconds(8))
         .build()
 
-    val mcpClient: McpClient = DefaultMcpClient.builder()
+    return DefaultMcpClient.builder()
         .transport(transport)
         .build()
-
-    // Add the tools from the mcp server.
-    val toolProvider = McpToolProvider.builder()
-        .mcpClients(mcpClient)
-        .build()
-    assistant.toolProvider(toolProvider)
-
-    return assistant.build()
 }

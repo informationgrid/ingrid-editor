@@ -19,7 +19,9 @@
  */
 package de.ingrid.igeserver.services.ai
 
+import de.ingrid.igeserver.services.ai.model.CreationResult
 import de.ingrid.igeserver.services.ai.model.EvaluationResult
+import dev.langchain4j.data.message.Content
 import dev.langchain4j.service.UserMessage
 
 interface ChatAssistant {
@@ -30,4 +32,8 @@ interface ChatAssistant {
     fun evaluate(
         @UserMessage uuid: String,
     ): EvaluationResult
+
+    fun create(
+        @UserMessage contents: List<Content>,
+    ): CreationResult
 }

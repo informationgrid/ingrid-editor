@@ -20,9 +20,11 @@
 package de.ingrid.igeserver.api
 
 import de.ingrid.igeserver.model.AiSettings
+import de.ingrid.igeserver.services.ai.model.CreationResult
 import de.ingrid.igeserver.services.ai.model.EvaluationResult
 import io.swagger.v3.oas.annotations.Hidden
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -30,6 +32,8 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestPart
+import org.springframework.web.multipart.MultipartFile
 import java.security.Principal
 
 @Hidden
@@ -42,6 +46,21 @@ interface AiApi {
         principal: Principal,
         @RequestBody body: String,
     ): ResponseEntity<EvaluationResult>
+
+    @PostMapping(
+        value = ["/ai/dataset/create"],
+        consumes = [MediaType.MULTIPART_FORM_DATA_VALUE],
+        produces = [MediaType.APPLICATION_JSON_VALUE],
+    )
+    @Operation(summary = "Create the attributes of a new dataset from files and links using AI")
+    fun create(
+        principal: Principal,
+        @Parameter(description = "The files used as sources. The total size of files and content of links is limited to 10 MB.")
+        @RequestPart("files", required = false) files: List<MultipartFile>?,
+        // This must be JSON, since links of a form field would be split at commas.
+        @Parameter(description = "The normalized links used as sources as a JSON array. At least one file or link is required.")
+        @RequestPart("links", required = false) links: List<String>?,
+    ): ResponseEntity<CreationResult>
 
     @PostMapping(value = ["/ai/dataset/evaluateAll"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(summary = "Evaluate all datasets using AI")
