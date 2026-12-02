@@ -6,6 +6,17 @@
     <ng-container content>
         @if (!isLoading()) {
             @if (hasKeywords) {
+                @if (unavailableThesaurusWarning) {
+                    <div
+                        class="error-box flex-row align-items-center"
+                        role="alert"
+                        aria-live="assertive"
+                    >
+                        <div class="error-message">
+                            {{ unavailableThesaurusWarning }}
+                        </div>
+                    </div>
+                }
                 @for (keywordType of keywordDialogData; track keywordType) {
                     @if (keywordType.keywords.length) {
                         <div
@@ -53,7 +64,6 @@
                         Die Schlagworte konnten nicht konsolidiert werden.
                     </div>
                     <div class="error-box flex-row align-items-center">
-                        <mat-icon svgIcon="error-24px"></mat-icon>
                         <div class="error-message">
                             <div>
                                 Es konnte keine Verbindung zu einem der Thesauri
@@ -96,7 +106,11 @@
     </ng-container>
 
     <ng-container actions>
-        @if (!isLoading() && hasKeywords && timedOut) {
+        @if (
+            !isLoading() &&
+            hasKeywords &&
+            (timedOut || failedThesauri.length > 0)
+        ) {
             <button
                 color="secondary"
                 mat-flat-button

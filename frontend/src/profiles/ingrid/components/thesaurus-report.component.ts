@@ -18,10 +18,10 @@
  * limitations under the Licence.
  */
 import {
+  ChangeDetectionStrategy,
   Component,
   inject,
   OnInit,
-  ChangeDetectionStrategy,
 } from "@angular/core";
 import {
   MAT_SNACK_BAR_DATA,
@@ -30,21 +30,38 @@ import {
   MatSnackBarRef,
 } from "@angular/material/snack-bar";
 import { groupBy } from "../../../app/shared/utils";
-import { ThesaurusResult } from "./thesaurus-result";
 import { MatIcon } from "@angular/material/icon";
 import { MatButton } from "@angular/material/button";
+import { ThesaurusResult } from "./thesaurus-result";
+import {
+  getUnavailableThesaurusWarning,
+  KeywordAnalysisResult,
+} from "../utils/keywords";
 
 @Component({
   template: `
     <div class="display-flex flex-row">
-      <mat-icon class="success-color" style="margin-right: 12px"
-        >check_circle_outline</mat-icon
-      >
+      @if (unavailableWarning) {
+        <mat-icon aria-hidden="true" style="margin-right: 12px; flex-shrink: 0"
+          >warning</mat-icon
+        >
+      } @else {
+        <mat-icon
+          class="success-color"
+          style="margin-right: 12px; flex-shrink: 0"
+          >check_circle_outline</mat-icon
+        >
+      }
       <span
         >Die Schlagwörter wurden zugeordnet.
         @for (item of report; track item) {
           <div>
             {{ item }}
+          </div>
+        }
+        @if (unavailableWarning) {
+          <div class="warning-message" style="margin-top: 12px">
+            {{ unavailableWarning }}
           </div>
         }
       </span>
@@ -64,11 +81,16 @@ import { MatButton } from "@angular/material/button";
 })
 export class ThesaurusReportComponent implements OnInit {
   snackBarRef = inject(MatSnackBarRef);
-  private data: ThesaurusResult[] = inject(MAT_SNACK_BAR_DATA);
+  private data: KeywordAnalysisResult = inject(MAT_SNACK_BAR_DATA);
   report: string[];
+  unavailableWarning: string | null;
 
   ngOnInit(): void {
-    const groupedByThesaurus = groupBy(this.data, (i) => i.thesaurus.label);
+    const assignments = this.data.outcomes.map((outcome) => outcome.result);
+    const groupedByThesaurus = groupBy(
+      assignments,
+      (item) => item.thesaurus.label,
+    );
 
     this.report = Object.keys(groupedByThesaurus)
       .filter((key) => groupedByThesaurus[key].length > 0)
@@ -83,5 +105,8 @@ export class ThesaurusReportComponent implements OnInit {
           .join(", ");
         return `${key}: ${report}`;
       });
+    this.unavailableWarning = this.data.failedThesauri.length
+      ? getUnavailableThesaurusWarning(this.data.failedThesauri)
+      : null;
   }
 }

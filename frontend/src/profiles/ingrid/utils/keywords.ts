@@ -18,14 +18,13 @@
  * limitations under the Licence.
  */
 import { ThesaurusResult } from "../components/thesaurus-result";
-import { HttpClient } from "@angular/common/http";
-import { firstValueFrom } from "rxjs";
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
+import { firstValueFrom, timeout, TimeoutError } from "rxjs";
 import { ConfigService } from "../../../app/services/config/config.service";
 import { inject, Injectable } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { FormArray, FormGroup, UntypedFormGroup } from "@angular/forms";
+import { FormArray, FormGroup } from "@angular/forms";
 import { CodelistStore } from "../../../app/store/codelist/codelist.store";
-import { FormlyFieldConfig } from "@ngx-formly/core";
 
 export interface KeywordSectionOptions {
   priorityDataset?: boolean;
@@ -44,6 +43,55 @@ export interface Thesaurus {
   isEnabled?: (form: FormGroup | FormArray) => boolean;
   actionAfterAdd?: () => void;
 }
+
+export interface UnavailableThesaurus {
+  id: string;
+  label: string;
+}
+
+export interface KeywordAnalysisOutcome {
+  input: string;
+  /**
+   * Always set: the keyword thesauri end with the always-enabled
+   * {@link FREE_THESAURUS}, which accepts every keyword.
+   */
+  result: ThesaurusResult;
+  /** Thesauri that could not be checked for this input (HTTP error, timeout). */
+  failedThesauri: UnavailableThesaurus[];
+}
+
+export interface KeywordAnalysisResult {
+  outcomes: KeywordAnalysisOutcome[];
+  failedThesauri: UnavailableThesaurus[];
+}
+
+/**
+ * - "assigned": affected keywords were assigned to the next available
+ *   thesaurus, usually the free keywords (keyword input, GetCapabilities).
+ * - "unchanged": affected keywords were left as they are (consolidation).
+ */
+export type UnavailableThesaurusOutcome = "assigned" | "unchanged";
+
+export function getUnavailableThesaurusWarning(
+  failedThesauri: UnavailableThesaurus[],
+  outcome: UnavailableThesaurusOutcome = "assigned",
+): string {
+  const thesaurusNames = failedThesauri.map((thesaurus) => thesaurus.label);
+  const consequence =
+    outcome === "assigned"
+      ? "Betroffene Schlagworte wurden einem nachrangigen Thesaurus oder den freien Schlagworten zugeordnet. Prüfen Sie die Zuordnung, sobald die Dienste wieder verfügbar sind."
+      : "Betroffene Schlagworte bleiben unverändert. Wiederholen Sie die Konsolidierung, sobald die Dienste wieder verfügbar sind.";
+  return `Die Schlagwortanalyse ist unvollständig. Folgende Thesauri konnten nicht geprüft werden: ${thesaurusNames.join(", ")}. ${consequence}`;
+}
+
+/** Maximum wait for a single external thesaurus request. */
+export const EXTERNAL_THESAURUS_REQUEST_TIMEOUT_MS = 10_000;
+/**
+ * Maximum wait for all external lookups of one analysis. Lookups that would
+ * start after the deadline are skipped and reported as unavailable, so a
+ * hanging service cannot add a full request timeout per thesaurus.
+ */
+export const EXTERNAL_THESAURUS_LOOKUP_DEADLINE_MS = 30_000;
 
 export const FREE_THESAURUS: Thesaurus = {
   id: "free",
@@ -97,14 +145,23 @@ export class KeywordAnalysis {
     values: string[],
     thesauri: Thesaurus[],
     form: FormGroup | FormArray,
-  ): Promise<ThesaurusResult[]> {
+  ): Promise<KeywordAnalysisResult> {
     const enabledThesauri = thesauri.filter((t) => t.isEnabled?.(form) ?? true);
-    return await Promise.all(
+    const deadline = Date.now() + EXTERNAL_THESAURUS_LOOKUP_DEADLINE_MS;
+    const outcomes = await Promise.all(
       values
         .map((item: string) => item.trim())
         .filter((item: string) => item.length > 0)
-        .map(async (item) => await this.assignKeyword(item, enabledThesauri)),
+        .map((item) => this.assignKeyword(item, enabledThesauri, deadline)),
     );
+    const failedThesauri = new Map<string, UnavailableThesaurus>();
+    outcomes.forEach((outcome) =>
+      outcome.failedThesauri.forEach((thesaurus) =>
+        failedThesauri.set(thesaurus.id, thesaurus),
+      ),
+    );
+
+    return { outcomes, failedThesauri: Array.from(failedThesauri.values()) };
   }
 
   updateForm(
@@ -210,21 +267,51 @@ export class KeywordAnalysis {
     );
   }
 
-  private async assignKeyword(item: string, thesauri: Thesaurus[]) {
+  private async assignKeyword(
+    item: string,
+    thesauri: Thesaurus[],
+    deadline: number,
+  ): Promise<KeywordAnalysisOutcome> {
+    const failedThesauri: UnavailableThesaurus[] = [];
     for (const thesaurus of thesauri) {
       let result: ThesaurusResult;
       // TODO change to exhaustive switch case
       if (thesaurus.type === "codelist") {
         result = this.checkInCodelistThesaurus(item, thesaurus);
       } else if (thesaurus.type === "external") {
-        result = await this.checkInExternalThesaurus(item, thesaurus);
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) {
+          failedThesauri.push({ id: thesaurus.id, label: thesaurus.label });
+          continue;
+        }
+        try {
+          result = await this.checkInExternalThesaurus(
+            item,
+            thesaurus,
+            Math.min(remaining, EXTERNAL_THESAURUS_REQUEST_TIMEOUT_MS),
+          );
+        } catch (error) {
+          if (!this.isExternalLookupFailure(error)) throw error;
+          failedThesauri.push({ id: thesaurus.id, label: thesaurus.label });
+          continue;
+        }
       } else {
         // Thesaurus Type free
         result = this.addFreeKeyword(item, thesaurus);
       }
-      if (result.found) return result;
+      if (result.found) {
+        return { input: item, result, failedThesauri };
+      }
       console.log(result, "not found");
     }
+
+    throw new Error(
+      `Keyword '${item}' was not assigned: the keyword thesauri must end with the free keyword thesaurus`,
+    );
+  }
+
+  private isExternalLookupFailure(error: unknown): boolean {
+    return error instanceof HttpErrorResponse || error instanceof TimeoutError;
   }
 
   checkInCodelistThesaurus(
@@ -262,13 +349,11 @@ export class KeywordAnalysis {
   private async checkInExternalThesaurus(
     item: string,
     thesaurus: Thesaurus,
+    timeoutMs: number,
   ): Promise<ThesaurusResult> {
+    const url = `${ConfigService.backendApiUrl}keywords/${thesaurus.id}?q=${encodeURI(item)}&type=EXACT`;
     const response = await firstValueFrom(
-      this.http.get<any[]>(
-        `${ConfigService.backendApiUrl}keywords/${thesaurus.id}?q=${encodeURI(
-          item,
-        )}&type=EXACT`,
-      ),
+      this.http.get<any[]>(url).pipe(timeout({ first: timeoutMs })),
     );
     if (response.length > 0) {
       return {

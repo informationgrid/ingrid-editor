@@ -17,7 +17,7 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence.
  */
-import { effect, inject, Injectable, signal } from "@angular/core";
+import { effect, inject, Injectable } from "@angular/core";
 import { FormToolbarService } from "../../../../app/+form/form-shared/toolbar/form-toolbar.service";
 import { DocEventsService } from "../../../../app/services/event/doc-events.service";
 import { MatDialog } from "@angular/material/dialog";
@@ -37,6 +37,7 @@ import { PluginService } from "../../../../app/services/plugin/plugin.service";
 import { DocumentAbstract } from "../../../../app/store/document/document.model";
 import { DocumentTreeStore } from "../../../../app/store/tree/document-tree.store";
 import { trimObjectAndRemoveEvilTags } from "../../../../app/shared/utils";
+import { getUnavailableThesaurusWarning } from "../../utils/keywords";
 
 @Injectable({
   providedIn: "root",
@@ -145,7 +146,11 @@ export class GetCapabilititesWizardPlugin extends Plugin {
       keywords: { gemet: [], umthes: [], free: [] },
       themes: [],
     };
-    await this.getCapService.applyChangesToModel(model, result, parentFolder);
+    const unavailableThesauri = await this.getCapService.applyChangesToModel(
+      model,
+      result,
+      parentFolder,
+    );
     this.documentService
       .save(
         SaveOptions.createNewDocument(
@@ -162,6 +167,13 @@ export class GetCapabilititesWizardPlugin extends Plugin {
           { id: result.metadata.uuid },
         ]);
         snackRef.dismiss();
+        if (unavailableThesauri.length > 0) {
+          this.snack.open(
+            getUnavailableThesaurusWarning(unavailableThesauri),
+            "Ok",
+            { duration: 20000 },
+          );
+        }
       });
   }
 
