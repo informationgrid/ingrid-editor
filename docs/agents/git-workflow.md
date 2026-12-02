@@ -13,11 +13,13 @@
 - Leave other-branch WIP alone (e.g. `detekt.yml`, unknown doc types) — the
   working tree often contains unrelated work in progress.
 
-## Design / UI tasks
+## Changes to existing UI
 
-- Analyze first, present the plan, ask open questions, and wait for feedback
-  before implementing. ("Design task" = UI/visual work; for everything else,
-  implement, then ask before committing.)
+- Existing UI = layout, wording, icons, or behaviour of a screen, dialog, or
+  message users already see on `main`. Before changing it: analyze, present
+  the plan, ask open questions, and wait for feedback.
+- New UI (including UI added on the current branch and not yet on `main`) and
+  all other work: implement, then ask before committing.
 
 ## Runtime quirks
 

@@ -19,14 +19,14 @@ Editor application: Angular 21 frontend in `frontend/`, Spring Boot server in
 
 ## Workflow in one line
 
-Never commit without explicit maintainer approval. Design/UI tasks: present a
-plan and wait for feedback before implementing; everything else: implement,
-then ask before committing.
+Never commit without explicit maintainer approval. Changes to existing UI:
+present a plan and wait for feedback before implementing; everything else,
+including new UI: implement, then ask before committing.
 
 ## Details
 
 - [Git workflow & collaboration](docs/agents/git-workflow.md) — commit policy,
-  design-task process, other-branch WIP.
+  existing-UI changes, other-branch WIP.
 - [Build, pre-commit hook & tests](docs/agents/build-and-tests.md) — the hooks
   that fail most often, flaky specs, matSort testing, test fixtures.
 - [Frontend conventions](docs/agents/frontend-conventions.md) — transloco,
