@@ -29,7 +29,7 @@ import { GuidedDatasetCreationDialogComponent } from "./guided-dataset-creation-
 @Injectable()
 export class GuidedDatasetCreationPlugin extends Plugin {
   id = "plugin.guided.dataset.creation";
-  name = "Geführte Erfassung mit KI";
+  name = "Intelligente Metadatenerfassung";
   description =
     "Fügt einen Button hinzu, mit dem neue Datensätze mit Unterstützung durch KI erfasst werden können. Voraussetzung ist eine vollständige KI-Konfiguration. Um diese zu bearbeiten, muss zusätzlich der „KI-Assistent“ aktiviert sein.";
   group = "Künstliche Intelligenz (Beta)";
@@ -56,7 +56,7 @@ export class GuidedDatasetCreationPlugin extends Plugin {
       type: "button",
       id: this.buttonId,
       tooltip: this.name,
-      matIconVariable: "post_add",
+      matIconVariable: "assistant",
       eventId: this.eventId,
       // right after the preview button and before the next separator
       pos: 25,
