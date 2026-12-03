@@ -42,7 +42,7 @@ import {
   EvaluationResult,
 } from "../../../services/ai/ai.service";
 
-const AI_ASSISTANT_PLUGIN_ID = "plugin.show.ai-assistant";
+const AI_SUGGEST_PLUGIN_ID = "plugin.ai.suggest";
 const SUPPORTED_DOC_TYPES = ["InGridGeoDataset"];
 
 /**
@@ -108,11 +108,11 @@ export class AiSuggestWrapperComponent
 
   /** The AI feature is enabled for the catalog and the document type. */
   isSupported = computed(() => {
-    const aiPlugin = this.pluginService.plugins.find(
-      (plugin) => plugin.id === AI_ASSISTANT_PLUGIN_ID,
+    const aiSuggestPlugin = this.pluginService.plugins.find(
+      (plugin) => plugin.id === AI_SUGGEST_PLUGIN_ID,
     );
     return (
-      (aiPlugin?.isActive() ?? false) &&
+      (aiSuggestPlugin?.isActive() ?? false) &&
       SUPPORTED_DOC_TYPES.includes(this.formStateService.metadata()?.docType)
     );
   });

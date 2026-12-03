@@ -10,7 +10,7 @@
 <mat-dialog-content>
     <div class="flex-row gap-8 align-items-center">
         <div class="font-medium">Gesamtbewertung</div>
-        <ige-score-indicator [score]="result().averageScore" />
+        <ige-score-indicator [score]="averageScore()" />
     </div>
 
     @if (result().summary) {

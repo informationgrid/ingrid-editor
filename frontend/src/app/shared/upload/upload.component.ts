@@ -41,7 +41,7 @@ import { map, skip } from "rxjs/operators";
 import { IgeError } from "../../models/ige-error";
 import { BehaviorSubject, combineLatest, Subject } from "rxjs";
 import { TransfersWithErrorInfo } from "./TransferWithErrors";
-import { UploadError, UploadService } from "./upload.service";
+import { sha256, UploadError, UploadService } from "./upload.service";
 import { TranslocoService } from "@jsverse/transloco";
 import { MatIcon } from "@angular/material/icon";
 import { MatButton } from "@angular/material/button";
@@ -79,7 +79,7 @@ export class UploadComponent implements AfterViewInit {
    By the default, it's set to 'image/*'. */
   readonly accept = input("*.*");
 
-  /* automatically upload files after drop/select */
+  /* automatically upload files after drop/select, otherwise they are only listed */
   readonly autoupload = input(true);
 
   /* hide everything except the progressed files */
@@ -487,11 +487,4 @@ export async function calculateChecksum(chunk: FlowChunk): Promise<string> {
     .slice(chunk.startByte, chunk.endByte)
     .arrayBuffer();
   return await sha256(chunkBytes);
-}
-
-export async function sha256(bytes: BufferSource): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
 }

@@ -1,0 +1,28 @@
+@use "src/variables" as vars;
+
+.input-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.link-items {
+  margin-bottom: 12px;
+}
+
+.link-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 16px;
+  border-top: 1px solid vars.$ige-background-bar;
+
+  .link {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+}

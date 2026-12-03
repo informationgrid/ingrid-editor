@@ -19,18 +19,27 @@
  */
 package de.ingrid.igeserver.services.ai
 
+import de.ingrid.igeserver.ServerException
 import de.ingrid.igeserver.configuration.GeneralProperties
 import de.ingrid.igeserver.model.AiSettings
 import de.ingrid.igeserver.model.McpServer
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Settings
 import de.ingrid.igeserver.repository.SettingsRepository
 import de.ingrid.igeserver.services.DocumentService
+import de.ingrid.igeserver.services.ai.model.AiSource
 import de.ingrid.igeserver.services.ai.model.AssistantOptions
+import de.ingrid.igeserver.services.ai.model.CreationResult
 import de.ingrid.igeserver.services.ai.model.EvaluationResult
 import de.ingrid.igeserver.services.ai.model.buildAssistant
+import de.ingrid.igeserver.services.ai.model.buildMcpClient
+import dev.langchain4j.data.message.Content
+import dev.langchain4j.data.message.TextContent
+import dev.langchain4j.mcp.client.McpClient
 import org.springframework.stereotype.Service
+import org.springframework.web.multipart.MultipartFile
 import tools.jackson.core.type.TypeReference
 import tools.jackson.module.kotlin.jacksonObjectMapper
+import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
 @Service
@@ -76,14 +85,43 @@ class AiService(
 
     // Evaluate the dataset by the given uuid.
     suspend fun evaluate(uuid: String): EvaluationResult? {
-        val options = getAssistantOptions(uuid).takeIf { it != null } ?: return null
-        val assistant = options.buildAssistant()
-        val result = assistant.evaluate(uuid)
+        val options = getAssistantOptions(EVALUATE_TOOLS)?.copy(input = uuid) ?: return null
+        val settings = getSettings()
+
+        val result = options.buildMcpClient().use { mcpClient ->
+            checkTools(mcpClient, options.toolNames)
+
+            val instruction = AiPrompts.getEvaluateInstruction(mcpClient, settings.roleDefinition, settings.instruction)
+            options.copy(instruction = instruction).buildAssistant(mcpClient).evaluate(uuid)
+        }
 
         // Store evaluations to the temporary cache.
         cachedEvaluations[uuid] = result
 
         return result
+    }
+
+    // Create the attributes of a new dataset from the given files and links.
+    fun create(files: List<MultipartFile>, links: List<String>): CreationResult? {
+        val options = getAssistantOptions(CREATE_TOOLS)?.copy(timeout = CREATE_TIMEOUT) ?: return null
+
+        // LangChain4j appends the output format to the last text.
+        // This must not be a source, since its content should only be treated as data.
+        val contents = getSourceContents(files, links) +
+            TextContent.from("Erstelle die Attribute für den neuen Geodatensatz aus den angegebenen Dateien und Links.")
+
+        return options.buildMcpClient().use { mcpClient ->
+            checkTools(mcpClient, options.toolNames)
+
+            val instruction = AiPrompts.getCreateInstruction(mcpClient)
+            val result = options.copy(instruction = instruction).buildAssistant(mcpClient).create(contents)
+
+            // Every field must be either in the attributes or missing.
+            if (result.attributes.isEmpty() && result.missing.isEmpty()) {
+                throw ServerException.withReason("The response of the AI does not contain any fields.")
+            }
+            result
+        }
     }
 
     suspend fun evaluateAll(catalogId: String, limit: Int = 10): String? {
@@ -110,14 +148,13 @@ class AiService(
     // Get AssistantOptions by the current settings.
     // Mcp server setting in environment variables is required.
     // Return null if any necessary values are not present.
-    private fun getAssistantOptions(input: String): AssistantOptions? {
+    private fun getAssistantOptions(toolNames: List<String>): AssistantOptions? {
         val settings = getSettings()
 
         val clientUrl = settings.hostUrl?.takeIf { it.isNotEmpty() } ?: return null
         val modelId = settings.modelId?.takeIf { it.isNotEmpty() } ?: return null
         val apiKey = settings.apiKey?.takeIf { it.isNotEmpty() } ?: return null
         val mcpServer = getEditorMcpServer() ?: return null
-        val instruction = AiPrompts.buildEvaluateInstruction(settings.roleDefinition, settings.instruction)
 
         return AssistantOptions(
             clientUrl = clientUrl,
@@ -126,9 +163,37 @@ class AiService(
             reasoningEffort = settings.reasoningEffort?.takeIf { it.isNotEmpty() },
             maxOutputTokens = settings.maxOutputTokens?.takeIf { it > 0 },
             mcpServer = mcpServer,
-            instruction = instruction,
-            input = input,
+            toolNames = toolNames,
         )
+    }
+
+    private fun getSourceContents(files: List<MultipartFile>, links: List<String>): List<Content> {
+        if (files.isEmpty() && links.isEmpty()) {
+            throw AiSourceException.missing()
+        }
+
+        // Content of files must not be empty, such as empty PDF.
+        if (files.any { it.isEmpty }) {
+            throw AiSourceException.emptyFiles()
+        }
+
+        val remainingSize = MAX_TOTAL_SOURCE_SIZE - files.sumOf { it.size }
+        if (remainingSize < 0) {
+            throw AiSourceException.tooLarge()
+        }
+
+        // Convert the files and links subsequently
+        // Files or links not supported are filtered.
+        return AiSourceConverter.convert(files.map { AiSource.fromFile(it) }) +
+            AiSourceConverter.convert(AiLinkLoader.load(links.distinct(), remainingSize))
+    }
+
+    // Without the required tools, the AI would have to make up the data.
+    private fun checkTools(mcpClient: McpClient, toolNames: List<String>) {
+        val missingTools = toolNames - mcpClient.listTools().map { it.name() }.toSet()
+        if (missingTools.isNotEmpty()) {
+            throw ServerException.withReason("The MCP server does not provide the required tools: ${missingTools.joinToString()}")
+        }
     }
 
     // Get the mcp server data from the application configuration.
@@ -140,5 +205,20 @@ class AiService(
             apiKey = generalProperties.editorMcpApiToken?.takeIf { it.isNotEmpty() },
             customHeaders = null,
         )
+    }
+
+    companion object {
+
+        // Tools allowed for evaluation.
+        private val EVALUATE_TOOLS = listOf("get_dataset", "get_definition", "get_codelists")
+
+        // The limit includes the content of the links.
+        private const val MAX_TOTAL_SOURCE_SIZE = 10L * 1024 * 1024
+
+        // Processing files takes longer than the default timeout of 60 seconds for each request to the AI.
+        private val CREATE_TIMEOUT: Duration = Duration.ofMinutes(3)
+
+        // Tools allowed for creating datasets.
+        private val CREATE_TOOLS = listOf("get_definition_for_new_dataset", "get_codelists")
     }
 }

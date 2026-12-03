@@ -1,0 +1,57 @@
+<ige-dialog-template
+    label="Intelligente Metadatenerfassung"
+    [submitLabel]="submitLabel()"
+    [disabled]="isSubmitDisabled()"
+    [closeDisabled]="isSaving()"
+    [showCancel]="navigation.isFirst()"
+    (submit)="next()"
+>
+    <mat-stepper content igeStepByStep #navigation="igeStepByStep">
+        <mat-step label="Datensatztyp">
+            <ng-template matStepContent>
+                <ige-dataset-type-step [(datasetType)]="datasetType" />
+            </ng-template>
+        </mat-step>
+
+        <mat-step label="Quellen">
+            <ng-template matStepContent>
+                <ige-sources-step
+                    [(files)]="files"
+                    [(links)]="links"
+                    [(valid)]="sourcesValid"
+                    [error]="sourcesError()"
+                />
+            </ng-template>
+        </mat-step>
+
+        <mat-step label="Verarbeitung" [editable]="false">
+            <ng-template matStepContent>
+                <ige-processing-step />
+            </ng-template>
+        </mat-step>
+
+        <mat-step label="Abschluss">
+            <ng-template matStepContent>
+                <ige-final-step
+                    [datasetType]="datasetType()"
+                    [result]="creationResult()"
+                    [files]="files()"
+                    [(valid)]="creationValid"
+                />
+            </ng-template>
+        </mat-step>
+    </mat-stepper>
+
+    <ng-container startActions>
+        @if (!navigation.isFirst()) {
+            <button
+                mat-button
+                color="primary"
+                [disabled]="isSaving()"
+                (click)="back()"
+            >
+                Zurück
+            </button>
+        }
+    </ng-container>
+</ige-dialog-template>

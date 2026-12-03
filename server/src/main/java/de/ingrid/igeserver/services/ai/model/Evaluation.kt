@@ -47,8 +47,5 @@ data class EvaluationResult(
     @Description("Zusammenfassung der Bewertungen")
     val summary: String = "",
 
-    @Description("Die durchschnittliche Punktzahl aller Bewertungen")
-    val averageScore: Int = 0,
-
     val evaluations: List<Evaluation> = emptyList(),
 )

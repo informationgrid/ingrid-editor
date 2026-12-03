@@ -51,6 +51,11 @@ export class UploadItemComponent {
   file = input<TransfersWithErrorInfo>();
   flow = input<FlowConfig>();
   showOnlyProgress = input<boolean>(false);
+  /**
+   * Only show the chosen file without any upload state. This also hides the
+   * pause/resume button, because resuming a file would start the upload.
+   */
+  selectionOnly = input<boolean>(false);
   enableFileUploadOverride = input<boolean>();
   enableFileUploadReuse = input<boolean>();
   enableFileUploadRename = input<boolean>();

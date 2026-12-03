@@ -1,0 +1,15 @@
+@if (availableTypes().length > 0) {
+    <div class="dlg-field-label required">Datensatztyp wählen:</div>
+    <ige-document-list-item
+        [docs]="availableTypes()"
+        [showSelection]="true"
+        [denseMode]="true"
+        [hideDivider]="true"
+        [setActiveItem]="activeType"
+        (select)="datasetType.set($any($event).id)"
+    ></ige-document-list-item>
+} @else {
+    <div class="error-box">
+        Für diesen Katalog ist kein unterstützter Datensatztyp verfügbar.
+    </div>
+}

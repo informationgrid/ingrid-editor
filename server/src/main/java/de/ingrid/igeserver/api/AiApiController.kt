@@ -21,12 +21,17 @@ package de.ingrid.igeserver.api
 
 import de.ingrid.igeserver.model.AiSettings
 import de.ingrid.igeserver.services.CatalogService
+import de.ingrid.igeserver.services.DocumentService
+import de.ingrid.igeserver.services.Permissions
 import de.ingrid.igeserver.services.ai.AiService
+import de.ingrid.igeserver.services.ai.model.CreationResult
 import de.ingrid.igeserver.services.ai.model.EvaluationResult
 import kotlinx.coroutines.runBlocking
 import org.springframework.http.ResponseEntity
+import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.multipart.MultipartFile
 import java.security.Principal
 
 @RestController
@@ -34,13 +39,32 @@ import java.security.Principal
 class AiApiController(
     private val aiService: AiService,
     private val catalogService: CatalogService,
+    private val documentService: DocumentService,
 ) : AiApi {
 
     override fun evaluate(
         principal: Principal,
         body: String,
     ): ResponseEntity<EvaluationResult> {
+        // Throws an exception if the user has no permission to read the dataset.
+        val catalogId = catalogService.getCurrentCatalogForPrincipal(principal)
+        documentService.getWrapperByCatalogAndDocumentUuid(catalogId, body)
+
         val response = runBlocking { aiService.evaluate(body) }
+        return ResponseEntity.ofNullable(response)
+    }
+
+    override fun create(
+        principal: Principal,
+        files: List<MultipartFile>?,
+        links: List<String>?,
+    ): ResponseEntity<CreationResult> {
+        // Throws an exception if the user has no permission to create datasets.
+        if (!catalogService.hasPermission(principal as Authentication, Permissions.can_create_dataset)) {
+            throw ForbiddenException.withAccessRights("No permission to create datasets")
+        }
+
+        val response = aiService.create(files.orEmpty(), links.orEmpty())
         return ResponseEntity.ofNullable(response)
     }
 

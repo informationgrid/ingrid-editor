@@ -71,6 +71,13 @@ export class ComparisonDialogComponent implements OnInit {
   evaluations = computed(() =>
     this.result().evaluations.filter((e) => e.options?.length > 0),
   );
+  // The average of all evaluations, including the ones without options.
+  averageScore = computed(() => {
+    const evaluations = this.result().evaluations;
+    if (evaluations.length === 0) return 0;
+    const total = evaluations.reduce((sum, e) => sum + e.score, 0);
+    return total / evaluations.length;
+  });
 
   formGroup = new FormGroup({});
   isExpanded = signal<Record<string, boolean>>({});

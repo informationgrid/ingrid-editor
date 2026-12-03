@@ -1,26 +1,30 @@
 @let currentFile = file();
-<div class="main">
-    <div>
-        @if (currentFile.transfer.progress < 1) {
-            <mat-spinner diameter="24"></mat-spinner>
-        } @else {
-            @if (currentFile.transfer.success && currentFile.error === null) {
-                <mat-icon
-                    class="green"
-                    svgIcon="baseline-check-24px"
-                ></mat-icon>
+<div class="main" [class.selection-only]="selectionOnly()">
+    @if (!selectionOnly()) {
+        <div>
+            @if (currentFile.transfer.progress < 1) {
+                <mat-spinner diameter="24"></mat-spinner>
+            } @else {
+                @if (
+                    currentFile.transfer.success && currentFile.error === null
+                ) {
+                    <mat-icon
+                        class="green"
+                        svgIcon="baseline-check-24px"
+                    ></mat-icon>
+                }
+                @if (currentFile.error) {
+                    <mat-icon class="error-color">error_outline</mat-icon>
+                }
             }
-            @if (currentFile.error) {
-                <mat-icon class="error-color">error_outline</mat-icon>
-            }
-        }
-    </div>
+        </div>
+    }
 
     <div>
         <div>{{ currentFile.transfer.name }}</div>
         <div class="comment">
             {{ currentFile.transfer.size | size }}
-            @if (currentFile.transfer.progress < 1) {
+            @if (!selectionOnly() && currentFile.transfer.progress < 1) {
                 <span
                     >({{
                         currentFile.transfer.progress * 100 | number: ".1-1"
@@ -38,7 +42,7 @@
     <!--    <div class="flex-1"></div>-->
 
     @if (!showOnlyProgress()) {
-        @if (currentFile.transfer.complete) {
+        @if (selectionOnly() || currentFile.transfer.complete) {
             <button
                 data-cy="btn-remove"
                 mat-icon-button
@@ -65,7 +69,7 @@
     }
 </div>
 
-@if (currentFile.transfer.progress < 1) {
+@if (!selectionOnly() && currentFile.transfer.progress < 1) {
     <mat-progress-bar
         [value]="currentFile.transfer.progress * 100"
     ></mat-progress-bar>

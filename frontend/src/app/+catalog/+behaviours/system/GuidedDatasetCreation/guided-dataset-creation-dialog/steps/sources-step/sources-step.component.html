@@ -1,0 +1,61 @@
+<p class="comment">
+    Fügen Sie mindestens eine Datei oder einen Link hinzu. Diese Quellen dienen
+    der KI als Grundlage für die Metadaten.
+</p>
+
+<div role="alert">
+    @if (error(); as currentError) {
+        <div
+            class="error-box request-error"
+            *transloco="let t; read: 'ai.create'"
+        >
+            <div>
+                {{ t(currentError.message) }}
+                @if (currentError.errorId) {
+                    ({{ t("errorId", { id: currentError.errorId }) }})
+                }
+            </div>
+            @for (group of currentError.groups; track group.title) {
+                <div class="error-group">{{ t(group.title) }}</div>
+                <ul>
+                    @for (item of group.items; track item) {
+                        <li>{{ item }}</li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+</div>
+
+<div class="dlg-field-label required">Dateien</div>
+<div class="comment total-size">
+    {{ totalSize() | size }} von maximal {{ maxTotalSize | size }}
+</div>
+<div role="alert">
+    @if (isTooLarge()) {
+        <div class="error-box">
+            Die Dateien sind zusammen größer als {{ maxTotalSize | size }}.
+            Bitte entfernen Sie eine oder mehrere Dateien.
+        </div>
+    }
+    @if (duplicateNames().length > 0) {
+        <div class="error-box">
+            Mehrere Dateien heißen gleich:
+            {{ duplicateNames().join(", ") }}.<br />
+            Bitte entfernen Sie Dateien oder benennen Sie sie um, damit jeder
+            Name nur einmal vorkommt.
+        </div>
+    }
+</div>
+<ige-file-upload
+    target=""
+    [autoupload]="false"
+    [multiple]="true"
+    (chosenFiles)="updateFiles($event)"
+></ige-file-upload>
+
+<div class="dlg-field-label required links-label">Links</div>
+<div class="comment links-hint" *transloco="let t; read: 'ai.create'">
+    {{ t("linksHint", { maxSize: maxTotalSize | size }) }}
+</div>
+<ige-link-list [(links)]="links" [(hasPendingInput)]="hasPendingLink" />

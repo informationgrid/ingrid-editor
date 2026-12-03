@@ -54,6 +54,8 @@ export class DialogTemplateComponent {
   label = input<string>("");
   submitLabel = input<string>("Übernehmen");
   disabled = input<boolean>(false);
+  showCancel = input<boolean>(true);
+  closeDisabled = input<boolean>(false);
   contentColor = input<string>("#ffffff");
   submit = output<void>();
   cancel = output<void>();

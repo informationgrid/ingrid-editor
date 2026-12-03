@@ -1,0 +1,39 @@
+@if (creationForm(); as current) {
+    @if (current.hasAttributes) {
+        <p class="comment">
+            Prüfen und ergänzen Sie die Angaben, die die KI aus den Quellen
+            ermittelt hat.
+        </p>
+
+        <div class="location comment">
+            Speicherort:
+            {{ rootName }}
+            @for (node of location().path; track node.id) {
+                / {{ node.title }}
+            }
+        </div>
+        <div role="alert">
+            @if (!location().canCreate) {
+                <div class="error-box location-error">
+                    Sie dürfen in diesem Ordner keine Datensätze anlegen. Wählen
+                    Sie im Baum einen Ordner aus, in dem Sie Datensätze anlegen
+                    dürfen, und öffnen Sie den Dialog erneut.
+                </div>
+            }
+        </div>
+
+        <!-- the class sets the width of the labels to 150px -->
+        <formly-form
+            class="small-label-width"
+            [form]="current.form"
+            [fields]="current.fields"
+            [model]="current.model"
+            [options]="current.options"
+        ></formly-form>
+    } @else {
+        <p class="comment">
+            Die KI konnte aus den Quellen keine Angaben ermitteln. Gehen Sie
+            zurück und fügen Sie andere Quellen hinzu.
+        </p>
+    }
+}
