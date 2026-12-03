@@ -34,7 +34,6 @@
     "@flowjs/ngx-flow": "^21.0.0",
     "@geoman-io/leaflet-geoman-free": "^2.20.3",
     "@jsverse/transloco": "8.4.0",
-    "@ngneat/dirty-check-forms": "^3.0.3",
     "@ngrx/signals": "22.0.1",
     "@ngx-formly/core": "7.1.0",
     "@ngx-formly/material": "7.1.0",
@@ -48,7 +47,7 @@
     "leaflet": "^1.9.4",
     "material-design-icons-iconfont": "^6.7.0",
     "ngx-mat-select-search": "^9.0.0",
-    "ngx-matomo-client": "^9.1.0",
+    "ngx-matomo-client": "^10.0.0",
     "rxjs": "^7.8.2",
     "tslib": "^2.8.1",
     "uuid": "^14.0.3"

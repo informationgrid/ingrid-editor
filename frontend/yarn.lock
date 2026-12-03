@@ -1548,21 +1548,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ngneat/dirty-check-forms@npm:^3.0.3":
-  version: 3.0.3
-  resolution: "@ngneat/dirty-check-forms@npm:3.0.3"
-  dependencies:
-    tslib: "npm:>=2.0.0"
-  peerDependencies:
-    "@angular/core": ">=13.0.0"
-    "@angular/forms": ">=13.0.0"
-    "@angular/router": ">=13.0.0"
-    lodash-es: ">=4.17.0"
-    rxjs: ">=6.0.0"
-  checksum: 10c0/8d5677a790cb61f49d6da9733b1ccd30dd68bcc3133d045d2f7175fb0761e82ae3457447be645b9e16db581a241a8d3605fc6b085d1703ee9d643c536f9325ec
-  languageName: node
-  linkType: hard
-
 "@ngneat/spectator@npm:^22.1.0":
   version: 22.1.0
   resolution: "@ngneat/spectator@npm:22.1.0"
@@ -3695,7 +3680,6 @@ __metadata:
     "@flowjs/ngx-flow": "npm:^21.0.0"
     "@geoman-io/leaflet-geoman-free": "npm:^2.20.3"
     "@jsverse/transloco": "npm:8.4.0"
-    "@ngneat/dirty-check-forms": "npm:^3.0.3"
     "@ngneat/spectator": "npm:^22.1.0"
     "@ngrx/signals": "npm:22.0.1"
     "@ngx-formly/core": "npm:7.1.0"
@@ -3718,7 +3702,7 @@ __metadata:
     lint-staged: "npm:^16.1.2"
     material-design-icons-iconfont: "npm:^6.7.0"
     ngx-mat-select-search: "npm:^9.0.0"
-    ngx-matomo-client: "npm:^9.1.0"
+    ngx-matomo-client: "npm:^10.0.0"
     prettier: "npm:3.5.3"
     rxjs: "npm:^7.8.2"
     source-map-explorer: "npm:^2.5.3"
@@ -4436,15 +4420,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ngx-matomo-client@npm:^9.1.0":
-  version: 9.1.0
-  resolution: "ngx-matomo-client@npm:9.1.0"
+"ngx-matomo-client@npm:^10.0.0":
+  version: 10.0.0
+  resolution: "ngx-matomo-client@npm:10.0.0"
   dependencies:
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@angular/common": ^21.0.0
-    "@angular/core": ^21.0.0
-  checksum: 10c0/fbe6e60889359557e6d0608082ff391f2c1acf7e471fb7106b670d33d3d8f4da16eeb8985c96ff34df0a2daf859bb43b447ca7c98820c8cd3aae6cab4a2cdf3d
+    "@angular/common": ^22.0.0
+    "@angular/core": ^22.0.0
+  checksum: 10c0/aa50923f6de287e67594fc1e011490063257caea972be4ce35bcef1ae1d339bcc61b3382287624c14d3c1566886c1a7b0f92a9e60f59ddd01db1ee0e6c0379c0
   languageName: node
   linkType: hard
 
@@ -5757,7 +5741,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tslib@npm:>=2.0.0, tslib@npm:^2.0.0, tslib@npm:^2.1.0, tslib@npm:^2.2.0, tslib@npm:^2.3.0, tslib@npm:^2.4.0, tslib@npm:^2.6.2, tslib@npm:^2.8.1":
+"tslib@npm:^2.0.0, tslib@npm:^2.1.0, tslib@npm:^2.2.0, tslib@npm:^2.3.0, tslib@npm:^2.4.0, tslib@npm:^2.6.2, tslib@npm:^2.8.1":
   version: 2.8.1
   resolution: "tslib@npm:2.8.1"
   checksum: 10c0/9c4759110a19c53f992d9aae23aac5ced636e99887b51b9e61def52611732872ff7668757d4e4c61f19691e36f4da981cd9485e869b4a7408d689f6bf1f14e62
