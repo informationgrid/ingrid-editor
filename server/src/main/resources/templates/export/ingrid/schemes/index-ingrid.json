@@ -1295,7 +1295,7 @@
         "temporal": {
           "type": "object",
           "description": "Enthält zusätzliche Informationen zur Aktualität des Datensatzes, einschließlich Status, Pflegeintervall und benutzerdefinierten Pflegeintervall.",
-          "unevaluatedProperties": true,
+          "unevaluatedProperties": false,
           "allOf": [
             {
               "type": "object",
@@ -1440,7 +1440,8 @@
                 "InGridPublication",
                 "InGridProject",
                 "InGridSpecialisedTask",
-                "InGridAlgorithm"
+                "InGridAlgorithm",
+                "Folder"
               ],
               "examples": [
                 "InGridGeoDataset",
@@ -1513,14 +1514,13 @@
             "spatial_representation": {
               "type": "object",
               "title": "Digitale Repräsentation",
-              "unevaluatedProperties": false,
               "properties": {
                 "types": {
                   "type": "array",
+                  "title": "Typen",
+                  "description": "Beschreibt die Typen der Repräsentation",
                   "items": {
                     "type": "string",
-                    "title": "Typ",
-                    "description": "Beschreibt den Typ der Repräsentation",
                     "enum": [
                       "text",
                       "vector",
@@ -1572,7 +1572,7 @@
                             "description": "Beschreibt die Anzahl der Achsen im Raster"
                           },
                           "resolution": {
-                            "type": "integer",
+                            "type": "number",
                             "description": "Beschreibt die Auflösung der Achsen im Raster in Metern"
                           }
                         }
@@ -1686,7 +1686,7 @@
                   },
                   "document_type": {
                     "type": "string",
-                    "description": "`metadata.document_type` des verknüpften Dokuments."
+                    "description": "Dokumenttyp des verknüpften Dokuments (`ingrid.document_type` bzw. `address.document_type`)."
                   },
                   "description": {
                     "type": "string",
@@ -2390,7 +2390,7 @@
         "temporal": {
           "type": "object",
           "description": "Enthält zusätzliche Informationen zur Aktualität des Datensatzes, einschließlich Status, Pflegeintervall und benutzerdefinierten Pflegeintervall.",
-          "unevaluatedProperties": true,
+          "unevaluatedProperties": false,
           "allOf": [
             {
               "type": "object",
@@ -2535,7 +2535,8 @@
                 "InGridPublication",
                 "InGridProject",
                 "InGridSpecialisedTask",
-                "InGridAlgorithm"
+                "InGridAlgorithm",
+                "Folder"
               ],
               "examples": [
                 "InGridGeoDataset",
@@ -2608,14 +2609,13 @@
             "spatial_representation": {
               "type": "object",
               "title": "Digitale Repräsentation",
-              "unevaluatedProperties": false,
               "properties": {
                 "types": {
                   "type": "array",
+                  "title": "Typen",
+                  "description": "Beschreibt die Typen der Repräsentation",
                   "items": {
                     "type": "string",
-                    "title": "Typ",
-                    "description": "Beschreibt den Typ der Repräsentation",
                     "enum": [
                       "text",
                       "vector",
@@ -2667,7 +2667,7 @@
                             "description": "Beschreibt die Anzahl der Achsen im Raster"
                           },
                           "resolution": {
-                            "type": "integer",
+                            "type": "number",
                             "description": "Beschreibt die Auflösung der Achsen im Raster in Metern"
                           }
                         }
@@ -2781,7 +2781,7 @@
                   },
                   "document_type": {
                     "type": "string",
-                    "description": "`metadata.document_type` des verknüpften Dokuments."
+                    "description": "Dokumenttyp des verknüpften Dokuments (`ingrid.document_type` bzw. `address.document_type`)."
                   },
                   "description": {
                     "type": "string",

@@ -59,26 +59,30 @@ class IngridLuceneExporter(
         val map = getTemplateForDoctype(doc, catalog, options)
         val partner = map["partner"] as String
         val provider = map["provider"] as String
-        val transformer = getModelTransformerClass(doc.type)!!
         val codelistTransformer =
             CodelistTransformer(codelistHandler, catalog.identifier, catalog.settings.config.language ?: "de")
         val data =
             TransformerData(IngridDocType.DOCUMENT, catalog.identifier, codelistTransformer, doc, options.tags)
-        val luceneDoc = if (transformer == AddressModelTransformer::class) {
-            val addressConfig = AddressTransformerConfig(
-                data.catalogIdentifier,
-                data.codelistTransformer,
-                null,
-                data.doc,
-                documentService = documentService,
-                uploadConfig = uploadConfig,
-                data.tags,
-            )
-            (transformer.constructors.first().call(addressConfig, null) as AddressModelTransformer)
-                .toLuceneDocument(catalog, partner, provider)
+        val luceneDoc = if (doc.type == "FOLDER") {
+            (map["model"] as FolderModelTransformer).toLuceneDocument(catalog, partner, provider, doc)
         } else {
-            (transformer.constructors.first().call(getTransformerConfig(data)) as IngridModelTransformer)
-                .toLuceneDocument(catalog, partner, provider)
+            val transformer = getModelTransformerClass(doc.type)!!
+            if (transformer == AddressModelTransformer::class) {
+                val addressConfig = AddressTransformerConfig(
+                    data.catalogIdentifier,
+                    data.codelistTransformer,
+                    null,
+                    data.doc,
+                    documentService = documentService,
+                    uploadConfig = uploadConfig,
+                    data.tags,
+                )
+                (transformer.constructors.first().call(addressConfig, null) as AddressModelTransformer)
+                    .toLuceneDocument(catalog, partner, provider)
+            } else {
+                (transformer.constructors.first().call(getTransformerConfig(data)) as IngridModelTransformer)
+                    .toLuceneDocument(catalog, partner, provider)
+            }
         }
         return objectMapper.valueToTree(luceneDoc)
     }

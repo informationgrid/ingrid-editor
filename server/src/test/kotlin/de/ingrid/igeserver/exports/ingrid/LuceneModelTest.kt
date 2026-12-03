@@ -22,12 +22,27 @@ package de.ingrid.igeserver.exports.ingrid
 import de.ingrid.igeserver.exports.ExportOptions
 import de.ingrid.igeserver.exports.GENERATED_UUID_REGEX
 import de.ingrid.igeserver.exports.convertToDocument
+import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.DocumentWrapper
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridLuceneExporter
-import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.*
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneCommunication
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneContact
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDataTemporal
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDatasource
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDocumentInGrid
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDocumentOpenData
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneIngrid
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneKeyValue
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneKeyword
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneMetadata
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneOpenData
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneSpatial
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTemporal
 import de.ingrid.igeserver.schema.SchemaUtils
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import io.mockk.every
 import tools.jackson.module.kotlin.jacksonObjectMapper
 
 class LuceneModelTest : GeodatasetBase() {
@@ -168,6 +183,44 @@ class LuceneModelTest : GeodatasetBase() {
             result shouldContain """"language":"de""""
             result shouldContain """"name_ref_uri":"/codelist/6500/20""""
             SchemaUtils.validate(result, SchemaUtils.getJsonFileContent("/templates/export/ingrid/schemes/index-ingrid.json"))
+        }
+
+        should("export folder using Jackson-based IngridLuceneExporter") {
+            val doc = convertToDocument(
+                """
+                {
+                    "_uuid": "folder-uuid",
+                    "_type": "FOLDER",
+                    "_id": 321,
+                    "_state": "P",
+                    "_created": "2026-03-01T10:20:30.000Z",
+                    "_contentModified": "2026-03-02T11:21:31.000Z",
+                    "title": "Data folder",
+                    "data": { "_parent": "parent-folder-uuid" }
+                }
+                """.trimIndent(),
+            ).apply {
+                wrapperId = 321
+            }
+            every { documentService.docWrapperRepo } returns documentWrapperRepository
+            every { documentWrapperRepository.findByParentIdAndPublished(321) } returns listOf(322)
+            every { documentService.getWrapperById(321) } returns DocumentWrapper().apply { category = "data" }
+            every { documentService.getParentWrapper(321) } returns DocumentWrapper().apply {
+                uuid = "parent-folder-uuid"
+            }
+
+            val result = luceneExporter.run(doc, "test-catalog", ExportOptions(includeDraft = false))
+
+            result.get("id").asString() shouldBe "folder-uuid"
+            result.get("ingrid").get("document_type").asString() shouldBe "Folder"
+            result.get("ingrid").get("parent_identifier").asString() shouldBe "parent-folder-uuid"
+            result.get("metadata").get("data_type").asString() shouldBe "INGRID"
+            result.get("metadata").get("created").asString() shouldBe "2026-03-01T10:20:30.000Z"
+            result.get("metadata").get("modified").asString() shouldBe "2026-03-02T11:21:31.000Z"
+            SchemaUtils.validate(
+                result.toString(),
+                SchemaUtils.getJsonFileContent("/templates/export/ingrid/schemes/index-ingrid.json")
+            )
         }
 
         should("export publication using Jackson-based IngridLuceneExporter") {
