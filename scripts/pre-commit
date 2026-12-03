@@ -1,5 +1,6 @@
 #!/bin/sh
 echo "Running git pre-commit hook"
+gradle_command_exit_code=0
 ######## KTLINT-GRADLE HOOK START ########
 
 CHANGED_FILES="$(git --no-pager diff --name-only --no-color --cached -- '*.kt' '*.kts')"
@@ -10,10 +11,11 @@ else
     echo "Running ktlint over these files:"
     echo "$CHANGED_FILES"
 
-    diff=.git/unstaged-ktlint-git-hook.diff
-    git diff --color=never > $diff
-    if [ -s $diff ]; then
-      git apply -R $diff
+    # use git's own dir: in a worktree ".git" is a file, not a directory
+    diff="$(git rev-parse --git-dir)/unstaged-ktlint-git-hook.diff"
+    git diff --color=never > "$diff"
+    if [ -s "$diff" ]; then
+      git apply -R "$diff"
     fi
     ./gradlew :server:ktlintCheck -PinternalKtlintGitFilter="$CHANGED_FILES"
     gradle_command_exit_code=$?
@@ -21,16 +23,26 @@ else
     echo "Completed ktlint run."
 
 
-    if [ -s $diff ]; then
-      git apply --ignore-whitespace $diff
+    if [ -s "$diff" ]; then
+      git apply --ignore-whitespace "$diff"
     fi
-    rm $diff
+    rm -f "$diff"
     unset diff
 
     echo "Completed ktlint hook."
 fi;
 
 ######## KTLINT-GRADLE HOOK END ########
+
+if [ -z "$(git --no-pager diff --name-only --no-color --cached -- frontend)" ]; then
+    echo "No frontend staged files."
+    exit $gradle_command_exit_code
+fi
+
 cd frontend || exit 1
+if [ ! -d node_modules ]; then
+    echo "frontend/node_modules is missing (fresh worktree?) - run 'yarn install' in frontend/ first"
+    exit 1
+fi
 yarn lint-staged --no-stash || { echo 'lint failed' ; exit 1; }
 exit $gradle_command_exit_code
