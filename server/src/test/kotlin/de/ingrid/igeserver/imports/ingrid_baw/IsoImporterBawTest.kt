@@ -53,8 +53,6 @@ class IsoImporterBawTest : AnnotationSpec() {
         mockCodelists(codelistService)
         every { codelistService.getCodeListEntryId("3950005", "3950005_Schlagwort1", "de") } returns "Schlagwort1"
         every { codelistService.getCodelistValue("3950005", "Schlagwort1", "de") } returns "Schlagwort1"
-        every { codelistService.getCodeListEntryId("3950007", "3950007_Schlagwort2", "de") } returns "Schlagwort2"
-        every { codelistService.getCodelistValue("3950007", "Schlagwort2", "de") } returns "Schlagwort2"
         every { codelistService.getCodeListEntryId("bawOrderInfo", "12345 - BAW Order Title", "de") } returns "bawOrderInfo"
         every { codelistService.getCodelistValue("bawOrderInfo", "bawOrderInfo", "de") } returns "12345 - BAW Order Title"
         every { codelistService.getCodeListEntryId("2000", "download", "iso") } returns "9900"
@@ -72,7 +70,7 @@ class IsoImporterBawTest : AnnotationSpec() {
         every { documentService.docRepo } returns documentRepository
         every { documentRepository.findAddressByOrganisationName(any(), any()) } returns emptyList()
 
-        every { bwastrLocatorService.customBWASTRMap } returns emptyMap()
+        every { bwastrLocatorService.getSpecial(any()) } returns null
         every { bwastrLocatorService.search("815") } returns listOf(
             BwastrLocatorSearchResponse(
                 bwastrid = "815",

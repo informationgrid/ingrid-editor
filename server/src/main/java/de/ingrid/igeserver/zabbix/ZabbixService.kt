@@ -67,7 +67,7 @@ class ZabbixService(
         get() = ContentType("application", "json-rpc")
 
     fun addOrUpdateDocument(data: ZabbixModel.ZabbixData) {
-        val remoteUploads = requestApi(getUploadsPayload(data.uuid)).get("result")
+        val remoteUploads = requestApi(getUploadsPayload(data.uuid)).result()
             .values().map { getUpload(it) }.toMutableList()
 
         val documentsToAdd = mutableListOf<ZabbixModel.Upload>()
@@ -141,9 +141,15 @@ class ZabbixService(
     )
 
     private fun getAction(uuid: String): Action? {
-        val request =
-            """{"jsonrpc":"$JSONRPC","method":"action.get","params":{"output":["actionid","name"],"selectOperations": ["opmessage_usr"],"filter":{"name":["$uuid"]}},"id":1}"""
-        val response = requestApi(request).get("result").get(0) ?: return null
+        val request = zabbixRequest(
+            "action.get",
+            mapOf(
+                "output" to listOf("actionid", "name"),
+                "selectOperations" to listOf("opmessage_usr"),
+                "filter" to mapOf("name" to listOf(uuid)),
+            ),
+        )
+        val response = requestApi(request).result().get(0) ?: return null
 
         return Action(
             id = response.get("actionid").asString(),
@@ -152,10 +158,12 @@ class ZabbixService(
     }
 
     private fun getUserFromAction(userid: String): User {
-        val request =
-            """{"jsonrpc":"$JSONRPC","method":"action.get","params":{"output":["actionid","name"],"selectOperations": ["opmessage_usr"]},"id":1}"""
+        val request = zabbixRequest(
+            "action.get",
+            mapOf("output" to listOf("actionid", "name"), "selectOperations" to listOf("opmessage_usr")),
+        )
         val response = requestApi(request)
-        val actionSize = response["result"]
+        val actionSize = response.result()
             .filter {
                 it["operations"]?.get(0)?.get("opmessage_usr")?.get(0)?.get("userid")?.asString() == userid
             }.size
@@ -167,9 +175,15 @@ class ZabbixService(
     }
 
     private fun getUser(field: String, value: String): JsonNode? {
-        val response =
-            requestApi("""{"jsonrpc":"$JSONRPC","method":"user.get","params":{"output":["userid","username"],"selectMedias": ["sendto"],"filter":{"$field":["$value"]}},"id":1}""")
-        return response.get("result").get(0) ?: return null
+        val request = zabbixRequest(
+            "user.get",
+            mapOf(
+                "output" to listOf("userid", "username"),
+                "selectMedias" to listOf("sendto"),
+                "filter" to mapOf(field to listOf(value)),
+            ),
+        )
+        return requestApi(request).result().get(0)
     }
 
     /**
@@ -196,10 +210,12 @@ class ZabbixService(
     }
 
     private fun getUserId(username: String): String? {
-        val jsonUserGet =
-            """{"jsonrpc":"$JSONRPC","method":"user.get","params":{"output":["userid","username"],"filter":{"username":["$username"]}},"id":1}"""
+        val jsonUserGet = zabbixRequest(
+            "user.get",
+            mapOf("output" to listOf("userid", "username"), "filter" to mapOf("username" to listOf(username))),
+        )
         val responseUserGet = requestApi(jsonUserGet)
-        return responseUserGet.get("result").get(0)?.get("userid")?.asString()
+        return responseUserGet.result().get(0)?.get("userid")?.asString()
     }
 
     private fun deleteUser(userid: List<String>) {
@@ -224,8 +240,10 @@ class ZabbixService(
     private fun getWebscenarioId(response: JsonNode) = response.get("httptestid").asString()
 
     private fun getTrigger(name: String): JsonNode {
-        val jsonTriggerGet =
-            """{"jsonrpc":"$JSONRPC","method":"trigger.get","params":{"output":["triggerid","description"],"filter":{"description":["$name"]}},"id":1}"""
+        val jsonTriggerGet = zabbixRequest(
+            "trigger.get",
+            mapOf("output" to listOf("triggerid", "description"), "filter" to mapOf("description" to listOf(name))),
+        )
         val responseTriggerGet = requestApi(jsonTriggerGet)
         if (resultArrayIsEmpty(responseTriggerGet)) {
             log.debug("No trigger found for name $name")
@@ -266,23 +284,16 @@ class ZabbixService(
         }
     }
 
-    private fun JsonNode.hasResult() = get("result")?.isEmpty == false
+    private fun JsonNode.hasResult() = !result().isEmpty
 
     private fun isUploadExpired(name: String): Boolean {
         val response = requestApi(
-            """{
-                    "jsonrpc":"$JSONRPC",
-                    "method":"httptest.get",
-                    "params":{
-                        "output":["httptestid"],
-                        "selectTags": "extend",
-                        "filter":{"name":["$name"]}
-                    },
-                    "id":1
-                }
-            """.trimIndent(),
+            zabbixRequest(
+                "httptest.get",
+                mapOf("output" to listOf("httptestid"), "selectTags" to "extend", "filter" to mapOf("name" to listOf(name))),
+            ),
         )
-        return getTag(response.get("result")?.get(0) ?: return false, "expired").isNotEmpty()
+        return getTag(response.result().get(0) ?: return false, "expired").isNotEmpty()
     }
 
     private fun createZabbixJob(
@@ -319,24 +330,24 @@ class ZabbixService(
     }
 
     private fun getHostGroupId(catalogName: String): String? {
-        val jsonHostGroupGet =
-            """{"jsonrpc":"$JSONRPC","method":"hostgroup.get","params":{"output":"extend","filter":{"name":["$catalogName"]}},"id":1}"""
+        val jsonHostGroupGet = zabbixRequest(
+            "hostgroup.get",
+            mapOf("output" to "extend", "filter" to mapOf("name" to listOf(catalogName))),
+        )
         val responseHostGroupGet = requestApi(jsonHostGroupGet)
-        return responseHostGroupGet.get("result").get(0)?.get("groupid")?.asString()
+        return responseHostGroupGet.result().get(0)?.get("groupid")?.asString()
     }
 
     private fun getHostId(uuid: String): String? {
-        val jsonHostGet =
-            """{"jsonrpc":"$JSONRPC","method":"host.get","params":{"output":"extend","filter":{"host":["$uuid"]}},"id":1}"""
+        val jsonHostGet = zabbixRequest("host.get", mapOf("output" to "extend", "filter" to mapOf("host" to listOf(uuid))))
         val responseHostGet = requestApi(jsonHostGet)
-        return responseHostGet.get("result").get(0)?.get("hostid")?.asString()
+        return responseHostGet.result().get(0)?.get("hostid")?.asString()
     }
 
     fun getHostById(hostId: String): JsonNode? {
-        val jsonHostGet =
-            """{"jsonrpc":"$JSONRPC","method":"host.get","params":{"output":"extend","hostids":["$hostId"]},"id":1}"""
+        val jsonHostGet = zabbixRequest("host.get", mapOf("output" to "extend", "hostids" to listOf(hostId)))
         val responseHostGet = requestApi(jsonHostGet)
-        return responseHostGet.get("result")?.get(0)
+        return responseHostGet.result().get(0)
     }
 
     private fun createHost(uuid: String, name: String, url: String, catalogName: String): String {
@@ -362,27 +373,22 @@ class ZabbixService(
 
     fun getProblems(catalogName: String): List<ZabbixModel.Problem> {
         val groupid = getHostGroupId(catalogName) ?: return emptyList()
-        val jsonProblemsGet =
-            """
-                {
-                    "jsonrpc": "$JSONRPC",
-                    "method": "problem.get",
-                    "params": {
-                        "selectTags": "extend",
-                        "recent": "true",
-                        "sortfield": ["eventid"],
-                        "sortorder": "DESC",
-                        "groupids": "$groupid"
-                    },
-                    "id": 1
-                }
-            """.trimIndent()
+        val jsonProblemsGet = zabbixRequest(
+            "problem.get",
+            mapOf(
+                "selectTags" to "extend",
+                "recent" to "true",
+                "sortfield" to listOf("eventid"),
+                "sortorder" to "DESC",
+                "groupids" to groupid,
+            ),
+        )
         val response = requestApi(jsonProblemsGet)
         if (resultArrayIsEmpty(response)) {
             log.debug("No problems found for catalog $catalogName")
             return emptyList()
         }
-        return response.get("result").values().map { getProblem(it) }
+        return response.result().values().map { getProblem(it) }
     }
 
     private fun getTag(item: JsonNode, tagName: String): String {
@@ -408,38 +414,24 @@ class ZabbixService(
     )
 
     private fun getWebscenarioByNameAndHost(name: String, hostId: String): JsonNode? {
-        val request =
-            """
-                {
-                    "jsonrpc":"$JSONRPC",
-                    "method":"httptest.get",
-                    "params":{
-                        "output":["httptestid","name"],
-                        "selectTags":"extend",
-                        "filter":{"name":["$name"]},
-                        "hostids":["$hostId"]
-                    },
-                    "id":1
-                }
-            """.trimIndent()
-        return requestApi(request).get("result")?.get(0)
+        val request = zabbixRequest(
+            "httptest.get",
+            mapOf(
+                "output" to listOf("httptestid", "name"),
+                "selectTags" to "extend",
+                "filter" to mapOf("name" to listOf(name)),
+                "hostids" to listOf(hostId),
+            ),
+        )
+        return requestApi(request).result().get(0)
     }
 
     private fun getWebscenarioById(id: String): JsonNode? {
-        val request =
-            """
-                    {
-                        "jsonrpc":"$JSONRPC",
-                        "method":"httptest.get",
-                        "params":{
-                            "output":"extend",
-                            "selectTags":"extend",
-                            "httptestids":["$id"]
-                        },
-                        "id":1
-                    }
-            """.trimIndent()
-        return requestApi(request).get("result")?.get(0)
+        val request = zabbixRequest(
+            "httptest.get",
+            mapOf("output" to "extend", "selectTags" to "extend", "httptestids" to listOf(id)),
+        )
+        return requestApi(request).result().get(0)
     }
 
     private fun removeTagsIfPresent(webscenario: JsonNode, tagsToRemove: List<String>) {
@@ -607,23 +599,19 @@ class ZabbixService(
         }
 
     fun cleanupExpiredWebscenarios() {
-        val request = """
-            {
-                "jsonrpc": "$JSONRPC",
-                "method": "httptest.get",
-                "params": {
-                    "output": ["httptestid"],
-                    "selectTags": "extend",
-                    "tags": [{"tag": "expired", "operator": "0"}]
-                },
-                "id": 1
-            }
-        """.trimIndent()
+        val request = zabbixRequest(
+            "httptest.get",
+            mapOf(
+                "output" to listOf("httptestid"),
+                "selectTags" to "extend",
+                "tags" to listOf(mapOf("tag" to "expired", "operator" to "0")),
+            ),
+        )
 
         val response = requestApi(request)
         val expirationDate = LocalDateTime.now().minusDays(cleanupDays)
 
-        val idsToDelete = response.get("result").filter { scenario ->
+        val idsToDelete = response.result().filter { scenario ->
             val expiredTag = scenario.get("tags").find { it.get("tag").asString() == "expired" }
             val expiredDateStr = expiredTag?.get("value")?.asString()
 
@@ -643,8 +631,14 @@ class ZabbixService(
     }
 
     fun deleteDocument(uuid: String) {
-        val deleteJson =
-            """{"jsonrpc":"$JSONRPC","method":"host.get","params":{"output": ["hostid", "name", "status"],"selectTags": "extend","tags":[{"tag":"id","value":"$uuid","operator":"1"}]},"id":1}"""
+        val deleteJson = zabbixRequest(
+            "host.get",
+            mapOf(
+                "output" to listOf("hostid", "name", "status"),
+                "selectTags" to "extend",
+                "tags" to listOf(mapOf("tag" to "id", "value" to uuid, "operator" to "1")),
+            ),
+        )
         val response = requestApi(deleteJson)
         if (resultArrayIsEmpty(response)) {
             log.debug("No host found for uuid $uuid")
@@ -664,12 +658,12 @@ class ZabbixService(
     }
 
     private fun getFromResultAsList(response: JsonNode, field: String): List<JsonNode> {
-        val array = response.get("result").get(field) as ArrayNode
+        val array = response.result().get(field) as ArrayNode
         return array.values().map { it }
     }
 
     private fun getFromResultArrayAsList(response: JsonNode, field: String): List<String> {
-        val array = response.get("result")
+        val array = response.result()
         val values = mutableListOf<String>()
 
         for (i in 0 until array.size()) {
@@ -682,9 +676,9 @@ class ZabbixService(
         return values
     }
 
-    private fun resultArrayIsEmpty(response: JsonNode) = response.get("result").size() == 0
+    private fun resultArrayIsEmpty(response: JsonNode) = response.result().isEmpty
 
-    private fun getFromResultArray(response: JsonNode, field: String) = response.get("result").get(0).get(field)
+    private fun getFromResultArray(response: JsonNode, field: String) = response.result().get(0).get(field)
 
     private fun getFromStepsAsString(response: JsonNode, field: String) = response.get("steps").get(0).get(field).asString()
 
@@ -709,6 +703,16 @@ class ZabbixService(
         }
     }
 
+    /**
+     * Returns the "result" of a JSON-RPC response. Zabbix answers errors with HTTP 200 and an "error" object
+     * instead of a "result", so fail with the actual error message instead of a NullPointerException later on.
+     */
+    private fun JsonNode.result(): JsonNode = get("result") ?: throw ZabbixApiException(
+        get("error")?.let { error ->
+            listOfNotNull(error.get("message")?.asString(), error.get("data")?.asString()).joinToString(": ")
+        } ?: "Response contains no result: $this",
+    )
+
     private fun addAuthToBody(requestBody: String) = if (requestBody.contains("\"auth\":")) {
         requestBody
     } else {
@@ -727,58 +731,50 @@ class ZabbixService(
         }
     } catch (e: ClientRequestException) {
         // handles 400 errors
-        log.error("Client error: ${e.response.status} - ${runBlocking { e.response.bodyAsText() }}")
+        log.error("Zabbix API call ${methodOf(requestBody)} failed: client error ${e.response.status} - ${runBlocking { e.response.bodyAsText() }}")
         throw e
     } catch (e: ServerResponseException) {
         // handles 500 errors
-        log.error("Server error: ${e.response.status} - ${runBlocking { e.response.bodyAsText()} }")
+        log.error("Zabbix API call ${methodOf(requestBody)} failed: server error ${e.response.status} - ${runBlocking { e.response.bodyAsText() }}")
         throw e
     } catch (e: Exception) {
         // catch unexpected exceptions
-        log.error("An unexpected error occurred: ${e.message}")
+        log.error("Zabbix API call ${methodOf(requestBody)} failed: ${e.javaClass.simpleName}: ${e.message}")
         throw e
     }
 
+    private fun methodOf(requestBody: String): String = runCatching { objectMapper.readTree(requestBody).get("method")?.asString() }.getOrNull() ?: "unknown"
+
     fun getTriggerEvents(triggerId: String): List<ZabbixModel.Problem>? {
-        val jsonEventsGet =
-            """
-                {
-                    "jsonrpc": "$JSONRPC",
-                    "method": "event.get",
-                    "params": {
-                        "selectTags": "extend",
-                        "output": "extend",
-                        "objectids": "$triggerId",
-                        "sortfield": ["clock", "eventid"],
-                        "sortorder": "DESC",
-                        "limit": 10
-                    },
-                    "id": 1
-                }
-            """.trimIndent()
+        val jsonEventsGet = zabbixRequest(
+            "event.get",
+            mapOf(
+                "selectTags" to "extend",
+                "output" to "extend",
+                "objectids" to triggerId,
+                "sortfield" to listOf("clock", "eventid"),
+                "sortorder" to "DESC",
+                "limit" to 10,
+            ),
+        )
         val response = requestApi(jsonEventsGet)
         if (resultArrayIsEmpty(response)) {
             log.debug("No problems found for trigger $triggerId")
             return null
         } else {
-            return response.get("result").values().map { getProblem(it) }
+            return response.result().values().map { getProblem(it) }
         }
     }
 
     fun getTriggerIds(uuid: String): List<String> {
-        val jsonTriggerGet =
-            """
-                {
-                    "jsonrpc": "$JSONRPC",
-                    "method": "trigger.get",
-                    "params": {
-                        "output": [],
-                        "tags":[{"tag":"id","value":"$uuid","operator":"1"}]
-                    },
-                    "id": 1
-                }
-            """.trimIndent()
-        val results = requestApi(jsonTriggerGet).get("result") as ArrayNode
+        val jsonTriggerGet = zabbixRequest(
+            "trigger.get",
+            mapOf(
+                "output" to emptyList<String>(),
+                "tags" to listOf(mapOf("tag" to "id", "value" to uuid, "operator" to "1")),
+            ),
+        )
+        val results = requestApi(jsonTriggerGet).result() as ArrayNode
         return results.mapNotNull { it.get("triggerid")?.asString() }
     }
 
@@ -800,9 +796,11 @@ class ZabbixService(
     }
 
     fun getHostIds(catalogName: String): List<String> {
-        val groupid = getHostGroupId(catalogName)
-        val jsonHostGet =
-            """{"jsonrpc":"$JSONRPC","method":"host.get","params":{"output":["hostid","host","name"],"selectTags":"extend","groupids":"$groupid"},"id":1}"""
+        val groupid = getHostGroupId(catalogName) ?: return emptyList()
+        val jsonHostGet = zabbixRequest(
+            "host.get",
+            mapOf("output" to listOf("hostid", "host", "name"), "selectTags" to "extend", "groupids" to groupid),
+        )
         val responseHostGet = requestApi(jsonHostGet)
         return getFromResultArrayAsList(responseHostGet, "host")
     }
@@ -818,6 +816,8 @@ class ZabbixService(
         }
     }
 }
+
+class ZabbixApiException(message: String) : RuntimeException("Zabbix API error: $message")
 
 private fun buildHttpClient(): HttpClient = HttpClient(Java) {
     expectSuccess = true

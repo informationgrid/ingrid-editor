@@ -6,6 +6,7 @@
     "_type": "InGridGeoDataset",
     "properties": {
       "isAdVCompatible": false,
+      "isIzg": false,
       "isOpenData": false,
       "subType": {
         "key": "5",
@@ -38,13 +39,6 @@
           "value": "Schlagwort1",
           "_codelistId": "3950005"
         }
-      ],
-      "subsoilKeywords": [
-        {
-          "key": "Schlagwort2",
-          "value": "Schlagwort2",
-          "_codelistId": "3950007"
-        }
       ]
     },
     "spatial": {
@@ -57,8 +51,8 @@
             "bwastr_name": "Test-Bwastr",
             "concat_name": "Test-Bwastr",
             "strecken_name": "Test-Strecke",
-            "start": 20.0,
-            "end": 10.5
+            "start": 10.5,
+            "end": 20.0
           }
         }
       ],
@@ -152,9 +146,7 @@
     },
     "qualities": [],
     "dataset": {
-      "languages": [
-        "150"
-      ]
+      "languages": ["150"]
     },
     "vectorSpatialRepresentation": [],
     "bawOrderInfo": {

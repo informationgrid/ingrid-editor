@@ -35,7 +35,6 @@ import de.ingrid.igeserver.profiles.ingrid_baw.exporter.getLiteratureAggregates
 import de.ingrid.igeserver.profiles.ingrid_baw.exporter.getOrderNumber
 import de.ingrid.igeserver.profiles.ingrid_baw.exporter.getOrderTitle
 import de.ingrid.igeserver.profiles.ingrid_baw.exporter.getParentIdentifierBaw
-import de.ingrid.igeserver.profiles.ingrid_baw.exporter.getSubsoilKeywords
 import de.ingrid.igeserver.profiles.ingrid_baw.exporter.mapDocumentTypeBaw
 import de.ingrid.igeserver.profiles.ingrid_baw.exporter.transformUrlForDatenrepository
 import de.ingrid.igeserver.utils.getDouble
@@ -54,12 +53,10 @@ class GeodatasetTransformerBaw(transformerConfig: TransformerConfig) : Geodatase
     override fun getGeographicElements(): List<GeographicElement> = super.getGeographicElements() + getBwastrGeographicElements(this)
     override fun getKeywordsAsList(): List<String> = super.getKeywordsAsList() +
         getBawKeywords(this).keywords.mapNotNull { it.name } +
-        getSubsoilKeywords(this).keywords.mapNotNull { it.name } +
         getSimulationKeywordThesauri().flatMap { t -> t.keywords.mapNotNull { it.name } }
 
     override fun getDescriptiveKeywords(): List<Thesaurus> = super.getDescriptiveKeywords() +
         getBawKeywords(this) +
-        getSubsoilKeywords(this) +
         getSimulationKeywordThesauri()
 
     override val spatialSystems = super.spatialSystems + (
@@ -99,8 +96,8 @@ class GeodatasetTransformerBaw(transformerConfig: TransformerConfig) : Geodatase
             )
         } ?: emptyList()
 
-    val simulationVersion = doc.data.getPath("version")?.values()?.mapNotNull { if (it.isNull) null else it.asText() } ?: emptyList()
-    val simulationExtension = doc.data.getPath("extension")?.values()?.mapNotNull { if (it.isNull) null else it.asText() } ?: emptyList()
+    val simulationVersion = doc.data.getPath("version")?.values()?.mapNotNull { if (it.isNull) null else it.stringValue() } ?: emptyList()
+    val simulationExtension = doc.data.getPath("extension")?.values()?.mapNotNull { if (it.isNull) null else it.stringValue() } ?: emptyList()
 
     fun getSimulationKeywordThesauri(): List<Thesaurus> = listOf(
         dimensionalityThesaurus,

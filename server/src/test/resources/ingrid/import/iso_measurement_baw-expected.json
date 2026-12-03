@@ -6,6 +6,7 @@
     "_type": "BawMeasurement",
     "properties": {
       "isAdVCompatible": false,
+      "isIzg": false,
       "isOpenData": false,
       "subType": {
         "key": "5",
@@ -40,8 +41,7 @@
     "openDataCategories": [],
     "keywords": {
       "free": [],
-      "bawKeywords": [],
-      "subsoilKeywords": []
+      "bawKeywords": []
     },
     "spatial": {
       "references": [
@@ -169,9 +169,7 @@
     },
     "qualities": [],
     "dataset": {
-      "languages": [
-        "150"
-      ]
+      "languages": ["150"]
     },
     "vectorSpatialRepresentation": [],
     "bawOrderInfo": {

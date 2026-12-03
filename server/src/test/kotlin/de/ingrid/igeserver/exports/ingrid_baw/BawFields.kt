@@ -70,6 +70,9 @@ class BawFields : GeodatasetBase() {
 
         every { documentService.findChildren(any(), any(), any(), any()) } returns FindAllResults(0, emptyList())
         every { documentService.getLastPublishedDocument(any(), any(), any()) } returns Document()
+
+        every { codelistHandler.getCodelistValue("3950005", "Schlagwort1", any()) } returns "3950005_Schlagwort1"
+        every { codelistHandler.getCodelistValue("3950007", "Schlagwort2", any()) } returns "3950007_Schlagwort2"
     }
 
     init {
@@ -90,25 +93,6 @@ class BawFields : GeodatasetBase() {
 
                 val result = exportJsonToXML(exporter, docSample, context)
                 result shouldContain BAW_KEYWORDS
-            }
-            should("export subsoilKeywords for: $docType") {
-                val context =
-                    jacksonObjectMapper()
-                        .readTree(
-                            """{
-                        "keywords": {
-                            "subsoilKeywords": [
-                                { "key": "Schlagwort2" }
-                            ]
-                        }
-                    }"""
-                                .trimIndent(),
-                        ) as ObjectNode
-
-                val result =
-                    exportJsonToXML(exporter, docSample, context)
-
-                result shouldContain SUBSOIL_KEYWORDS
             }
 
             should("export bwastr spatial references for: $docType") {
@@ -258,8 +242,7 @@ class BawFields : GeodatasetBase() {
                             .trimIndent(),
                     ) as ObjectNode
 
-            // Mock codelist for bawOrderInfo
-            every { codelistHandler.getCatalogCodelistValue(any(), "bawOrderInfo", any()) } returns "12345 - BAW Order Title"
+            every { codelistHandler.getCodelistValue("bawOrderInfo", "12345 - BAW Order Title", any()) } returns "12345 - BAW Order Title"
 
             val result =
                 exportJsonToXML(exporter, docSamples["GeoDataset"]!!, context)

@@ -31,6 +31,11 @@ mat-chip-listbox {
     height: 18px !important;
     margin-right: 1px;
 
+    // Material 22 renders an absolutely positioned touch-target overlay on top
+    // of the chip content, which swallows clicks meant for this button.
+    position: relative;
+    z-index: 1;
+
     &:hover {
       opacity: 1;
     }

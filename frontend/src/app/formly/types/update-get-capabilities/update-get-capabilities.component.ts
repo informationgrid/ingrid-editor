@@ -27,6 +27,8 @@ import { filter } from "rxjs/operators";
 import { GetCapabilitiesAnalysis } from "./get-capabilities-dialog/get-capabilities.model";
 import { FormStateService } from "../../../+form/form-state.service";
 import { MatButton } from "@angular/material/button";
+import { MatSnackBar } from "@angular/material/snack-bar";
+import { getUnavailableThesaurusWarning } from "../../../../profiles/ingrid/utils/keywords";
 
 @Component({
   selector: "ige-update-get-capabilities",
@@ -40,6 +42,7 @@ export class UpdateGetCapabilitiesComponent extends FieldType<FieldTypeConfig> {
     private dialog: MatDialog,
     private getCapService: GetCapabilitiesService,
     private formStateService: FormStateService,
+    private snack: MatSnackBar,
   ) {
     super();
   }
@@ -58,7 +61,7 @@ export class UpdateGetCapabilitiesComponent extends FieldType<FieldTypeConfig> {
   }
 
   private async updateDataset(values: GetCapabilitiesAnalysis) {
-    await this.getCapService.applyChangesToModel(
+    const unavailableThesauri = await this.getCapService.applyChangesToModel(
       this.field.model,
       values,
       this.formStateService.metadata().parentId,
@@ -66,6 +69,13 @@ export class UpdateGetCapabilitiesComponent extends FieldType<FieldTypeConfig> {
     );
     this.field.options.formState.updateModel();
     this.form.markAsDirty();
+    if (unavailableThesauri.length > 0) {
+      this.snack.open(
+        getUnavailableThesaurusWarning(unavailableThesauri),
+        "Ok",
+        { duration: 20000, politeness: "assertive" },
+      );
+    }
   }
 
   private getInitialGetCapabilitiesUrl(): string {

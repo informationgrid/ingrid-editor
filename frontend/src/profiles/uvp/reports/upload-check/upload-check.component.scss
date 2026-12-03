@@ -1,5 +1,61 @@
+@use "src/variables" as vars;
+
 :host {
-  padding: 20px;
   overflow: auto;
-  display: flex;
+}
+
+.report-btn {
+  padding-left: 24px;
+}
+
+.mat-mdc-cell,
+.mat-mdc-header-cell {
+  padding: 0 10px;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+th,
+td {
+  overflow: hidden;
+  width: auto;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mat-column-status {
+  width: 160px;
+
+  .mat-icon {
+    padding-right: 8px;
+    vertical-align: middle;
+  }
+}
+
+.status-column {
+  font-family: monospace;
+}
+
+.mat-column-dataset {
+  width: 240px;
+}
+
+.dataset-link {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: vars.$ige-secondary;
+  cursor: pointer;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mat-column-state {
+  width: 190px;
 }

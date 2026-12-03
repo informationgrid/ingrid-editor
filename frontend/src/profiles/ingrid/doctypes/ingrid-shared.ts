@@ -40,12 +40,13 @@ import { CodelistEntry } from "../../../app/store/codelist/codelist.model";
 import { HttpClient } from "@angular/common/http";
 import { inject } from "@angular/core";
 import { ThesaurusReportComponent } from "../components/thesaurus-report.component";
-import { ThesaurusResult } from "../components/thesaurus-result";
 import { ConfigService } from "../../../app/services/config/config.service";
 import { BehaviourService } from "../../../app/services/behavior/behaviour.service";
 import {
   FREE_THESAURUS,
+  getUnavailableThesaurusWarning,
   KeywordAnalysis,
+  KeywordAnalysisResult,
   KeywordSectionOptions,
   Thesaurus,
 } from "../utils/keywords";
@@ -207,6 +208,7 @@ export abstract class IngridShared extends BaseDoctype {
   );
 
   showInVeKoSField: boolean = false;
+  showIzgField: boolean = false;
   showInspireRelevant: boolean = false;
   showInspireConform: boolean = false;
   showHVD: boolean = false;
@@ -361,6 +363,25 @@ export abstract class IngridShared extends BaseDoctype {
             ],
           }
         : null,
+      this.showIzgField
+        ? {
+            label: "IZG",
+            typeOptions: [
+              {
+                multiple: true,
+                items: [
+                  {
+                    label: "relevant",
+                    completeLabel: "IZG-relevant",
+                    key: "isIzg",
+                    value: true,
+                    contextHelpKey: "isIzg",
+                  },
+                ],
+              },
+            ],
+          }
+        : null,
     ].filter(Boolean);
   }
 
@@ -417,7 +438,7 @@ export abstract class IngridShared extends BaseDoctype {
             "alternateTitle",
             this.transloco.translate("form.alternateTitle"),
             {
-              wrappers: ["panel", "form-field"],
+              wrappers: ["panel", "ai-suggest", "form-field"],
               className: "optional",
             },
           ),
@@ -428,6 +449,7 @@ export abstract class IngridShared extends BaseDoctype {
             {
               required: this.options.required.description,
               rows: 6,
+              wrappers: ["panel", "ai-suggest", "form-field"],
             },
           ),
           this.addPreviewImage("graphicOverviews", "Vorschaugrafik", {
@@ -543,7 +565,7 @@ export abstract class IngridShared extends BaseDoctype {
         const value = field.formControl.value;
         if (decision === "ok") {
           if (this.showHVD) {
-            field.formControl.setValue({ ...value, isHvd: false });
+            field.formControl.setValue({ ...value, isHvd: undefined });
           }
           return true;
         }
@@ -675,6 +697,7 @@ export abstract class IngridShared extends BaseDoctype {
               showSearch: true,
               options: this.getCodelistForSelect("6100", "themes"),
               codelistId: "6100",
+              wrappers: ["panel", "ai-suggest"],
               expressions: {
                 "props.required": this.options.dynamicRequired.inspireTopics,
                 className: (field: FormlyFieldConfig) =>
@@ -807,6 +830,7 @@ export abstract class IngridShared extends BaseDoctype {
               showSearch: true,
               options: this.getCodelistForSelect("527", "topicCategories"),
               codelistId: "527",
+              wrappers: ["panel", "ai-suggest"],
               required: this.options.required.topicCategories,
               remove: (field, event) =>
                 this.checkConnectedIsoCategory(event, field),
@@ -897,6 +921,7 @@ export abstract class IngridShared extends BaseDoctype {
               hint: this.keywordFieldHint,
               convert: (val) => (val ? { label: val } : null),
               labelField: "label",
+              wrappers: ["panel", "ai-suggest"],
               expressions: {
                 className: (field: FormlyFieldConfig) =>
                   field.props.required ? "" : "optional",
@@ -978,34 +1003,43 @@ export abstract class IngridShared extends BaseDoctype {
     // );
 
     try {
-      const response = await this.keywordAnalysis.analyzeKeywords(
+      const analysis = await this.keywordAnalysis.analyzeKeywords(
         value.split(","),
         this.keywordThesauri,
         fieldConfig.form,
       );
-      if (response.length == 0) return;
+      const assignments = analysis.outcomes.map((outcome) => outcome.result);
 
-      this.keywordAnalysis.updateForm(
-        response,
-        fieldConfig.form,
-        this.thesaurusTopics,
-      );
-      this.informUserAboutThesaurusAnalysis(response);
+      if (assignments.length > 0) {
+        this.keywordAnalysis.updateForm(
+          assignments,
+          fieldConfig.form,
+          this.thesaurusTopics,
+        );
+      }
+      this.informUserAboutThesaurusAnalysis(analysis);
+      fieldConfig.formControl.setValue("");
     } catch (error: any) {
+      fieldConfig.formControl.setValue(value);
       throw new IgeError(
         `Es gab ein Problem bei der Schlagwortanalyse: ${error.error?.errorText}`,
         error.stack,
       );
     } finally {
       fieldConfig.formControl.enable();
-      fieldConfig.formControl.setValue("");
     }
   }
 
-  private informUserAboutThesaurusAnalysis(res: Awaited<ThesaurusResult>[]) {
+  private informUserAboutThesaurusAnalysis(res: KeywordAnalysisResult) {
+    const announcementMessage = res.failedThesauri.length
+      ? getUnavailableThesaurusWarning(res.failedThesauri)
+      : undefined;
     this.snack.openFromComponent(ThesaurusReportComponent, {
       duration: 20000,
       data: res,
+      ...(announcementMessage
+        ? { announcementMessage, politeness: "assertive" }
+        : {}),
     });
   }
 
@@ -1786,8 +1820,10 @@ export abstract class IngridShared extends BaseDoctype {
                 !field.form.value.properties?.isOpenData ||
                 ctrl.value?.some((row: any) => row.type?.key === "9990") || // one reference of type "Datendownload"
                 field.form.value.fileReferences?.length > 0, // or one item in "Dateien"
-              message:
-                "Bei aktivierter 'Open Data'-Checkbox muss mindestens ein Link vom Typ 'Datendownload' angegeben sein ODER eine Datei im Abschnitt 'Dateien' hochgeladen werden.",
+              message: (_error: any, field: FormlyFieldConfig) =>
+                field.form?.get("fileReferences")
+                  ? "Bei aktivierter 'Open Data'-Checkbox muss mindestens ein Link vom Typ 'Datendownload' angegeben sein ODER eine Datei im Abschnitt 'Dateien' hochgeladen werden."
+                  : "Bei aktivierter 'Open Data'-Checkbox muss mindestens ein Link vom Typ 'Datendownload' angegeben sein.",
             },
           }),
           requiredFieldsInItems: {
@@ -2373,6 +2409,11 @@ export abstract class IngridShared extends BaseDoctype {
   protected handleDoiBehaviour() {
     const behaviour = this.behaviourService.getBehaviour("plugin.ingrid.doi");
     this.showDoiFields = behaviour?.isActive() ?? behaviour?.defaultActive;
+  }
+
+  protected handleIzgBehaviour() {
+    const behaviour = this.behaviourService.getBehaviour("plugin.ingrid.izg");
+    this.showIzgField = behaviour?.isActive() ?? behaviour?.defaultActive;
   }
 
   private handleHVDClick(field: FormlyFieldConfig) {

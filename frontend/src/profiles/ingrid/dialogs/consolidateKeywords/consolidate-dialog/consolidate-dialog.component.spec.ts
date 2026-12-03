@@ -50,7 +50,7 @@ import { CodelistEntry } from "../../../../../app/store/codelist/codelist.model"
 import { MatIconTestingModule } from "@angular/material/icon/testing";
 import { provideZonelessChangeDetection } from "@angular/core";
 import { waitSomeTime } from "../../../utils/time";
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { GeneralStore } from "../../../../../app/store/general.store";
 import { CommonFieldsBaw } from "../../../../ingrid-baw/doctypes/common-fields";
@@ -132,6 +132,8 @@ describe("ConsolidateDialogComponent", () => {
     };
     spectator = createComponent({ detectChanges: false });
   });
+
+  afterEach(() => vi.restoreAllMocks());
 
   it("should show an empty result when no keywords available", async () => {
     initForm({ free: [], gemet: [], umthes: [] });
@@ -312,14 +314,210 @@ describe("ConsolidateDialogComponent", () => {
     expectThesaurusNotExists("Gemet-Schlagworte");
   });
 
+  it("preserves an existing alias when its preferred thesaurus is unavailable", async () => {
+    const unavailable = { id: "gemet", label: "Gemet-Schlagworte" };
+    const keywordAnalysis = spectator.inject(KeywordAnalysis);
+    vi.spyOn(keywordAnalysis, "analyzeKeywords").mockResolvedValue({
+      outcomes: [
+        {
+          input: "GEMET alias",
+          result: {
+            thesaurus: mockKeywordThesauri[1],
+            found: true,
+            value: { id: "2", label: "UMTHES canonical label" },
+            label: "UMTHES canonical label",
+          },
+          failedThesauri: [unavailable],
+        },
+      ],
+      failedThesauri: [unavailable],
+    });
+
+    initForm({ gemet: [{ id: "1", label: "GEMET alias" }] });
+    await waitSomeTime();
+
+    expectKeywordCount("Gemet-Schlagworte", 1, "GEMET alias", "unchanged");
+    expectThesaurusNotExists("Umthes-Schlagworte");
+    expect(spectator.query('[role="alert"]').textContent).toContain(
+      "Gemet-Schlagworte",
+    );
+    expect(spectator.query("#retry-btn")).not.toBeNull();
+  });
+
+  it("preserves case-insensitive duplicates in an unavailable source", async () => {
+    const unavailable = { id: "gemet", label: "Gemet-Schlagworte" };
+    const keywordAnalysis = spectator.inject(KeywordAnalysis);
+    vi.spyOn(keywordAnalysis, "analyzeKeywords").mockResolvedValue({
+      outcomes: ["Topic", "topic"].map((input) => ({
+        input,
+        result: {
+          thesaurus: FREE_THESAURUS,
+          found: true,
+          value: { label: input },
+          label: input,
+        },
+        failedThesauri: [unavailable],
+      })),
+      failedThesauri: [unavailable],
+    });
+
+    initForm({
+      gemet: [
+        { id: "1", label: "Topic" },
+        { id: "2", label: "topic" },
+      ],
+    });
+    await waitSomeTime();
+
+    const chips = spectator.queryAll(
+      "div[aria-label='Gemet-Schlagworte'] mat-chip",
+    );
+    expect(chips).toHaveLength(2);
+    expect(
+      chips.every((chip) => chip.classList.contains("unchanged-keyword")),
+    ).toBe(true);
+    expectThesaurusNotExists("Freie Schlagworte");
+  });
+
+  it("consolidates unaffected inputs while retaining inputs with failed lookups", async () => {
+    const unavailable = { id: "gemet", label: "Gemet-Schlagworte" };
+    const keywordAnalysis = spectator.inject(KeywordAnalysis);
+    vi.spyOn(keywordAnalysis, "analyzeKeywords").mockResolvedValue({
+      outcomes: [
+        {
+          input: "Affected",
+          result: {
+            thesaurus: FREE_THESAURUS,
+            found: true,
+            value: { label: "Affected" },
+            label: "Affected",
+          },
+          failedThesauri: [unavailable],
+        },
+        {
+          input: "Unaffected",
+          result: {
+            thesaurus: mockKeywordThesauri[1],
+            found: true,
+            value: { id: "2", label: "Unaffected" },
+            label: "Unaffected",
+          },
+          failedThesauri: [],
+        },
+      ],
+      failedThesauri: [unavailable],
+    });
+
+    initForm({
+      free: [{ label: "Affected" }, { label: "Unaffected" }],
+    });
+    await waitSomeTime();
+
+    const freeChips = spectator.queryAll(
+      "div[aria-label='Freie Schlagworte'] mat-chip",
+    );
+    expect(freeChips).toHaveLength(2);
+    expect(freeChips[0].classList.contains("unchanged-keyword")).toBe(true);
+    expect(freeChips[1].classList.contains("removed-keyword")).toBe(true);
+    expectKeywordCount("Umthes-Schlagworte", 1, "Unaffected", "added");
+  });
+
+  it("preserves entries from a failed source even when their own lookup succeeded", async () => {
+    const unavailable = { id: "gemet", label: "Gemet-Schlagworte" };
+    const keywordAnalysis = spectator.inject(KeywordAnalysis);
+    vi.spyOn(keywordAnalysis, "analyzeKeywords").mockResolvedValue({
+      outcomes: [
+        {
+          input: "Existing GEMET entry",
+          result: {
+            thesaurus: mockKeywordThesauri[1],
+            found: true,
+            value: { id: "2", label: "Existing GEMET entry" },
+            label: "Existing GEMET entry",
+          },
+          failedThesauri: [],
+        },
+        {
+          input: "Affected",
+          result: {
+            thesaurus: FREE_THESAURUS,
+            found: true,
+            value: { label: "Affected" },
+            label: "Affected",
+          },
+          failedThesauri: [unavailable],
+        },
+      ],
+      failedThesauri: [unavailable],
+    });
+
+    initForm({
+      gemet: [{ id: "1", label: "Existing GEMET entry" }],
+      free: [{ label: "Affected" }],
+    });
+    await waitSomeTime();
+
+    expectKeywordCount(
+      "Gemet-Schlagworte",
+      1,
+      "Existing GEMET entry",
+      "unchanged",
+    );
+    expectThesaurusNotExists("Umthes-Schlagworte");
+  });
+
+  it("retries partial consolidation with a fresh analysis after recovery", async () => {
+    const unavailable = { id: "gemet", label: "Gemet-Schlagworte" };
+    const keywordAnalysis = spectator.inject(KeywordAnalysis);
+    const analyzeKeywords = vi
+      .spyOn(keywordAnalysis, "analyzeKeywords")
+      .mockResolvedValueOnce({
+        outcomes: [
+          {
+            input: "Recoverable",
+            result: {
+              thesaurus: mockKeywordThesauri[1],
+              found: true,
+              value: { id: "2", label: "Recoverable" },
+              label: "Recoverable",
+            },
+            failedThesauri: [unavailable],
+          },
+        ],
+        failedThesauri: [unavailable],
+      })
+      .mockResolvedValueOnce({
+        outcomes: [
+          {
+            input: "Recoverable",
+            result: {
+              thesaurus: mockKeywordThesauri[1],
+              found: true,
+              value: { id: "2", label: "Recoverable" },
+              label: "Recoverable",
+            },
+            failedThesauri: [],
+          },
+        ],
+        failedThesauri: [],
+      });
+
+    initForm({ gemet: [{ id: "1", label: "Recoverable" }] });
+    await waitSomeTime();
+    expectKeywordCount("Gemet-Schlagworte", 1, "Recoverable", "unchanged");
+    spectator.query<HTMLButtonElement>("#retry-btn").click();
+    await waitSomeTime();
+
+    expect(analyzeKeywords).toHaveBeenCalledTimes(2);
+    expect(spectator.query('[role="alert"]')).toBeNull();
+    expectKeywordCount("Gemet-Schlagworte", 1, "Recoverable", "removed");
+    expectKeywordCount("Umthes-Schlagworte", 1, "Recoverable", "added");
+  });
+
   it("should notify if thesauri are not available", async () => {
     const keywordAnalysis = spectator.inject(KeywordAnalysis);
-    vi.spyOn(keywordAnalysis, "analyzeKeywords").mockReturnValue(
-      // @ts-ignore
-      new Promise((resolve: any) => {
-        // @ts-ignore: force an error in the component
-        resolve("Some error message.");
-      }),
+    vi.spyOn(keywordAnalysis, "analyzeKeywords").mockRejectedValue(
+      new Error("Unexpected error"),
     );
     initForm({ free: [{ label: "test" }] });
     await waitSomeTime();

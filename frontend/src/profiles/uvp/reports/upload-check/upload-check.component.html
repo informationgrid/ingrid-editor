@@ -1,52 +1,192 @@
-<div class="flex-1 flex-col gap-24">
-    <p>
-        Hier werden alle Uploads in allen Katalogen geprüft, ob diese auf dem
-        Dateisystem existieren.
-    </p>
-    <p>
-        <b>Bitte beachten:</b> Der Check überprüft alle hochgeladenen Dateien.
-        Das kann eine Weile dauern.
-    </p>
-    <div class="flex-1 flex-row gap-24">
-        <button mat-flat-button color="primary" (click)="start()">
-            Uploads prüfen
-        </button>
-        <mat-checkbox
-            (change)="filter($event.checked)"
-            [checked]="onlyShowErrors"
-            >Nur Fehler anzeigen
-        </mat-checkbox>
+<page-template label="Upload-Prüfung">
+    <div left-side>
+        <div>
+            Lassen Sie hier alle Uploads im aktuellen Katalog darauf prüfen, ob
+            sie im Dateisystem vorhanden sind. Fehlende Dateien werden in einer
+            Tabelle dargestellt, aus der Sie direkt zu den betroffenen
+            Datensätzen springen können.
+        </div>
+        <p>
+            <b>Bitte beachten:</b> Der Check überprüft alle hochgeladenen
+            Dateien. Das kann eine Weile dauern.
+        </p>
+    </div>
+    <div main-header>
+        @if (liveLog | async; as log) {
+            <ige-job-handler-header
+                [message]="$any(log.startTime ? log : null)"
+                [isRunning]="isRunning()"
+                (showMore)="showMore.set($event)"
+            >
+                <div class="report-btn">
+                    @if (!isRunning()) {
+                        <button
+                            mat-flat-button
+                            color="primary"
+                            (click)="start()"
+                        >
+                            Uploads prüfen
+                        </button>
+                    } @else {
+                        <button
+                            mat-flat-button
+                            color="primary"
+                            (click)="stop()"
+                        >
+                            Prüfung stoppen
+                        </button>
+                    }
+                </div>
+            </ige-job-handler-header>
+        }
     </div>
 
-    @for (catalogItem of resultsFiltered | keyvalue; track catalogItem) {
-        <div>
-            {{ catalogItem.key }}
-            <ul>
-                @for (docItem of catalogItem.value | keyvalue; track docItem) {
-                    <li>
-                        <a
-                            [routerLink]="[
-                                '/' + catalogItem.key.toString() + '/form',
-                                { id: docItem.key },
-                            ]"
-                            >{{ docItem.key }} ({{ docItem.value[0].state }})</a
-                        >
-                        <ul>
-                            @for (item of docItem.value; track item) {
-                                <li
-                                    [class]="
-                                        item.valid
-                                            ? 'success-color'
-                                            : 'error-color'
-                                    "
+    <div status class="status" [class.hide]="!showMore()">
+        @if (liveLog | async; as log) {
+            @if (log.startTime) {
+                <div>
+                    Start: {{ log.startTime | date: "dd.LL.yyyy HH:mm:ss" }}
+                </div>
+            }
+            @if (isRunning()) {
+                <div>Fortschritt: {{ progress() }}%</div>
+            }
+            @if (log.endTime) {
+                <div>Ende: {{ log.endTime | date: "dd.LL.yyyy HH:mm:ss" }}</div>
+                <div>Geprüfte Uploads: {{ checkedUploads() }}</div>
+                <div>Fehlende Uploads: {{ missingUploads() }}</div>
+            }
+            @if (log.errors?.length > 0) {
+                <div>
+                    Fehler:
+                    <span>{{ log.errors.length }}</span>
+                    <ul>
+                        @for (error of log.errors; track error) {
+                            <li>{{ error }}</li>
+                        }
+                    </ul>
+                </div>
+            }
+        }
+    </div>
+
+    @if (endTime()) {
+        <div main-content class="flex-col">
+            <ige-result-table-header [totalHits]="dataSource.data.length" />
+            <mat-divider aria-hidden="true"></mat-divider>
+            <mat-checkbox
+                (change)="filter($event.checked)"
+                [checked]="onlyShowErrors"
+            >
+                Nur fehlende Uploads anzeigen
+            </mat-checkbox>
+
+            @if (dataSource.data.length > 0) {
+                <div>
+                    <table
+                        mat-table
+                        [dataSource]="dataSource"
+                        matSort
+                        class="width-100 big-font"
+                    >
+                        <ng-container matColumnDef="status">
+                            <th
+                                mat-header-cell
+                                *matHeaderCellDef
+                                mat-sort-header
+                            >
+                                Status
+                            </th>
+                            <td
+                                mat-cell
+                                *matCellDef="let element"
+                                class="status-column"
+                                [class.success-color]="element.valid"
+                                [class.error-color]="!element.valid"
+                            >
+                                <mat-icon aria-hidden="true">
+                                    {{
+                                        element.valid
+                                            ? "check_circle"
+                                            : "error_outline"
+                                    }}
+                                </mat-icon>
+                                {{ element.valid ? "Vorhanden" : "Fehlt" }}
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="file">
+                            <th
+                                mat-header-cell
+                                *matHeaderCellDef
+                                mat-sort-header="url"
+                            >
+                                Datei
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <span [matTooltip]="element.url">
+                                    {{ fileName(element.url) }}
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="dataset">
+                            <th
+                                mat-header-cell
+                                *matHeaderCellDef
+                                mat-sort-header="uuid"
+                            >
+                                Datensatz
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <button
+                                    type="button"
+                                    class="dataset-link"
+                                    [matTooltip]="element.uuid"
+                                    (click)="openDataset(element.uuid)"
                                 >
-                                    {{ item.url }}
-                                </li>
-                            }
-                        </ul>
-                    </li>
-                }
-            </ul>
+                                    {{ element.uuid }}
+                                </button>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="state">
+                            <th
+                                mat-header-cell
+                                *matHeaderCellDef
+                                mat-sort-header
+                            >
+                                Status des Datensatzes
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                {{ stateLabel(element.state) }}
+                            </td>
+                        </ng-container>
+
+                        <tr
+                            mat-header-row
+                            *matHeaderRowDef="displayedColumns"
+                        ></tr>
+                        <tr
+                            mat-row
+                            *matRowDef="let row; columns: displayedColumns"
+                        ></tr>
+                    </table>
+                    <mat-paginator
+                        [pageSizeOptions]="[10]"
+                        showFirstLastButtons
+                        hidePageSize
+                    />
+                </div>
+            } @else {
+                <p class="empty-state">
+                    @if (onlyShowErrors) {
+                        Keine fehlenden Uploads gefunden.
+                    } @else {
+                        In diesem Katalog wurden keine Uploads gefunden.
+                    }
+                </p>
+            }
         </div>
     }
-</div>
+</page-template>

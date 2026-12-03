@@ -41,21 +41,22 @@ import {
 import { CodelistEntry } from "../../../../store/codelist/codelist.model";
 import { lastValueFrom } from "rxjs";
 import {
+  FREE_THESAURUS,
   KeywordAnalysis,
+  KeywordAnalysisResult,
   Thesaurus,
+  UnavailableThesaurus,
 } from "../../../../../profiles/ingrid/utils/keywords";
 import { CodelistStore } from "../../../../store/codelist/codelist.store";
 import { GeoServiceDoctype } from "../../../../../profiles/ingrid/doctypes/geo-service.doctype";
 import { GeoDatasetDoctype } from "../../../../../profiles/ingrid/doctypes/geo-dataset.doctype";
 import { FormArray, FormControl, FormGroup } from "@angular/forms";
-import { MatSnackBar } from "@angular/material/snack-bar";
 
 @Injectable({
   providedIn: "root",
 })
 export class GetCapabilitiesService {
   private codelistStore = inject(CodelistStore);
-  private snack = inject(MatSnackBar);
 
   private backendUrl: string;
 
@@ -90,6 +91,7 @@ export class GetCapabilitiesService {
     form?: FormGroup | FormArray,
   ) {
     const urlReferences: Url[] = [];
+    const unavailableThesauri = new Map<string, UnavailableThesaurus>();
     for (const [key, value] of Object.entries(values)) {
       if (key === "title") model.title = value;
       if (key === "description") model.description = value;
@@ -103,6 +105,7 @@ export class GetCapabilitiesService {
           value,
           model,
           this.geoserviceThesauri,
+          unavailableThesauri,
           form,
         );
       }
@@ -119,6 +122,7 @@ export class GetCapabilitiesService {
         model.service.coupledResources = await this.handleCoupledResources(
           value,
           parentFolder,
+          unavailableThesauri,
         );
         if (value?.length > 0) {
           model.service.couplingType = {
@@ -126,8 +130,11 @@ export class GetCapabilitiesService {
           };
         }
       }
-      if (key === "operations")
-        model.service.operations = this.mapOperations(value);
+      if (key === "operations") {
+        const serviceTypeKey =
+          values.dataServiceType ?? model.service?.type?.key;
+        model.service.operations = this.mapOperations(value, serviceTypeKey);
+      }
       if (key === "resourceLocators") urlReferences.push(...value);
       if (key === "serviceType") {
         model.service.classification = this.mapClassification(value);
@@ -149,41 +156,68 @@ export class GetCapabilitiesService {
     }
 
     this.handleDefaultTemporalEvent(model);
+    return Array.from(unavailableThesauri.values());
   }
 
   private async addKeywordsToModel(
     value: string[],
     model: any,
     keywordTheasuri: Thesaurus[],
+    unavailableThesauri: Map<string, UnavailableThesaurus>,
     form?: FormGroup | FormArray,
   ) {
     // new documents do not have form yet, so we create a minimal form from the model for isEnabled validation
     const analysisForm = form ?? this.createFormFromModel(model);
+    let analysis: KeywordAnalysisResult;
     try {
-      const response = await this.keywordAnalysis.analyzeKeywords(
+      analysis = await this.keywordAnalysis.analyzeKeywords(
         value,
         keywordTheasuri,
         analysisForm,
       );
-      response.forEach((item) => {
-        const keys = item.thesaurus.modelPath.split(".");
-        let target = model;
-        for (let i = 0; i < keys.length - 1; i++) {
-          if (!target[keys[i]]) target[keys[i]] = {};
-          target = target[keys[i]];
-        }
-        const lastKey = keys[keys.length - 1];
-        if (!target[lastKey]) target[lastKey] = [];
-        target[lastKey].push(item.value);
-      });
     } catch (error) {
+      // Do not abort the whole import because of the keyword analysis: keep the
+      // keywords as free keywords and report every thesaurus as unchecked.
       console.error(
         "Error analyzing keywords. Adding keywords to free:",
         error,
       );
-      this.snack.open("Fehler bei der Verbindung zum Thesaurus");
-      value.forEach((val) => model.keywords.free.push({ label: val }));
+      keywordTheasuri
+        .filter((thesaurus) => thesaurus.type !== "free")
+        .forEach((thesaurus) =>
+          unavailableThesauri.set(thesaurus.id, {
+            id: thesaurus.id,
+            label: thesaurus.label,
+          }),
+        );
+      value
+        .map((keyword) => keyword?.trim())
+        .filter((keyword) => keyword)
+        .forEach((keyword) =>
+          this.pushToModelPath(model, FREE_THESAURUS.modelPath, {
+            label: keyword,
+          }),
+        );
+      return;
     }
+    analysis.failedThesauri.forEach((thesaurus) =>
+      unavailableThesauri.set(thesaurus.id, thesaurus),
+    );
+    analysis.outcomes.forEach(({ result }) =>
+      this.pushToModelPath(model, result.thesaurus.modelPath, result.value),
+    );
+  }
+
+  private pushToModelPath(model: any, modelPath: string, value: any) {
+    const keys = modelPath.split(".");
+    let target = model;
+    for (let i = 0; i < keys.length - 1; i++) {
+      if (!target[keys[i]]) target[keys[i]] = {};
+      target = target[keys[i]];
+    }
+    const lastKey = keys[keys.length - 1];
+    if (!target[lastKey]) target[lastKey] = [];
+    target[lastKey].push(value);
   }
 
   /**
@@ -242,10 +276,18 @@ export class GetCapabilitiesService {
     });
   }
 
-  private mapOperations(operations: Operation[]) {
+  private mapOperations(operations: Operation[], serviceTypeKey?: string) {
+    const codelistId =
+      GeoServiceDoctype.mapServiceTypeToOperationNameCodelist[
+        serviceTypeKey ?? ""
+      ] ?? "5110";
     return operations.map((op) => {
       return {
-        name: { key: op.name.key, value: op.name.value },
+        name: {
+          key: op.name.key,
+          value: op.name.value,
+          _codelistId: codelistId,
+        },
         methodCall: op.addressList[0],
       };
     });
@@ -302,11 +344,15 @@ export class GetCapabilitiesService {
   private async handleCoupledResources(
     resources: CoupledResource[],
     parent: number,
+    unavailableThesauri: Map<string, UnavailableThesaurus>,
   ): Promise<DocumentReference[]> {
     const res = resources.map(async (resource) => {
       let uuid = resource.uuid;
       if (!resource.exists) {
-        const doc = await this.mapCoupledResource(resource);
+        const doc = await this.mapCoupledResource(
+          resource,
+          unavailableThesauri,
+        );
         const savedDoc = this.documentService.save(
           SaveOptions.createNewDocument(
             doc as any, // TODO AW: we should save a document without metadata, so cleanup IgeDocument
@@ -334,6 +380,7 @@ export class GetCapabilitiesService {
 
   private async mapCoupledResource(
     resource: CoupledResource,
+    unavailableThesauri: Map<string, UnavailableThesaurus>,
   ): Promise<Partial<IgeDocument>> {
     const doc = {
       title: resource.title,
@@ -368,6 +415,7 @@ export class GetCapabilitiesService {
       resource.keywords,
       doc,
       this.geodatasetThesauri,
+      unavailableThesauri,
     );
     return doc;
   }

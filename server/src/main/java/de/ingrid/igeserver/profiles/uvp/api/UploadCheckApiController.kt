@@ -19,11 +19,12 @@
  */
 package de.ingrid.igeserver.profiles.uvp.api
 
-import de.ingrid.igeserver.profiles.uvp.UvpReferenceHandler
+import de.ingrid.igeserver.model.JobCommand
+import de.ingrid.igeserver.profiles.uvp.tasks.UploadCheckTask
 import de.ingrid.igeserver.services.CatalogService
-import de.ingrid.igeserver.utils.DocumentLinks
-import de.ingrid.mdek.upload.storage.impl.FileSystemStorage
-import jakarta.persistence.EntityManager
+import de.ingrid.igeserver.services.SchedulerService
+import org.quartz.JobDataMap
+import org.quartz.JobKey
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
@@ -32,34 +33,18 @@ import java.security.Principal
 @RestController
 @RequestMapping(path = ["/api/uvp/upload-check"])
 class UploadCheckApiController(
-    val entityManager: EntityManager,
     val catalogService: CatalogService,
-    val referenceHandler: UvpReferenceHandler,
-    val fileStore: FileSystemStorage,
+    val scheduler: SchedulerService,
 ) : UploadCheckApi {
 
-    override fun checkUploads(principal: Principal): ResponseEntity<List<UploadCheckReport>> {
+    override fun checkUploads(principal: Principal, command: JobCommand): ResponseEntity<Unit> {
         val catalogId = catalogService.getCurrentCatalogForPrincipal(principal)
-        val result = getUploadURLs(catalogId)
-
-        return ResponseEntity.ok().body(result)
-    }
-
-    private fun getUploadURLs(catalogId: String): List<UploadCheckReport> {
-        val published = referenceHandler.getPublishedDocumentsByCatalog(catalogId = catalogId).flatMap { doc ->
-            doc.docs.map { checkIfUploadExists(doc, it.uri, "published") }
+        val jobDataMap = JobDataMap().apply {
+            put("catalogId", catalogId)
         }
-        val drafts = referenceHandler.getDraftAndPendingDocumentsByCatalog(catalogId = catalogId).flatMap { doc ->
-            doc.docs.map { checkIfUploadExists(doc, it.uri, "draft") }
-        }
-        return published + drafts
-    }
+        val jobKey = JobKey.jobKey(UploadCheckTask.JOB_KEY, catalogId)
+        scheduler.handleJobWithCommand(command, UploadCheckTask::class.java, jobKey, jobDataMap)
 
-    private fun checkIfUploadExists(doc: DocumentLinks, uri: String, state: String): UploadCheckReport {
-        var exists = fileStore.exists(doc.catalogId, "", doc.docUuid, uri)
-        if (!exists) {
-            exists = fileStore.isArchived(doc.catalogId, doc.docUuid, uri)
-        }
-        return UploadCheckReport(doc.catalogId, uri, exists, doc.docUuid, state)
+        return ResponseEntity.ok().build()
     }
 }

@@ -18,12 +18,12 @@
  * limitations under the Licence.
  */
 import {
+  ChangeDetectionStrategy,
   Component,
-  inject,
   Inject,
+  inject,
   OnInit,
   signal,
-  ChangeDetectionStrategy,
 } from "@angular/core";
 import {
   MAT_DIALOG_DATA,
@@ -40,9 +40,10 @@ import { DialogTemplateComponent } from "../../../../../app/shared/dialog-templa
 import { FormStateService } from "../../../../../app/+form/form-state.service";
 import { ConfigService } from "../../../../../app/services/config/config.service";
 import {
-  FREE_THESAURUS,
+  getUnavailableThesaurusWarning,
   KeywordAnalysis,
   Thesaurus,
+  UnavailableThesaurus,
 } from "../../../utils/keywords";
 import { ProfileService } from "../../../../../app/services/profile.service";
 import { ThesaurusResult } from "../../../components/thesaurus-result";
@@ -115,6 +116,11 @@ export class ConsolidateDialogComponent implements OnInit {
   isoCategories: any[] = [];
 
   timedOut: boolean;
+  failedThesauri: UnavailableThesaurus[] = [];
+  unavailableThesaurusWarning: string | null = null;
+
+  private failedThesaurusIds = new Set<string>();
+  private protectedOldKeywordsByThesaurus = new Map<string, Set<any>>();
 
   keywordHierarchyMap: Map<Thesaurus, ThesaurusTypeInfo>;
 
@@ -176,23 +182,84 @@ export class ConsolidateDialogComponent implements OnInit {
   protected async consolidateKeywords() {
     this.isLoading.set(true);
     this.timedOut = false;
+    this.failedThesauri = [];
+    this.unavailableThesaurusWarning = null;
+    this.failedThesaurusIds = new Set();
+    this.protectedOldKeywordsByThesaurus = new Map();
+    this.keywordDialogData = [];
 
     try {
-      const allKeywordsToAnalyze = Array.from(
+      const keywordEntries = Array.from(
         this.keywordHierarchyMap.entries(),
       ).flatMap(([thesaurus, [keywords]]) => {
-        return keywords.map((keyword) =>
-          thesaurus.type === "codelist" ? keyword.value : keyword.label,
-        );
+        return keywords.map((keyword) => ({
+          thesaurus,
+          keyword,
+          input: this.getKeywordInput(thesaurus, keyword),
+        }));
       });
 
-      let analyzedKeywords = await this.keywordAnalysis.analyzeKeywords(
-        allKeywordsToAnalyze,
+      const analysis = await this.keywordAnalysis.analyzeKeywords(
+        keywordEntries.map(({ input }) => input),
         this.enabledThesauri,
         this.form,
       );
 
-      analyzedKeywords = removeDuplicatesByValue(analyzedKeywords, "label");
+      this.failedThesauri = analysis.failedThesauri;
+      this.unavailableThesaurusWarning = this.failedThesauri.length
+        ? getUnavailableThesaurusWarning(this.failedThesauri, "unchanged")
+        : null;
+      this.failedThesaurusIds = new Set(
+        this.failedThesauri.map((thesaurus) => thesaurus.id),
+      );
+
+      const entriesByInput = new Map<string, typeof keywordEntries>();
+      keywordEntries.forEach((entry) => {
+        const key = this.normalizeKeywordInput(entry.input);
+        const entries = entriesByInput.get(key) ?? [];
+        entries.push(entry);
+        entriesByInput.set(key, entries);
+      });
+
+      const protectedInputs = new Set<string>();
+      analysis.outcomes.forEach((outcome) => {
+        const key = this.normalizeKeywordInput(outcome.input);
+        if (
+          outcome.failedThesauri.length > 0 ||
+          entriesByInput
+            .get(key)
+            ?.some((entry) => this.failedThesaurusIds.has(entry.thesaurus.id))
+        ) {
+          protectedInputs.add(key);
+        }
+      });
+
+      keywordEntries.forEach((entry) => {
+        const key = this.normalizeKeywordInput(entry.input);
+        if (
+          protectedInputs.has(key) ||
+          this.failedThesaurusIds.has(entry.thesaurus.id)
+        ) {
+          const protectedKeywords =
+            this.protectedOldKeywordsByThesaurus.get(entry.thesaurus.id) ??
+            new Set<any>();
+          protectedKeywords.add(entry.keyword);
+          this.protectedOldKeywordsByThesaurus.set(
+            entry.thesaurus.id,
+            protectedKeywords,
+          );
+        }
+      });
+
+      const analyzedKeywords = removeDuplicatesByValue(
+        analysis.outcomes
+          .filter(
+            (outcome) =>
+              !protectedInputs.has(this.normalizeKeywordInput(outcome.input)),
+          )
+          .map((outcome) => outcome.result),
+        "label",
+      );
       this.categorizeKeywords(analyzedKeywords);
       this.addAllKeywordStatuses();
       this.keepKeywordsFoundWithAlternativeLabel();
@@ -205,6 +272,15 @@ export class ConsolidateDialogComponent implements OnInit {
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  private getKeywordInput(thesaurus: Thesaurus, keyword: any): string {
+    const input = thesaurus.type === "codelist" ? keyword.value : keyword.label;
+    return typeof input === "string" ? input : String(input ?? "");
+  }
+
+  private normalizeKeywordInput(input: string): string {
+    return input.trim().toLowerCase();
   }
 
   private categorizeKeywords(analyzedKeywords: ThesaurusResult[]) {
@@ -242,7 +318,11 @@ export class ConsolidateDialogComponent implements OnInit {
             label: keyword.value,
             value: { key: keyword.key },
             thesaurus: thesaurus,
-            status: "removed",
+            status: this.protectedOldKeywordsByThesaurus
+              .get(thesaurus.id)
+              ?.has(keyword)
+              ? "unchanged"
+              : "removed",
           });
         }
       });
@@ -262,7 +342,11 @@ export class ConsolidateDialogComponent implements OnInit {
             label: keyword.label,
             value: keyword,
             thesaurus: thesaurus,
-            status: "removed",
+            status: this.protectedOldKeywordsByThesaurus
+              .get(thesaurus.id)
+              ?.has(keyword)
+              ? "unchanged"
+              : "removed",
           });
         }
       });
@@ -355,8 +439,23 @@ export class ConsolidateDialogComponent implements OnInit {
       if (thesaurus.type !== "external") {
         continue;
       }
+      if (this.failedThesaurusIds.has(thesaurus.id)) {
+        continue;
+      }
       // Remove duplicates case-insensitively
-      const editedKeywords = this.markDuplicatesAsRemoved(newKeywords);
+      const protectedLabels = new Set(
+        oldKeywords
+          .filter((keyword) =>
+            this.protectedOldKeywordsByThesaurus
+              .get(thesaurus.id)
+              ?.has(keyword),
+          )
+          .map((keyword) => keyword.label.toLowerCase()),
+      );
+      const editedKeywords = this.markDuplicatesAsRemoved(
+        newKeywords,
+        protectedLabels,
+      );
       this.keywordHierarchyMap.set(thesaurus, [oldKeywords, editedKeywords]);
     }
   }
@@ -371,10 +470,14 @@ export class ConsolidateDialogComponent implements OnInit {
   }
 
   // Iterates over the array and marks duplicates as removed except the first one
-  private markDuplicatesAsRemoved(arr: ThesaurusResult[]) {
+  private markDuplicatesAsRemoved(
+    arr: ThesaurusResult[],
+    protectedLabels: Set<string> = new Set(),
+  ) {
     const seenLabels = new Set<string>();
     arr.forEach((item) => {
       const labelLowerCase = item.label.toLowerCase();
+      if (protectedLabels.has(labelLowerCase)) return;
 
       if (seenLabels.has(labelLowerCase)) {
         item.status = "removed";

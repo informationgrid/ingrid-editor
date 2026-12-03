@@ -25,36 +25,37 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 abstract class ThesaurusService {
+
+    companion object {
+        private const val REQUEST_TIMEOUT_SECONDS = 10L
+
+        internal val sharedHttpClient: HttpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS))
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build()
+    }
+
+    internal val httpClient: HttpClient
+        get() = sharedHttpClient
 
     abstract val id: String
 
     abstract fun search(term: String, options: ThesaurusSearchOptions): List<Keyword>
 
     fun sendRequest(method: String, url: String): String {
-        val executor = Executors.newSingleThreadExecutor()
         val request = httpRequest(method, url)
-        val http = httpClient(executor)
-
-        val resonse = http.send(request, HttpResponse.BodyHandlers.ofString())
+        val resonse = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
         if (resonse.statusCode() >= 400) {
             throw ServerException.withReason("Thesaurus request '${request.uri()}' failed with status code ${resonse.statusCode()}")
         }
         return resonse.body()
     }
 
-    private fun httpClient(executor: ExecutorService?) = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(10))
-        .followRedirects(HttpClient.Redirect.NORMAL)
-        .executor(executor)
-        .build()
-
-    private fun httpRequest(method: String, url: String) = HttpRequest.newBuilder()
+    internal fun httpRequest(method: String, url: String) = HttpRequest.newBuilder()
         .method(method, HttpRequest.BodyPublishers.noBody())
         .uri(URI.create(url))
-        .timeout(Duration.ofSeconds(10))
+        .timeout(Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS))
         .build()
 }

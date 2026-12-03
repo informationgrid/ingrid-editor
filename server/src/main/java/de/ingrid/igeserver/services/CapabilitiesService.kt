@@ -40,7 +40,7 @@ import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 
 @Service
-class CapabilitiesService constructor(val capabilitiesParserFactory: GetCapabilitiesParserFactory) {
+class CapabilitiesService(val capabilitiesParserFactory: GetCapabilitiesParserFactory) {
 
     fun analyzeGetRecordUrl(url: String): GetRecordUrlAnalysis {
         val doc = getDocumentFromUrl(url)

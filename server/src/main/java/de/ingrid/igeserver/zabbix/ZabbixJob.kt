@@ -44,8 +44,13 @@ class ZabbixJob(
         val info = prepareJob(context)
         log.debug("Starting Task: ZabbixJob for '${info.catalogId}' with UUID: ${info.data.uuid}")
 
-        zabbixService.addOrUpdateDocument(info.data)
-        log.debug("Task finished: ZabbixJob for '${info.catalogId}' with UUID: ${info.data.uuid}")
+        try {
+            zabbixService.addOrUpdateDocument(info.data)
+            log.debug("Task finished: ZabbixJob for '${info.catalogId}' with UUID: ${info.data.uuid}")
+        } catch (ex: Exception) {
+            log.error("Zabbix sync failed for document ${info.data.uuid} in catalog '${info.catalogId}': ${ex.message}", ex)
+            throw ex
+        }
     }
 
     private fun prepareJob(context: JobExecutionContext): JobInfo {

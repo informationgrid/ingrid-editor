@@ -21,6 +21,7 @@ package de.ingrid.igeserver.zabbix
 
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Service
+import tools.jackson.module.kotlin.jacksonObjectMapper
 
 @Service
 @Profile("zabbix")
@@ -183,82 +184,51 @@ class ZabbixModel {
     )
 }
 
-fun getUploadsPayload(uuid: String): String = """
-    {
-        "jsonrpc": "$JSONRPC",
-        "method": "httptest.get",
-        "params": {
-            "output": [
-                "hostid",
-                "name",
-                "status"
-            ],
-            "selectSteps": [
-                "name",
-                "url"
-            ],
-            "selectTags": "extend",
-            "tags": [
-                {
-                    "tag": "id",
-                    "value": "$uuid",
-                    "operator": "1"
-                }
-            ]
-        },
-        "id": 1
-    }
-""".trimIndent()
+private val requestMapper = jacksonObjectMapper()
 
-fun getActionPayload(uuid: String, updatedUserId: String): String = """
-    {
-        "jsonrpc": "$JSONRPC",
-        "method": "action.create",
-        "params": {
-            "name": "$uuid",
-            "eventsource": 0,
-            "notify_if_canceled": 0,
-            "filter": {
-                "evaltype": 0,
-                "conditions": [
-                {
-                    "conditiontype": 16,
-                    "operator": 11
-                },
-                {
-                    "conditiontype": 26,
-                    "operator": 0,
-                    "value": "$uuid",
-                    "value2": "id"
-                }
-                ]
-            },
-            "operations": [
-            {
-                "operationtype": 0,
-                "esc_period": "24h",
-                "esc_step_from": 1,
-                "esc_step_to": 2,
-                "opmessage_usr": [
-                {
-                    "userid": "$updatedUserId"
-                }
-                ],
-                "opmessage": {
-                    "default_msg": 1,
-                    "mediatypeid": "1"
-                }
-            }
-            ],
-            "recovery_operations": [
-            {
-                "operationtype": "11",
-                "opmessage": {
-                    "default_msg": 1
-                }
-            }
-            ]
-        },
-        "id": 1
-    }
-""".trimIndent()
+/**
+ * Builds a JSON-RPC request for the Zabbix API. All values are serialized by Jackson, so user-provided texts
+ * (document labels, mail addresses, ...) are escaped correctly and cannot break the request.
+ */
+fun zabbixRequest(method: String, params: Any): String = requestMapper.writeValueAsString(
+    mapOf("jsonrpc" to JSONRPC, "method" to method, "params" to params, "id" to 1),
+)
+
+fun getUploadsPayload(uuid: String): String = zabbixRequest(
+    "httptest.get",
+    mapOf(
+        "output" to listOf("hostid", "name", "status"),
+        "selectSteps" to listOf("name", "url"),
+        "selectTags" to "extend",
+        "tags" to listOf(mapOf("tag" to "id", "value" to uuid, "operator" to "1")),
+    ),
+)
+
+fun getActionPayload(uuid: String, updatedUserId: String): String = zabbixRequest(
+    "action.create",
+    mapOf(
+        "name" to uuid,
+        "eventsource" to 0,
+        "notify_if_canceled" to 0,
+        "filter" to mapOf(
+            "evaltype" to 0,
+            "conditions" to listOf(
+                mapOf("conditiontype" to 16, "operator" to 11),
+                mapOf("conditiontype" to 26, "operator" to 0, "value" to uuid, "value2" to "id"),
+            ),
+        ),
+        "operations" to listOf(
+            mapOf(
+                "operationtype" to 0,
+                "esc_period" to "24h",
+                "esc_step_from" to 1,
+                "esc_step_to" to 2,
+                "opmessage_usr" to listOf(mapOf("userid" to updatedUserId)),
+                "opmessage" to mapOf("default_msg" to 1, "mediatypeid" to "1"),
+            ),
+        ),
+        "recovery_operations" to listOf(
+            mapOf("operationtype" to "11", "opmessage" to mapOf("default_msg" to 1)),
+        ),
+    ),
+)
