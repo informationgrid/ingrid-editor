@@ -29,7 +29,7 @@ class ExporterFactory(private val exporterList: List<IgeExporter>) {
 
     fun getExporter(category: DocumentCategory, format: String): IgeExporter {
         try {
-            return exporterList.first { exporter: IgeExporter -> category == exporter.typeInfo.category && format == exporter.typeInfo.type }
+            return exporterList.first { exporter: IgeExporter -> exporter.typeInfo.supportsCategory(category) && format == exporter.typeInfo.type }
         } catch (_: NoSuchElementException) {
             throw ConfigurationException.withReason("No exporter found for format '$format'.")
         }

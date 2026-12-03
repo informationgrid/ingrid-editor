@@ -74,7 +74,7 @@ class IngridLuceneExporter(
                 uploadConfig = uploadConfig,
                 data.tags,
             )
-            (transformer.constructors.first().call(addressConfig) as AddressModelTransformer)
+            (transformer.constructors.first().call(addressConfig, null) as AddressModelTransformer)
                 .toLuceneDocument(catalog, partner, provider)
         } else {
             (transformer.constructors.first().call(getTransformerConfig(data)) as IngridModelTransformer)
