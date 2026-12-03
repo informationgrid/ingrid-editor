@@ -59,11 +59,20 @@ export class SourcesStepComponent {
   );
   readonly isTooLarge = computed(() => this.totalSize() > this.maxTotalSize);
 
+  /** Files with the same name cannot be attached to the dataset, since they are stored by name. */
+  readonly duplicateNames = computed(() => {
+    const names = this.files().map((file) => file.name);
+    return [...new Set(names.filter((name, i) => names.indexOf(name) !== i))];
+  });
+
   constructor() {
     effect(() => {
       const hasSources = this.files().length > 0 || this.links().length > 0;
       this.valid.set(
-        hasSources && !this.isTooLarge() && !this.hasPendingLink(),
+        hasSources &&
+          !this.isTooLarge() &&
+          this.duplicateNames().length === 0 &&
+          !this.hasPendingLink(),
       );
     });
   }

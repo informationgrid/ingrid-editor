@@ -29,13 +29,6 @@
 </div>
 
 <div class="dlg-field-label required">Dateien</div>
-<!-- The files are not uploaded here, so there is no target. -->
-<ige-file-upload
-    target=""
-    [autoupload]="false"
-    [multiple]="true"
-    (chosenFiles)="updateFiles($event)"
-></ige-file-upload>
 <div class="comment total-size" data-cy="total-file-size">
     {{ totalSize() | size }} von maximal {{ maxTotalSize | size }}
 </div>
@@ -46,7 +39,28 @@
             Bitte entfernen Sie eine oder mehrere Dateien.
         </div>
     }
+    @if (duplicateNames().length > 0) {
+        <div class="error-box" data-cy="duplicate-file-names">
+            Mehrere Dateien heißen gleich:
+            {{ duplicateNames().join(", ") }}.<br />
+            Bitte entfernen Sie Dateien oder benennen Sie sie um, damit jeder
+            Name nur einmal vorkommt.
+        </div>
+    }
 </div>
+<ige-file-upload
+    target=""
+    [autoupload]="false"
+    [multiple]="true"
+    (chosenFiles)="updateFiles($event)"
+></ige-file-upload>
 
 <div class="dlg-field-label required links-label">Links</div>
+<div
+    class="comment links-hint"
+    data-cy="links-hint"
+    *transloco="let t; read: 'ai.create'"
+>
+    {{ t("linksHint", { maxSize: maxTotalSize | size }) }}
+</div>
 <ige-link-list [(links)]="links" [(hasPendingInput)]="hasPendingLink" />

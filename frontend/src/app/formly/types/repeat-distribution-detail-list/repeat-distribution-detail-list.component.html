@@ -60,7 +60,18 @@
                                                 {{ item.link.uri }}</a
                                             >
                                         }
-                                        @if (!item.link.asLink) {
+                                        @if (
+                                            !item.link.asLink &&
+                                            props.pendingUploads
+                                        ) {
+                                            <span class="no-text-transform">{{
+                                                item.link.uri
+                                            }}</span>
+                                        }
+                                        @if (
+                                            !item.link.asLink &&
+                                            !props.pendingUploads
+                                        ) {
                                             <a
                                                 class="url no-text-transform icon-in-table"
                                                 [href]="

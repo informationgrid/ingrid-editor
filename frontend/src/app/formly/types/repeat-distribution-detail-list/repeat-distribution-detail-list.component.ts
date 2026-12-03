@@ -67,6 +67,11 @@ interface RepeatDistributionDetailListProps extends FormlyFieldProps {
   enableFileUploadOverride?: boolean;
   enableFileUploadReuse?: boolean;
   enableFileUploadRename?: boolean;
+  /**
+   * If true, files in the list are pending for upload but not already stored on the server.
+   * The download of files is therefore disabled. e.g. used in the guided creation dialog.
+   */
+  pendingUploads?: boolean;
   jsonTemplate?: object;
   infoText: string;
   backendUrl: string;

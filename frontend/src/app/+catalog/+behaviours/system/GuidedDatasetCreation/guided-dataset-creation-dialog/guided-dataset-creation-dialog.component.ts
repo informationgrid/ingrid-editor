@@ -50,7 +50,14 @@ import { StepByStepDirective } from "./step-by-step.directive";
 import { DatasetTypeStepComponent } from "./steps/dataset-type-step/dataset-type-step.component";
 import { SourcesStepComponent } from "./steps/sources-step/sources-step.component";
 import { ProcessingStepComponent } from "./steps/processing-step/processing-step.component";
-import { FinalStepComponent } from "./steps/final-step/final-step.component";
+import {
+  Creation,
+  FinalStepComponent,
+} from "./steps/final-step/final-step.component";
+import { UploadService } from "../../../../../shared/upload/upload.service";
+import { IgeError } from "../../../../../models/ige-error";
+import { DocumentWithMetadata } from "../../../../../models/ige-document";
+import { FILE_REFERENCES_KEY } from "./steps/final-step/creation-form";
 
 // the indices of the steps in the template
 const SOURCES_STEP = 1;
@@ -80,6 +87,7 @@ export class GuidedDatasetCreationDialogComponent {
   private documentService = inject(DocumentService);
   private router = inject(Router);
   private errorHandler = inject(ErrorHandler);
+  private uploadService = inject(UploadService);
 
   private readonly navigation = viewChild.required(StepByStepDirective);
   private readonly finalStep = viewChild(FinalStepComponent);
@@ -187,9 +195,12 @@ export class GuidedDatasetCreationDialogComponent {
     const creation = this.finalStep()?.getCreation();
     if (!creation || this.isSaving()) return;
 
+    const hasFiles = creation.files.length > 0;
+
     this.isSaving.set(true);
+    let saved: DocumentWithMetadata;
     try {
-      const saved = await firstValueFrom(
+      saved = await firstValueFrom(
         this.documentService.save(
           SaveOptions.createNewDocument(
             creation.data as any,
@@ -197,20 +208,76 @@ export class GuidedDatasetCreationDialogComponent {
             creation.parent,
             false,
             creation.pathIds,
+            // skipFormUpdate: skip updating form, if files are pending for upload.
+            // the dataset will be saved again, when the files are attached, and the form will be updated.
+            hasFiles,
           ),
         ),
       );
-      // only close the dialog when the dataset has been created
-      this.dialogRef.close();
-      this.router.navigate([
-        ConfigService.catalogId + "/form",
-        { id: saved.metadata.uuid },
-      ]);
     } catch (error) {
       // the dialog stays open, so that the values are not lost
       this.isSaving.set(false);
       this.errorHandler.handleError(error);
+      return;
     }
+
+    // Upload files if available.
+    let attachError: unknown = null;
+    if (hasFiles) {
+      try {
+        await this.attachFiles(saved, creation);
+      } catch (error) {
+        attachError = error;
+      }
+    }
+
+    // The dialog is closed even if the files could not be attached, since the dataset exists
+    // already. The files can be uploaded again in the main form.
+    this.dialogRef.close();
+    await this.router.navigate([
+      ConfigService.catalogId + "/form",
+      { id: saved.metadata.uuid },
+    ]);
+    if (attachError) {
+      const detail = (attachError as { message?: string })?.message;
+      this.errorHandler.handleError(
+        new IgeError(
+          "Der Datensatz wurde erstellt, aber die Dateien konnten nicht angehängt werden." +
+            (detail ? ` ${detail}` : ""),
+        ),
+      );
+    }
+  }
+
+  // Files can only be uploaded for an existing dataset.
+  // They are kept when the dataset is saved with references to them.
+  private async attachFiles(saved: DocumentWithMetadata, creation: Creation) {
+    for (const file of creation.files) {
+      await this.uploadService.uploadFile(saved.metadata.uuid, file);
+    }
+
+    const lastModified = new Date();
+    const fileReferences = creation.fileReferences.map((entry) =>
+      Object.fromEntries(
+        Object.entries(entry).map(([key, value]) => [
+          key,
+          value?.asLink === false ? { ...value, lastModified } : value,
+        ]),
+      ),
+    );
+
+    await firstValueFrom(
+      this.documentService.save({
+        id: saved.metadata.wrapperId,
+        version: saved.metadata.version,
+        type: this.datasetType(),
+        data: { ...saved.document, [FILE_REFERENCES_KEY]: fileReferences },
+        isNewDoc: false,
+        isAddress: false,
+        // the form is loaded by the navigation afterwards
+        dontUpdateForm: true,
+      }),
+    );
   }
 
   // The backend may continue to process a cancelled request.

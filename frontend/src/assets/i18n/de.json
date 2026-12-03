@@ -208,7 +208,8 @@
       "notConfigured": "Die KI ist nicht vollständig konfiguriert. Bitte wenden Sie sich an einen Administrator.",
       "general": "Bei der Verarbeitung durch die KI ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
       "errorId": "Fehler-ID: {{ id }}",
-      "tooManyLinks": "Es können maximal {{ count }} Links hinzugefügt werden"
+      "tooManyLinks": "Es können maximal {{ count }} Links hinzugefügt werden",
+      "linksHint": "Unterstützt werden PDF-Dateien und Dateien mit Text, z. B. CSV, XML oder JSON. Die Regel der Dateigröße von {{ maxSize }} gilt weiter."
     }
   }
 }

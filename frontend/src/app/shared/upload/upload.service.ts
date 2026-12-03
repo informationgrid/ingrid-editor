@@ -20,7 +20,7 @@
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { ConfigService } from "../../services/config/config.service";
-import { Observable } from "rxjs";
+import { firstValueFrom, Observable } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { IgeError } from "../../models/ige-error";
 
@@ -85,6 +85,62 @@ export class UploadService {
     );
   }
 
+  /**
+   * Uploads a file to the unsaved files of a dataset without the upload component.
+   * The chunks and checksums are the same as those of UploadComponent.
+   * An existing file with the same name is not replaced.
+   * The file is only kept, when the dataset is saved with a reference to it afterward.
+   */
+  async uploadFile(docUuid: string, file: File): Promise<void> {
+    // the same as the default of Flow.js
+    const chunkSize = 1024 * 1024;
+    const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
+    const identifier = crypto.randomUUID();
+    const uploadAttempt = crypto.randomUUID();
+    const checksums: string[] = [];
+
+    for (let index = 0; index < totalChunks; index++) {
+      const chunk = file.slice(index * chunkSize, (index + 1) * chunkSize);
+      const checksum = await sha256(await chunk.arrayBuffer());
+      checksums.push(checksum);
+
+      const body = new FormData();
+      body.append("file", chunk, file.name);
+      body.append("replace", "false");
+      body.append("flowChunkNumber", String(index + 1));
+      body.append("flowTotalChunks", String(totalChunks));
+      body.append("flowCurrentChunkSize", String(chunk.size));
+      body.append("flowTotalSize", String(file.size));
+      body.append("flowIdentifier", identifier);
+      body.append("flowFilename", file.name);
+      body.append("chunkChecksum", checksum);
+      body.append("uploadAttempt", uploadAttempt);
+      // only the last chunk sends the checksum of all chunks
+      if (index === totalChunks - 1) {
+        const combined = new TextEncoder().encode(checksums.join(""));
+        body.append("combinedChecksum", await sha256(combined));
+      }
+
+      try {
+        await firstValueFrom(
+          this.http.post(`${this.backendUrl}upload/${docUuid}`, body),
+        );
+      } catch (error) {
+        throw this.toUploadError(error);
+      }
+    }
+  }
+
+  private toUploadError(error: unknown): UploadError | unknown {
+    if (!(error instanceof HttpErrorResponse)) return error;
+    const detail = error.error ?? {};
+    return new UploadError(
+      error.status,
+      detail.message ?? detail.errorText ?? error.message,
+      detail.errorData,
+    );
+  }
+
   downloadFile(docUuid: string, uri: string, $event: MouseEvent) {
     $event.stopImmediatePropagation();
     $event.stopPropagation();
@@ -130,4 +186,11 @@ export class UploadService {
         : error.message;
     throw new IgeError(message);
   }
+}
+
+export async function sha256(bytes: BufferSource): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
 }
