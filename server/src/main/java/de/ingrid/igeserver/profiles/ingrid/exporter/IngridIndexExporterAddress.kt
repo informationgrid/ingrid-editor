@@ -32,9 +32,9 @@ class IngridIndexExporterAddress(
 
     override val typeInfo = ExportTypeInfo(
         DocumentCategory.ADDRESS,
-        "indexInGridIDF",
+        "indexInGridIDFBeta",
         "Ingrid IDF Address (Elasticsearch)",
-        "Export von Ingrid Adressen ins IDF Format für die Anzeige im Portal ins Elasticsearch-Format.",
+        "Export von Ingrid Adressen ins IDF Format für die Anzeige im Portal ins Elasticsearch-Format für InGrid Versionen >= 9.x.x",
         "application/json",
         "json",
         listOf("ingrid"),
