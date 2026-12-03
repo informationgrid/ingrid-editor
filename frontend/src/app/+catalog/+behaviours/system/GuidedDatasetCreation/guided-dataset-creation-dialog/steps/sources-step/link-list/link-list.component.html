@@ -1,12 +1,11 @@
 @if (links().length > 0) {
     <div class="link-items" role="list" aria-label="Links">
         @for (link of links(); track link) {
-            <div class="link-item" role="listitem" data-cy="link-item">
+            <div class="link-item" role="listitem">
                 <span class="link">{{ link }}</span>
                 <button
                     mat-icon-button
                     type="button"
-                    data-cy="link-remove"
                     [attr.aria-label]="link + ' entfernen'"
                     (click)="remove(link)"
                 >
@@ -25,7 +24,6 @@
             placeholder="https://..."
             autocomplete="off"
             aria-label="Link"
-            data-cy="link-input"
             [formControl]="control"
             (keydown.enter)="add()"
         />
@@ -46,7 +44,6 @@
         mat-stroked-button
         type="button"
         color="primary"
-        data-cy="link-add"
         [disabled]="!hasPendingInput()"
         (click)="add()"
     >

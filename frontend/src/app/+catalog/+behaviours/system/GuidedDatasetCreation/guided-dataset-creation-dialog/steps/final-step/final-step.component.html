@@ -5,7 +5,7 @@
             ermittelt hat.
         </p>
 
-        <div class="location comment" data-cy="creation-location">
+        <div class="location comment">
             Speicherort:
             {{ rootName }}
             @for (node of location().path; track node.id) {
@@ -31,7 +31,7 @@
             [options]="current.options"
         ></formly-form>
     } @else {
-        <p class="comment" data-cy="no-attributes">
+        <p class="comment">
             Die KI konnte aus den Quellen keine Angaben ermitteln. Gehen Sie
             zurück und fügen Sie andere Quellen hinzu.
         </p>

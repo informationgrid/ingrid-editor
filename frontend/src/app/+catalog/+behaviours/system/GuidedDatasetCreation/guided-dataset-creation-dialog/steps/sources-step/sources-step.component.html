@@ -7,7 +7,6 @@
     @if (error(); as currentError) {
         <div
             class="error-box request-error"
-            data-cy="sources-error"
             *transloco="let t; read: 'ai.create'"
         >
             <div>
@@ -29,7 +28,7 @@
 </div>
 
 <div class="dlg-field-label required">Dateien</div>
-<div class="comment total-size" data-cy="total-file-size">
+<div class="comment total-size">
     {{ totalSize() | size }} von maximal {{ maxTotalSize | size }}
 </div>
 <div role="alert">
@@ -40,7 +39,7 @@
         </div>
     }
     @if (duplicateNames().length > 0) {
-        <div class="error-box" data-cy="duplicate-file-names">
+        <div class="error-box">
             Mehrere Dateien heißen gleich:
             {{ duplicateNames().join(", ") }}.<br />
             Bitte entfernen Sie Dateien oder benennen Sie sie um, damit jeder
@@ -56,11 +55,7 @@
 ></ige-file-upload>
 
 <div class="dlg-field-label required links-label">Links</div>
-<div
-    class="comment links-hint"
-    data-cy="links-hint"
-    *transloco="let t; read: 'ai.create'"
->
+<div class="comment links-hint" *transloco="let t; read: 'ai.create'">
     {{ t("linksHint", { maxSize: maxTotalSize | size }) }}
 </div>
 <ige-link-list [(links)]="links" [(hasPendingInput)]="hasPendingLink" />
