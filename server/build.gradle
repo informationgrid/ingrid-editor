@@ -77,7 +77,7 @@ if (hasProperty('lock')) {
 }
 
 // Profile support
-if (!hasProperty('buildProfile') || getProperty('buildProfile') == 'cypress') apply from: "profile-dev.gradle"
+if (!hasProperty('buildProfile')) apply from: "profile-dev.gradle"
 
 dependencies {
     if (hasProperty('buildProfile')) {

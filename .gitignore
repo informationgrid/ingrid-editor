@@ -36,10 +36,6 @@ npm-debug.log
 testem.log
 /typings
 
-# e2e
-/e2e/*.js
-/e2e/*.map
-
 # System Files
 .DS_Store
 Thumbs.db
@@ -57,9 +53,6 @@ databases/
 server/logs
 /keycloak-db/
 /server/out/
-frontend/cypress/mochawesome-reports/
-/frontend/e2e/cypress/mochawesome-reports/
-/frontend/e2e/cypress/downloads
 frontend/target/surefire-reports/
 /server/.gradle/
 server/src/main/resources/static/

@@ -149,10 +149,6 @@ location /ige-server/ {
 
 To get the swagger-api JSON documentation, go to http://localhost:8550/v3/api-docs. The UI version can be accessed with http://localhost:8550/swagger-ui.html, where you also can test the API.
 
-# Tests
-
-For end-to-end tests with Cypress check out the README.md inside `frontend/e2e` directory.
-
 # Release
 
 ## Update changelog

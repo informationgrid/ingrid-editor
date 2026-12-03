@@ -4,7 +4,7 @@
 
 1. ktlint over staged `*.kt`/`*.kts` (gradle `:server:ktlintCheck`)
 2. `yarn lint-staged` in `frontend/`: prettier --check on
-   `*.{ts,scss,js,css,html,md,json}` + stop-only on `*.spec.ts`
+   `*.{ts,scss,js,css,html,md,json}` + `scripts/check-no-only.mjs` (rejects `.only`) on `*.spec.ts`
 
 - IDE (MCP) reformat matches ktlint but not always prettier (markdown!);
   afterwards run `yarn prettier --check` on the touched files.

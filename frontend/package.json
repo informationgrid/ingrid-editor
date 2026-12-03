@@ -68,7 +68,6 @@
     "lint-staged": "^16.1.2",
     "prettier": "3.5.3",
     "source-map-explorer": "^2.5.3",
-    "stop-only": "^3.4.4",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },
@@ -79,7 +78,7 @@
   },
   "lint-staged": {
     "*.{ts,scss,js,css,html,md,json}": "prettier --check",
-    "*.{spec,cy}.ts": "yarn stop-only --folder"
+    "*.spec.ts": "node scripts/check-no-only.mjs"
   },
   "packageManager": "yarn@4.17.0"
 }
