@@ -36,7 +36,6 @@ export class ShowAiAssistantBehaviour extends Plugin {
     <ul>
       <li>KI-Analyse: bewerte die Qualität einzelner Datensätze und erhalte konkrete Verbesserungsvorschläge.</li>
       <li>KI-Konfiguration: verwalte zentrale Einstellungen wie KI-Server, Modelle und Prompts.</li>
-      <li>KI-Qualitätsanalyse: analysiere alle veröffentlichten Datensätze und erhalte eine Gesamtbewertung des Katalogs.</li>
     </ul>
   `;
 
