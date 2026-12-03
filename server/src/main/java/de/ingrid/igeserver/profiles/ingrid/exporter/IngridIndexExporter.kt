@@ -41,8 +41,6 @@ class IngridIndexExporter(
     @Qualifier("ingridLuceneExporter") val luceneExporter: IngridLuceneExporter,
 ) : IgeExporter {
 
-    private val mapper = jacksonObjectMapper()
-
     private var xpathUtils: XPathUtils
 
     init {
