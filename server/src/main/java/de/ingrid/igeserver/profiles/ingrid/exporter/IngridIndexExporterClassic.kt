@@ -39,9 +39,9 @@ class IngridIndexExporterClassic(
 
     override val typeInfo = ExportTypeInfo(
         DocumentCategory.DATA,
-        "indexInGridIDFClassic",
+        "indexInGridIDF",
         "Standard Export Portal (InGrid-Classic)",
-        "Export von Ingrid Dokumenten ins IDF Format für die Anzeige im Portal ins Elasticsearch-Format.",
+        "Export von Ingrid Dokumenten ins IDF Format für die Anzeige im Portal ins Elasticsearch-Format für InGrid Versionen < 9.x.x.",
         "application/json",
         "json",
         listOf("ingrid"),

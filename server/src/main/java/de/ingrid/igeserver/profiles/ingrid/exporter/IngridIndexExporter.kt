@@ -57,9 +57,9 @@ class IngridIndexExporter(
 
     override val typeInfo = ExportTypeInfo(
         DocumentCategory.DATA,
-        "indexInGridIDF",
-        "Standard Export Portal (InGrid)",
-        "Export von Ingrid Dokumenten ins InGrid-Index Format für die Anzeige im Portal und der Recherche für Schnittstellen.",
+        "indexInGridIDFBeta",
+        "Beta: Export Portal Neues Indexformat (InGrid)",
+        "Export von Ingrid Dokumenten ins InGrid-Index Format für die Anzeige im Portal und der Recherche für Schnittstellen im neuen Indexformat, welches ab Version 9.x.x standardmäßig verwendet werden soll.",
         "application/json",
         "json",
         listOf("ingrid"),

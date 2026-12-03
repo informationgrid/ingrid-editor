@@ -34,9 +34,9 @@ class IngridISOExporter(
 
     override val typeInfo = ExportTypeInfo(
         DocumentCategory.DATA,
-        "ingridISO",
+        "ingridISOBeta",
         "ISO 19139",
-        "Export von Ingrid Dokumenten ISO Format für die Anzeige im Portal.",
+        "Export von Ingrid Dokumenten ISO Format für die Anzeige im Portal für InGrid >= 9.x.x.",
         "text/xml",
         "xml",
         listOf("ingrid"),
