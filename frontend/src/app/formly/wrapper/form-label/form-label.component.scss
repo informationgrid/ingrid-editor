@@ -31,6 +31,11 @@
   width: 160px;
 }
 
+:host-context(ige-guided-dataset-creation-dialog) .label-wrapper {
+  width: 150px;
+  word-break: break-word;
+}
+
 :host-context(ige-user-manager) .label-wrapper {
   width: 150px;
 }

@@ -1,4 +1,4 @@
-// space between the step headers and the content of all steps
 mat-stepper ::ng-deep .mat-horizontal-content-container {
-  padding-top: 24px;
+  margin: 0 -8px;
+  padding: 24px 32px;
 }
