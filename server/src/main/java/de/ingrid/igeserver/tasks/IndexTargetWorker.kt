@@ -153,7 +153,7 @@ class IndexTargetWorker(
     private fun exportDocuments(
         docsToPublish: Page<DocumentIndexInfo>,
         indexInfo: IndexInfo,
-        category: DocumentCategory
+        category: DocumentCategory,
     ) {
         val targetMessage = message.getTargetByName(config.target.name)
 
@@ -167,7 +167,7 @@ class IndexTargetWorker(
                     doc.document,
                     indexInfo,
                     ExportOptions(false, catalogProfile.identifier, doc.tags),
-                    category
+                    category,
                 )
             } catch (ex: InterruptedException) {
                 throw ex

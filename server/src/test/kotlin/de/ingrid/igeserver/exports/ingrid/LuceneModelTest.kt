@@ -219,7 +219,7 @@ class LuceneModelTest : GeodatasetBase() {
             result.get("metadata").get("modified").asString() shouldBe "2026-03-02T11:21:31.000Z"
             SchemaUtils.validate(
                 result.toString(),
-                SchemaUtils.getJsonFileContent("/templates/export/ingrid/schemes/index-ingrid.json")
+                SchemaUtils.getJsonFileContent("/templates/export/ingrid/schemes/index-ingrid.json"),
             )
         }
 

@@ -44,8 +44,7 @@ data class ExportTypeInfo(
     val useForPublish: Boolean = false,
     val additionalCategories: List<DocumentCategory> = emptyList(),
 ) {
-    fun supportsCategory(category: DocumentCategory): Boolean =
-        category == this.category || category in additionalCategories
+    fun supportsCategory(category: DocumentCategory): Boolean = category == this.category || category in additionalCategories
 
     fun allCategories(): List<DocumentCategory> = listOf(category) + additionalCategories
 }

@@ -42,5 +42,4 @@ class IngridIndexDirectusExporter(
         useForPublish = true,
         additionalCategories = listOf(DocumentCategory.ADDRESS),
     )
-
 }

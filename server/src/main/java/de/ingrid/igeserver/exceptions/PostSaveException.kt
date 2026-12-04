@@ -29,9 +29,9 @@ class PostSaveException : ServerException {
         errorCode: String,
         errorText: String,
         data: Map<String, Any?>? = null,
-        cause: Throwable? = null
+        cause: Throwable? = null,
     ) :
-      super(statusCode, errorCode, errorText, data, cause)
+        super(statusCode, errorCode, errorText, data, cause)
 
     companion object {
         private const val ERROR_CODE = "POST_SAVE_ERROR"
