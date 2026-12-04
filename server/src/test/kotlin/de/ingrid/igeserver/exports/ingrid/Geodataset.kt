@@ -26,6 +26,7 @@ import de.ingrid.igeserver.utils.SpringContext
 import io.kotest.assertions.json.shouldEqualJson
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.mockk.every
 
@@ -169,8 +170,11 @@ open class Geodataset : GeodatasetBase() {
             every { documentService.docWrapperRepo } returns documentWrapperRepository
 
             val result = exportJsonToJson(this@Geodataset.indexExporter, "/export/ingrid/geodataset-Document2.json")
+                .also { it shouldContain """"iso" : "<?xml version""" }
                 // replace generated UUIDs
                 .replace(GENERATED_UUID_REGEX, "ID_00000000-0000-0000-0000-000000000000")
+                .replace("\" : ", "\": ")
+                .replace(Regex("\"iso\": \".*\""), "\"iso\": \"\"")
                 .trim()
 
             result shouldNotBe null

@@ -318,7 +318,7 @@ class LuceneModelTest : GeodatasetBase() {
             result shouldNotBe null
             result shouldContain "\"${'$'}schema\":\"https://schema.ingrid-oss.eu/index/draft/index-ingrid.html\""
             result shouldContain """"information_system""""
-            result shouldContain """"service_type":"5300_1""""
+            result shouldContain """"service_type":"Informationssystem""""
             result shouldContain """"version":["1"]"""
             result shouldContain """"system_environment":"Systemumgebung""""
             result shouldContain """"history":"Historie""""

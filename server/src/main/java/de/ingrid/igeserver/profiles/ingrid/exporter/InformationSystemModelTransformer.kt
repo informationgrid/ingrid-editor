@@ -43,7 +43,7 @@ open class InformationSystemModelTransformer(transformerConfig: TransformerConfi
         provider: String,
     ): LuceneDocumentInGrid {
         val doc = super.toLuceneDocument(catalog, partner, provider)
-        val st = data.serviceType?.let { codelists.getCatalogCodelistValue("5300", it) ?: it.value ?: it.key }
+        val st = data.serviceType?.let { codelists.getValue("5300", it) ?: it.value ?: it.key }
         val versions = data.serviceVersion?.mapNotNull { it.value ?: it.key } ?: emptyList()
         val sUrls = data.serviceUrls?.map {
             LuceneServiceUrl(

@@ -176,10 +176,12 @@ class Geodataservice : ShouldSpec() {
             every { documentService.docWrapperRepo } returns documentWrapperRepository
 
             val result = exportJsonToJson(indexExporter, "/export/ingrid/geo-service.maximal.sample.json")
+                .also { it shouldContain """"iso" : "<?xml version""" }
                 // replace generated UUIDs and windows line endings
                 .replace(GENERATED_UUID_REGEX, "ID_00000000-0000-0000-0000-000000000000")
                 .replace("\r\n", "\n")
                 .replace("\" : ", "\": ")
+                .replace(Regex("\"iso\": \".*\""), "\"iso\": \"\"")
                 .trim()
 
             result shouldNotBe null
