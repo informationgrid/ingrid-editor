@@ -45,10 +45,10 @@ class AiSourceException private constructor(
             mapOf("sources" to sources),
         )
 
-        fun invalidLinks(notLoaded: List<String>, websites: List<String>) = AiSourceException(
+        fun invalidLinks(notLoaded: List<String>) = AiSourceException(
             "AI_LINKS_INVALID",
-            "Some links could not be loaded or point to websites.",
-            mapOf("notLoaded" to notLoaded, "websites" to websites),
+            "Some links could not be loaded.",
+            mapOf("notLoaded" to notLoaded),
         )
     }
 }

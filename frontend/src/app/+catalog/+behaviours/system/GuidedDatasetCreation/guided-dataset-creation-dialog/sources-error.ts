@@ -56,10 +56,9 @@ export function toSourcesError(error: unknown): SourcesError {
     case "AI_LINKS_INVALID":
       return {
         message: "linksInvalid",
-        groups: [
-          group("linksNotLoaded", body.data?.notLoaded),
-          group("linksToWebsites", body.data?.websites),
-        ].filter((item) => item.items.length > 0),
+        groups: [group("linksNotLoaded", body.data?.notLoaded)].filter(
+          (item) => item.items.length > 0,
+        ),
       };
   }
 

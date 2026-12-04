@@ -33,6 +33,7 @@ import java.util.Base64
  * Converts files and the content of links to contents for the AI. The sources are not stored.
  *
  * The sources are loaded by [AiFileLoader] and [AiLinkLoader], which also extract zip archives.
+ * Only the main content of websites is sent, see [AiHtmlExtractor].
  */
 object AiSourceConverter {
 
@@ -67,7 +68,7 @@ object AiSourceConverter {
         }
     }
 
-    // Return null if the type is not supported or the content is empty or a blank text.
+    // Return null if the type is not supported, the content is empty or a blank text, or a website without main content.
     private fun convert(source: AiSource): Content? {
         val bytes = source.content
         if (bytes.isEmpty()) return null
@@ -75,7 +76,12 @@ object AiSourceConverter {
         val type = AiSourceTypes.detect(source)
         return when {
             type == AiSourceTypes.PDF_TYPE -> PdfFileContent.from(encode(bytes), type)
+
+            // Must be checked before other texts, since HTML is a text as well.
+            AiSourceTypes.isHtml(source, type) -> AiHtmlExtractor.extract(bytes, source.declaredType, baseUri(source))?.let { TextContent.from(it) }
+
             AiSourceTypes.isText(type) -> decode(bytes).takeIf { it.isNotBlank() }?.let { TextContent.from(it) }
+
             else -> null
         }
     }
@@ -88,11 +94,14 @@ object AiSourceConverter {
 
         return try {
             // Unlike String(), the decoder fails for invalid characters instead of replacing them.
-            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString().removePrefix("﻿")
+            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString().removePrefix("")
         } catch (_: CharacterCodingException) {
             bytes.toString(Charset.forName("windows-1252"))
         }
     }
+
+    // Relative links of websites are resolved by their address, which is only known for links, i.e. sources without a file name.
+    private fun baseUri(source: AiSource): String = if (source.fileName == null) source.name else ""
 
     private fun encode(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)
 }

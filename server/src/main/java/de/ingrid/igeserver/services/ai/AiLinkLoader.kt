@@ -47,13 +47,12 @@ import java.util.zip.GZIPInputStream
 /**
  * Loads the content of links entered by users. Links within the content are not loaded.
  *
- * Only links to files are supported. The files of zip archives are extracted, see [AiArchiveExtractor].
+ * The files of zip archives are extracted, see [AiArchiveExtractor]. Only the main content of websites
+ * is used, see [AiHtmlExtractor]. Websites whose content is loaded by JavaScript are not supported.
  *
- * Forbidden sources:
- * 1. Websites are rejected, since they mostly contain layout and navigation,
- * and their content is often loaded by JavaScript.
- * 2. Redirects are not followed, so that users see which address is used as the source.
- * 3. Only public addresses can be accessed, see [PublicAddressResolver]. Neither cookies nor
+ * Restrictions:
+ * 1. Redirects are not followed, so that users see which address is used as the source.
+ * 2. Only public addresses can be accessed, see [PublicAddressResolver]. Neither cookies nor
  * credentials are sent.
  */
 object AiLinkLoader {
@@ -66,8 +65,6 @@ object AiLinkLoader {
     private val unsupportedCharacters = Regex("[\"<>\\\\^`{|}]")
 
     private val log = logger()
-
-    private class WebsiteException : IOException("Website")
 
     /**
      * Only the first [MAX_LINKS] links are loaded. The other ones are ignored.
@@ -82,17 +79,13 @@ object AiLinkLoader {
         if (links.isEmpty()) return emptyList()
 
         val failed = mutableListOf<String>()
-        val websites = mutableListOf<String>()
         val sources = createClient().use { client ->
             links.take(MAX_LINKS).flatMap { link ->
                 try {
-                    val content = load(client, link, budget.remaining)
-                    AiArchiveExtractor.expand(AiSource.fromLink(link, content), budget)
+                    val response = load(client, link, budget.remaining)
+                    AiArchiveExtractor.expand(AiSource.fromLink(link, response.content, response.declaredType), budget)
                 } catch (ex: AiSourceException) {
                     throw ex
-                } catch (_: WebsiteException) {
-                    websites.add(link)
-                    emptyList()
                 } catch (ex: Exception) {
                     log.info("Link could not be loaded for the AI: ${ex.javaClass.simpleName}")
                     failed.add(link)
@@ -103,12 +96,14 @@ object AiLinkLoader {
 
         // Any errors stop the request, so the AI is never called.
         // That lets users fix everything in one go before any AI cost is spent.
-        if (failed.isNotEmpty() || websites.isNotEmpty()) throw AiSourceException.invalidLinks(failed, websites)
+        if (failed.isNotEmpty()) throw AiSourceException.invalidLinks(failed)
 
         return sources
     }
 
-    private fun load(client: CloseableHttpClient, link: String, maxSize: Long): ByteArray {
+    private class Response(val content: ByteArray, val declaredType: String?)
+
+    private fun load(client: CloseableHttpClient, link: String, maxSize: Long): Response {
         val deadline = System.nanoTime() + LINK_TIMEOUT.toNanos()
         val request = HttpGet(parse(link))
         request.setHeader(HttpHeaders.ACCEPT_ENCODING, "gzip")
@@ -125,9 +120,8 @@ object AiLinkLoader {
             // Redirects are not followed and fail here as well.
             if (response.code != 200) throw IOException("Unexpected status: ${response.code}")
 
-            // Do not load the content of websites.
+            // Used to detect websites and their charset.
             val declaredType = response.getFirstHeader(HttpHeaders.CONTENT_TYPE)?.value
-            if (declaredType != null && AiSourceTypes.isWebsiteType(declaredType)) throw WebsiteException()
 
             // Limit the uncompressed size and do not rely on the size specified by the server.
             val content = getUncompressedStream(response)?.readNBytes(Math.toIntExact(maxSize + 1)) ?: ByteArray(0)
@@ -138,9 +132,8 @@ object AiLinkLoader {
                 throw AiSourceException.tooLarge()
             }
             if (content.isEmpty()) throw IOException("No content")
-            if (AiSourceTypes.isWebsite(content, declaredType)) throw WebsiteException()
 
-            return content
+            return Response(content, declaredType)
         } finally {
             // Abort the request first, since closing the response would read the remaining content.
             // This attempt fails for an aborted request, which must not replace the result.

@@ -198,18 +198,17 @@
       "sourcesMissing": "Bitte fügen Sie mindestens eine Datei oder einen Link hinzu.",
       "filesEmpty": "Leere Dateien können nicht verwendet werden. Bitte entfernen Sie diese Dateien.",
       "sourcesTooLarge": "Die Dateien und die Inhalte der Links sind zusammen größer als 10 MB. Bitte entfernen Sie einzelne Quellen.",
-      "sourcesUnsupported": "Unterstützt werden PDF-Dateien und Dateien mit Text, z. B. CSV, XML oder JSON. Bitte entfernen Sie die anderen Quellen.",
+      "sourcesUnsupported": "Unterstützt werden PDF-, Text- (z. B. CSV, XML, JSON) und ZIP-Dateien sowie Webseiten. Bitte entfernen Sie die anderen Quellen.",
       "unsupportedSources": "Diese Quellen werden nicht unterstützt oder enthalten keinen Text:",
-      "linksInvalid": "Bitte prüfen Sie die Links. Es werden nur Links zu Dateien unterstützt, die öffentlich erreichbar sind und nicht weitergeleitet werden.",
+      "linksInvalid": "Bitte prüfen Sie die Links. Es werden nur Links unterstützt, die öffentlich erreichbar sind und nicht weitergeleitet werden.",
       "linksNotLoaded": "Diese Links konnten nicht geladen werden:",
-      "linksToWebsites": "Diese Links verweisen auf Webseiten statt auf Dateien:",
       "serverUnreachable": "Der Server ist nicht erreichbar. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "noPermission": "Sie haben keine Berechtigung, Datensätze anzulegen.",
       "notConfigured": "Die KI ist nicht vollständig konfiguriert. Bitte wenden Sie sich an einen Administrator.",
       "general": "Bei der Verarbeitung durch die KI ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
       "errorId": "Fehler-ID: {{ id }}",
       "tooManyLinks": "Es können maximal {{ count }} Links hinzugefügt werden",
-      "linksHint": "Unterstützt werden PDF-Dateien und Dateien mit Text, z. B. CSV, XML oder JSON. Die Regel der Dateigröße von {{ maxSize }} gilt weiter."
+      "linksHint": "Unterstützt werden ebenfalls Links zu Dateien. Die Regel der Dateigröße von {{ maxSize }} gilt weiter."
     }
   }
 }

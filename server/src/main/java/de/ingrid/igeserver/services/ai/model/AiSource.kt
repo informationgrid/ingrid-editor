@@ -32,6 +32,8 @@ class AiSource(
     val content: ByteArray,
     // Helps to detect the type. This is not given for links, since their path says nothing about the type.
     val fileName: String? = null,
+    // The type specified by the server of a link, which is only used for websites, see AiSourceTypes.isHtml().
+    val declaredType: String? = null,
 ) {
     companion object {
         private val controlCharacters = Regex("\\p{Cntrl}")
@@ -41,7 +43,7 @@ class AiSource(
             return AiSource(label = "Datei", name = name, content = file.bytes, fileName = name)
         }
 
-        fun fromLink(link: String, content: ByteArray) = AiSource(label = "Link", name = link, content = content)
+        fun fromLink(link: String, content: ByteArray, declaredType: String? = null) = AiSource(label = "Link", name = link, content = content, declaredType = declaredType)
 
         /**
          * A file within an archive, which is named by the archive and its path within it, e.g. "data.zip > dir/file.csv".

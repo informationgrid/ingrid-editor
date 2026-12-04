@@ -33,7 +33,7 @@ object AiSourceTypes {
 
     private val tika = Tika()
     private val typeRegistry = MediaTypeRegistry.getDefaultRegistry()
-    private val websiteTypes = setOf(MediaType.text("html"), MediaType.application("xhtml+xml"))
+    private val htmlTypes = setOf(MediaType.text("html"), MediaType.application("xhtml+xml"))
 
     fun detect(source: AiSource): String = source.fileName?.let { tika.detect(source.content, it) } ?: tika.detect(source.content)
 
@@ -50,18 +50,18 @@ object AiSourceTypes {
 
     /**
      * Websites are detected by the type specified by the server or by the content, since the server
-     * could specify a wrong type or none at all.
+     * could specify a wrong type or none at all. Uploaded HTML files are websites as well.
      */
-    fun isWebsite(content: ByteArray, declaredType: String?): Boolean {
-        if (declaredType != null && isWebsiteType(declaredType)) return true
+    fun isHtml(source: AiSource, detectedType: String): Boolean {
+        if (source.declaredType != null && isHtmlType(source.declaredType)) return true
 
         // Only check markup, since HTML is also detected within other formats, e.g. in a string of JSON.
-        return startsWithTag(content) && isWebsiteType(tika.detect(content))
+        return startsWithTag(source.content) && isHtmlType(detectedType)
     }
 
-    fun isWebsiteType(type: String): Boolean {
+    private fun isHtmlType(type: String): Boolean {
         val mediaType = MediaType.parse(type)?.baseType ?: return false
-        return mediaType in websiteTypes || websiteTypes.any { typeRegistry.isSpecializationOf(mediaType, it) }
+        return mediaType in htmlTypes || htmlTypes.any { typeRegistry.isSpecializationOf(mediaType, it) }
     }
 
     private fun startsWithTag(content: ByteArray): Boolean {
