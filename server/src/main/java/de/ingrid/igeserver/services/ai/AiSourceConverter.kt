@@ -33,7 +33,7 @@ import java.util.Base64
  * Converts files and the content of links to contents for the AI. The sources are not stored.
  *
  * The sources are loaded by [AiFileLoader] and [AiLinkLoader], which also extract zip archives.
- * Only the main content of websites is sent, see [AiHtmlExtractor].
+ * Only the main content of websites is sent, see [AiHtmlExtractor]. Images are converted by [AiImageConverter].
  */
 object AiSourceConverter {
 
@@ -68,7 +68,8 @@ object AiSourceConverter {
         }
     }
 
-    // Return null if the type is not supported, the content is empty or a blank text, or a website without main content.
+    // Return null if the type is not supported, the content is empty or a blank text, a website without main content,
+    // or an image which cannot be read.
     private fun convert(source: AiSource): Content? {
         val bytes = source.content
         if (bytes.isEmpty()) return null
@@ -76,6 +77,8 @@ object AiSourceConverter {
         val type = AiSourceTypes.detect(source)
         return when {
             type == AiSourceTypes.PDF_TYPE -> PdfFileContent.from(encode(bytes), type)
+
+            AiImageConverter.isImage(type) -> AiImageConverter.convert(bytes, type)
 
             // Must be checked before other texts, since HTML is a text as well.
             AiSourceTypes.isHtml(source, type) -> AiHtmlExtractor.extract(bytes, source.declaredType, baseUri(source))?.let { TextContent.from(it) }
