@@ -42,7 +42,6 @@ import org.springframework.context.annotation.Lazy
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.jacksonObjectMapper
-import kotlin.reflect.KClass
 
 @Service
 class IngridLuceneExporterClassic(
@@ -61,26 +60,6 @@ class IngridLuceneExporterClassic(
         val templateData = getTemplateForDoctype(doc, catalog, options)
         templateEngine.render(templateData.first, templateData.second, output)
         return output.toString()
-    }
-
-    fun getModelTransformerClass(docType: String): KClass<out IngridModelTransformer>? = when (docType) {
-        "InGridSpecialisedTask" -> IngridModelTransformer::class
-
-        "InGridGeoDataset" -> GeodatasetModelTransformer::class
-
-        "InGridPublication" -> PublicationModelTransformer::class
-
-        "InGridGeoService" -> GeodataserviceModelTransformer::class
-
-        "InGridProject" -> ProjectModelTransformer::class
-
-        "InGridDataCollection" -> DataCollectionModelTransformer::class
-
-        "InGridInformationSystem" -> InformationSystemModelTransformer::class
-
-        //        "InGridOrganisationDoc" -> AddressModelTransformer::class
-//        "InGridPersonDoc" -> AddressModelTransformer::class
-        else -> null
     }
 
     private fun handleFoldersWithoutPublishedChildren(doc: Document) {
@@ -122,6 +101,11 @@ class IngridLuceneExporterClassic(
         )
 
         "InGridInformationSystem" -> Pair(
+            "export/ingrid/lucene/template-lucene.jte",
+            getMapper(IngridDocType.DOCUMENT, doc, catalog, options),
+        )
+
+        "InGridAlgorithm" -> Pair(
             "export/ingrid/lucene/template-lucene.jte",
             getMapper(IngridDocType.DOCUMENT, doc, catalog, options),
         )
