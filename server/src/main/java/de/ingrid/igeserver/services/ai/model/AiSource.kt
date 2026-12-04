@@ -34,14 +34,29 @@ class AiSource(
     val fileName: String? = null,
 ) {
     companion object {
+        private val controlCharacters = Regex("\\p{Cntrl}")
+
         fun fromFile(file: MultipartFile): AiSource {
-            val name = file.originalFilename
-                ?.replace(Regex("\\p{Cntrl}"), " ")
-                ?.takeIf { it.isNotBlank() }
-                ?: "unbenannt"
+            val name = sanitize(file.originalFilename) ?: "unbenannt"
             return AiSource(label = "Datei", name = name, content = file.bytes, fileName = name)
         }
 
         fun fromLink(link: String, content: ByteArray) = AiSource(label = "Link", name = link, content = content)
+
+        /**
+         * A file within an archive, which is named by the archive and its path within it, e.g. "data.zip > dir/file.csv".
+         * The archive could be a file or link.
+         */
+        fun fromArchiveEntry(archive: AiSource, path: String, content: ByteArray): AiSource {
+            val entryPath = sanitize(path) ?: "unbenannt"
+            return AiSource(
+                label = archive.label,
+                name = "${archive.name} > $entryPath",
+                content = content,
+                fileName = entryPath.substringAfterLast('/'),
+            )
+        }
+
+        private fun sanitize(name: String?): String? = name?.replace(controlCharacters, " ")?.takeIf { it.isNotBlank() }
     }
 }

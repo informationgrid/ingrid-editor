@@ -47,7 +47,7 @@ import java.util.zip.GZIPInputStream
 /**
  * Loads the content of links entered by users. Links within the content are not loaded.
  *
- * Only links to files are supported.
+ * Only links to files are supported. The files of zip archives are extracted, see [AiArchiveExtractor].
  *
  * Forbidden sources:
  * 1. Websites are rejected, since they mostly contain layout and navigation,
@@ -73,32 +73,30 @@ object AiLinkLoader {
      * Only the first [MAX_LINKS] links are loaded. The other ones are ignored.
      *
      * @param links must be normalized, so that special characters in domains are already converted
-     * @param maxTotalSize the maximum size of the uncompressed content of all links in bytes
+     * @param budget limits the size of the uncompressed content of all links
      */
-    fun load(links: List<String>, maxTotalSize: Long): List<AiSource> {
+    fun load(links: List<String>, budget: AiSourceBudget): List<AiSource> {
         if (links.size > MAX_LINKS) {
             log.info("Only the first $MAX_LINKS of ${links.size} links are loaded for the AI")
         }
         if (links.isEmpty()) return emptyList()
 
-        var remainingSize = maxTotalSize
         val failed = mutableListOf<String>()
         val websites = mutableListOf<String>()
         val sources = createClient().use { client ->
-            links.take(MAX_LINKS).mapNotNull { link ->
+            links.take(MAX_LINKS).flatMap { link ->
                 try {
-                    val content = load(client, link, remainingSize)
-                    remainingSize -= content.size
-                    AiSource.fromLink(link, content)
+                    val content = load(client, link, budget.remaining)
+                    AiArchiveExtractor.expand(AiSource.fromLink(link, content), budget)
                 } catch (ex: AiSourceException) {
                     throw ex
                 } catch (_: WebsiteException) {
                     websites.add(link)
-                    null
+                    emptyList()
                 } catch (ex: Exception) {
                     log.info("Link could not be loaded for the AI: ${ex.javaClass.simpleName}")
                     failed.add(link)
-                    null
+                    emptyList()
                 }
             }
         }
@@ -129,7 +127,7 @@ object AiLinkLoader {
 
             // Do not load the content of websites.
             val declaredType = response.getFirstHeader(HttpHeaders.CONTENT_TYPE)?.value
-            if (declaredType != null && AiSourceConverter.isWebsiteType(declaredType)) throw WebsiteException()
+            if (declaredType != null && AiSourceTypes.isWebsiteType(declaredType)) throw WebsiteException()
 
             // Limit the uncompressed size and do not rely on the size specified by the server.
             val content = getUncompressedStream(response)?.readNBytes(Math.toIntExact(maxSize + 1)) ?: ByteArray(0)
@@ -140,7 +138,7 @@ object AiLinkLoader {
                 throw AiSourceException.tooLarge()
             }
             if (content.isEmpty()) throw IOException("No content")
-            if (AiSourceConverter.isWebsite(content, declaredType)) throw WebsiteException()
+            if (AiSourceTypes.isWebsite(content, declaredType)) throw WebsiteException()
 
             return content
         } finally {

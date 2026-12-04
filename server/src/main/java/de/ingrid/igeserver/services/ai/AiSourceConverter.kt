@@ -23,9 +23,7 @@ import de.ingrid.igeserver.services.ai.model.AiSource
 import dev.langchain4j.data.message.Content
 import dev.langchain4j.data.message.PdfFileContent
 import dev.langchain4j.data.message.TextContent
-import org.apache.tika.Tika
-import org.apache.tika.mime.MediaType
-import org.apache.tika.mime.MediaTypeRegistry
+import org.springframework.web.multipart.MultipartFile
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.Charset
@@ -33,17 +31,31 @@ import java.util.Base64
 
 /**
  * Converts files and the content of links to contents for the AI. The sources are not stored.
+ *
+ * The sources are loaded by [AiFileLoader] and [AiLinkLoader], which also extract zip archives.
  */
 object AiSourceConverter {
-    private const val PDF_TYPE = "application/pdf"
 
-    private val tika = Tika()
-    private val typeRegistry = MediaTypeRegistry.getDefaultRegistry()
-    private val websiteTypes = setOf(MediaType.text("html"), MediaType.application("xhtml+xml"))
+    /**
+     * @param links must be normalized, see [AiLinkLoader.load]
+     * @param maxTotalSize the maximum size of the uncompressed content of all sources in bytes
+     */
+    fun convert(files: List<MultipartFile>, links: List<String>, maxTotalSize: Long): List<Content> {
+        if (files.isEmpty() && links.isEmpty()) {
+            throw AiSourceException.missing()
+        }
 
-    fun convert(sources: List<AiSource>): List<Content> {
+        // Files are loaded first, since they are already available.
+        val budget = AiSourceBudget(maxTotalSize)
+        val sources = AiFileLoader.load(files, budget) + AiLinkLoader.load(links.distinct(), budget)
+
+        return convert(sources)
+    }
+
+    private fun convert(sources: List<AiSource>): List<Content> {
         val converted = sources.map { source -> source to convert(source) }
 
+        // All unsupported sources are reported together, so that users can fix them in one go.
         val unsupported = converted.filter { (_, content) -> content == null }.map { (source, _) -> source.name }
         if (unsupported.isNotEmpty()) {
             throw AiSourceException.unsupported(unsupported)
@@ -55,44 +67,17 @@ object AiSourceConverter {
         }
     }
 
-    // Return null if the type is not supported or a text is blank.
+    // Return null if the type is not supported or the content is empty or a blank text.
     private fun convert(source: AiSource): Content? {
         val bytes = source.content
-        // Detect the type by the content and file name, since the type sent by the client or server is not reliable.
-        val type = source.fileName?.let { tika.detect(bytes, it) } ?: tika.detect(bytes)
+        if (bytes.isEmpty()) return null
 
+        val type = AiSourceTypes.detect(source)
         return when {
-            type == PDF_TYPE -> PdfFileContent.from(encode(bytes), type)
-            isText(type) -> decode(bytes).takeIf { it.isNotBlank() }?.let { TextContent.from(it) }
+            type == AiSourceTypes.PDF_TYPE -> PdfFileContent.from(encode(bytes), type)
+            AiSourceTypes.isText(type) -> decode(bytes).takeIf { it.isNotBlank() }?.let { TextContent.from(it) }
             else -> null
         }
-    }
-
-    /**
-     * Websites are detected by the type specified by the server or by the content, since the server
-     * could specify a wrong type or none at all.
-     */
-    fun isWebsite(content: ByteArray, declaredType: String?): Boolean {
-        if (declaredType != null && isWebsiteType(declaredType)) return true
-
-        // Only check markup, since HTML is also detected within other formats, e.g. in a string of JSON.
-        return startsWithTag(content) && isWebsiteType(tika.detect(content))
-    }
-
-    private fun startsWithTag(content: ByteArray): Boolean {
-        val start = String(content, 0, minOf(content.size, 1024), Charsets.ISO_8859_1)
-        // Ignore the byte order mark of UTF-8.
-        return start.removePrefix("\u00EF\u00BB\u00BF").trimStart().startsWith("<")
-    }
-
-    fun isWebsiteType(type: String): Boolean {
-        val mediaType = MediaType.parse(type)?.baseType ?: return false
-        return mediaType in websiteTypes || websiteTypes.any { typeRegistry.isSpecializationOf(mediaType, it) }
-    }
-
-    private fun isText(type: String): Boolean {
-        val mediaType = MediaType.parse(type) ?: return false
-        return mediaType == MediaType.TEXT_PLAIN || typeRegistry.isSpecializationOf(mediaType, MediaType.TEXT_PLAIN)
     }
 
     // Files which are not encoded in Unicode are usually exported by Windows applications, e.g. as CSV.
@@ -103,7 +88,7 @@ object AiSourceConverter {
 
         return try {
             // Unlike String(), the decoder fails for invalid characters instead of replacing them.
-            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString().removePrefix("\uFEFF")
+            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString().removePrefix("﻿")
         } catch (_: CharacterCodingException) {
             bytes.toString(Charset.forName("windows-1252"))
         }

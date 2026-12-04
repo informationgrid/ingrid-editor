@@ -26,13 +26,11 @@ import de.ingrid.igeserver.model.McpServer
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Settings
 import de.ingrid.igeserver.repository.SettingsRepository
 import de.ingrid.igeserver.services.DocumentService
-import de.ingrid.igeserver.services.ai.model.AiSource
 import de.ingrid.igeserver.services.ai.model.AssistantOptions
 import de.ingrid.igeserver.services.ai.model.CreationResult
 import de.ingrid.igeserver.services.ai.model.EvaluationResult
 import de.ingrid.igeserver.services.ai.model.buildAssistant
 import de.ingrid.igeserver.services.ai.model.buildMcpClient
-import dev.langchain4j.data.message.Content
 import dev.langchain4j.data.message.TextContent
 import dev.langchain4j.mcp.client.McpClient
 import org.springframework.stereotype.Service
@@ -107,7 +105,7 @@ class AiService(
 
         // LangChain4j appends the output format to the last text.
         // This must not be a source, since its content should only be treated as data.
-        val contents = getSourceContents(files, links) +
+        val contents = AiSourceConverter.convert(files, links, MAX_TOTAL_SOURCE_SIZE) +
             TextContent.from("Erstelle die Attribute für den neuen Geodatensatz aus den angegebenen Dateien und Links.")
 
         return options.buildMcpClient().use { mcpClient ->
@@ -167,27 +165,6 @@ class AiService(
         )
     }
 
-    private fun getSourceContents(files: List<MultipartFile>, links: List<String>): List<Content> {
-        if (files.isEmpty() && links.isEmpty()) {
-            throw AiSourceException.missing()
-        }
-
-        // Content of files must not be empty, such as empty PDF.
-        if (files.any { it.isEmpty }) {
-            throw AiSourceException.emptyFiles()
-        }
-
-        val remainingSize = MAX_TOTAL_SOURCE_SIZE - files.sumOf { it.size }
-        if (remainingSize < 0) {
-            throw AiSourceException.tooLarge()
-        }
-
-        // Convert the files and links subsequently
-        // Files or links not supported are filtered.
-        return AiSourceConverter.convert(files.map { AiSource.fromFile(it) }) +
-            AiSourceConverter.convert(AiLinkLoader.load(links.distinct(), remainingSize))
-    }
-
     // Without the required tools, the AI would have to make up the data.
     private fun checkTools(mcpClient: McpClient, toolNames: List<String>) {
         val missingTools = toolNames - mcpClient.listTools().map { it.name() }.toSet()
@@ -212,7 +189,7 @@ class AiService(
         // Tools allowed for evaluation.
         private val EVALUATE_TOOLS = listOf("get_dataset", "get_definition", "get_codelists")
 
-        // The limit includes the content of the links.
+        // The limit includes the content of the links and the extracted files of archives.
         private const val MAX_TOTAL_SOURCE_SIZE = 10L * 1024 * 1024
 
         // Processing files takes longer than the default timeout of 60 seconds for each request to the AI.
