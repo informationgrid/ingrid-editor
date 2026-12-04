@@ -20,6 +20,7 @@
 package de.ingrid.igeserver.tasks
 
 import de.ingrid.elasticsearch.IndexInfo
+import de.ingrid.igeserver.api.ValidationException
 import de.ingrid.igeserver.api.messaging.IndexMessage
 import de.ingrid.igeserver.api.messaging.IndexingNotifier
 import de.ingrid.igeserver.api.messaging.TargetMessage
@@ -43,7 +44,6 @@ import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.io.IOException
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
-import java.util.*
 
 class IndexTargetWorker(
     val config: ExtendedExporterConfig,
@@ -71,20 +71,28 @@ class IndexTargetWorker(
         // pre phase
         val (oldIndex, newIndex) = indexPrePhase() ?: return
 
-        val indexInfo = IndexInfo(newIndex, categoryAlias, config.indexFieldId)
-        val queryInfo = QueryInfo(catalogId, config.category.value, config.tags, config.exporter.exportSql(catalogId))
-        val totalHits: Long = indexService.getNumberOfPublishableDocuments(queryInfo)
         val targetMessage = message.getTargetByName(config.target.name)
-        updateMessageWithDocumentInfo(targetMessage, totalHits)
 
         try {
-            var page = -1
-            do {
-                page++
-                val docsToPublish = indexService.getPublishedDocuments(queryInfo, page)
+            config.categories.forEach { category ->
+                val indexInfo =
+                    IndexInfo(
+                        newIndex,
+                        categoryAlias,
+                        if (category == DocumentCategory.ADDRESS) catalogProfile.indexIdField.address else catalogProfile.indexIdField.document,
+                    )
+                val queryInfo = QueryInfo(catalogId, category.value, config.tags, config.exporter.exportSql(catalogId))
+                val totalHits: Long = indexService.getNumberOfPublishableDocuments(queryInfo)
+                updateMessageWithDocumentInfo(targetMessage, totalHits, category)
 
-                exportDocuments(docsToPublish, indexInfo)
-            } while (!checkIfAllIndexed(page, docsToPublish, totalHits))
+                var page = -1
+                do {
+                    page++
+                    val docsToPublish = indexService.getPublishedDocuments(queryInfo, page)
+
+                    exportDocuments(docsToPublish, indexInfo, category)
+                } while (!checkIfAllIndexed(page, docsToPublish, totalHits))
+            }
 
             notify.sendMessage(message.apply { this.message = "Post Phase" })
 
@@ -134,24 +142,33 @@ class IndexTargetWorker(
         null
     }
 
-    private fun updateMessageWithDocumentInfo(message: TargetMessage, totalHits: Long) {
-        if (config.category == DocumentCategory.DATA) {
+    private fun updateMessageWithDocumentInfo(message: TargetMessage, totalHits: Long, category: DocumentCategory) {
+        if (category == DocumentCategory.DATA) {
             message.numDocuments = totalHits.toInt()
         } else {
             message.numAddresses = totalHits.toInt()
         }
     }
 
-    private fun exportDocuments(docsToPublish: Page<DocumentIndexInfo>, indexInfo: IndexInfo) {
+    private fun exportDocuments(
+        docsToPublish: Page<DocumentIndexInfo>,
+        indexInfo: IndexInfo,
+        category: DocumentCategory
+    ) {
         val targetMessage = message.getTargetByName(config.target.name)
 
         docsToPublish.content.forEach { doc ->
             handleExplicitCancellation()
-            increaseProgressInTargetMessage(targetMessage)
+            increaseProgressInTargetMessage(targetMessage, category)
             notify.sendMessage(message)
 
             try {
-                exportAndIndexSingleDocument(doc.document, indexInfo, ExportOptions(false, catalogProfile.identifier, doc.tags))
+                exportAndIndexSingleDocument(
+                    doc.document,
+                    indexInfo,
+                    ExportOptions(false, catalogProfile.identifier, doc.tags),
+                    category
+                )
             } catch (ex: InterruptedException) {
                 throw ex
             } catch (ex: Exception) {
@@ -167,7 +184,12 @@ class IndexTargetWorker(
         }
     }
 
-    fun exportAndIndexSingleDocument(doc: Document, indexInfo: IndexInfo, exportOptions: ExportOptions) {
+    fun exportAndIndexSingleDocument(
+        doc: Document,
+        indexInfo: IndexInfo,
+        exportOptions: ExportOptions,
+        category: DocumentCategory = config.category,
+    ) {
         log.debug("export '${doc.uuid}' with exporter '${config.exporter.typeInfo.type}' to target '${config.target.name}'")
         val (exportedDoc, exporterType) =
             Pair(config.exporter.run(doc, catalogId, exportOptions), config.exporter.typeInfo.type)
@@ -177,7 +199,7 @@ class IndexTargetWorker(
         val simpleContext = SimpleContext(catalogId, catalogProfile.identifier, doc.uuid)
 
         postIndexPipe.runFilters(
-            PostIndexPayload(exportedDoc, config.category.name, exporterType),
+            PostIndexPayload(exportedDoc, category.name, exporterType),
             simpleContext,
         )
     }
@@ -192,6 +214,12 @@ class IndexTargetWorker(
         } else if (ex is IndexException && ex.errorCode == "EXPLICIT_SKIP_FOLDERS") {
             log.debug("Skip folder explicitly: ${ex.message}")
             targetMessage.numSkipped++
+        } else if (ex is ValidationException) {
+            val exceptionMessage = ex.data?.get("error")
+            val errorMessage =
+                "Error exporting document '${doc.document.uuid}' in catalog '$catalogId': $exceptionMessage"
+            log.error(errorMessage, ex)
+            message.errors.add(errorMessage)
         } else {
             val exceptionMessage = "${ex.cause?.message ?: ex.message}"
             val errorMessage =
@@ -294,9 +322,9 @@ class IndexTargetWorker(
 //        }
 //    }
 
-    private fun increaseProgressInTargetMessage(message: TargetMessage) {
+    private fun increaseProgressInTargetMessage(message: TargetMessage, category: DocumentCategory) {
         message.apply {
-            if (config.category == DocumentCategory.DATA) {
+            if (category == DocumentCategory.DATA) {
                 this.progressDocuments += 1
             } else {
                 this.progressAddresses += 1

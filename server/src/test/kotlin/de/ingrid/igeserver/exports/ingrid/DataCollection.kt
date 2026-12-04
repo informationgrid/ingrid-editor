@@ -22,6 +22,7 @@ package de.ingrid.igeserver.exports.ingrid
 import MockDocument
 import de.ingrid.igeserver.exports.GENERATED_UUID_REGEX
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridIDFExporter
+import de.ingrid.igeserver.profiles.ingrid.exporter.IngridISOExporter
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridIndexExporter
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridLuceneExporter
 import de.ingrid.igeserver.repository.DocumentWrapperRepository
@@ -65,7 +66,7 @@ class DataCollection : ShouldSpec() {
         clearAllMocks()
         this.exporter = IngridIDFExporter(codelistHandler, uploadConfig, catalogService, documentService, documentWrapperRepository)
         this.luceneExporter = IngridLuceneExporter(codelistHandler, uploadConfig, catalogService, documentService)
-        this.indexExporter = IngridIndexExporter(this.exporter, this.luceneExporter)
+        this.indexExporter = IngridIndexExporter(IngridISOExporter(this.exporter), this.luceneExporter)
 
         mockkObject(SpringContext.Companion)
         every { SpringContext.getBean(DocumentService::class.java) } answers {
@@ -133,10 +134,10 @@ class DataCollection : ShouldSpec() {
          * address has an organization assigned.
          **/
         should("maximalExport") {
-            var result = exportJsonToXML(exporter, "/export/ingrid/data-collection.sample.maximal.json")
-            // replace generated UUIDs
-            result = result
+            val result = exportJsonToXML(exporter, "/export/ingrid/data-collection.sample.maximal.json")
+                // replace generated UUIDs
                 .replace(GENERATED_UUID_REGEX, "ID_00000000-0000-0000-0000-000000000000")
+                .trim()
 
             result shouldNotBe null
             val expectedXml = updateDatestampInExpectedXml(SchemaUtils.getJsonFileContent("/export/ingrid/data-collection.expected.maximal.idf.xml"))

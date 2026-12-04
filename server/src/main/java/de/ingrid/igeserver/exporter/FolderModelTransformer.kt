@@ -21,9 +21,18 @@ package de.ingrid.igeserver.exporter
 
 import de.ingrid.igeserver.exporter.model.FolderModel
 import de.ingrid.igeserver.model.KeyValue
+import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Catalog
+import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Document
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDatasource
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDocumentInGrid
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneIngrid
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneMetadata
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTemporal
 import de.ingrid.igeserver.services.DocumentService
 import de.ingrid.igeserver.utils.SpringContext
 import org.apache.commons.codec.digest.DigestUtils
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
 
 class FolderModelTransformer(
     val model: FolderModel,
@@ -31,6 +40,8 @@ class FolderModelTransformer(
     val codelist: CodelistTransformer,
     val type: KeyValue? = null,
 ) {
+    private val formatterISO = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX")
+
     companion object {
         val documentService: DocumentService? by lazy { SpringContext.getBean(DocumentService::class.java) }
     }
@@ -44,4 +55,34 @@ class FolderModelTransformer(
     val nextParent = documentService!!.getParentWrapper(model.id)?.uuid
 
     fun getSortHash(): String = DigestUtils.sha1Hex(model.title)
+
+    fun toLuceneDocument(
+        catalog: Catalog,
+        partner: String,
+        provider: String,
+        doc: Document,
+    ): LuceneDocumentInGrid = LuceneDocumentInGrid(
+        id = uuid,
+        metadata = LuceneMetadata(
+            dataType = if (category == "data") "INGRID" else "ADDRESS",
+            created = formatDate(doc.created),
+            modified = formatDate(doc.modified ?: doc.contentmodified),
+            partner = partner,
+            provider = provider,
+            language = null,
+            datasource = LuceneDatasource(
+                id = catalog.identifier,
+                name = catalog.name,
+            ),
+        ),
+        title = model.title,
+        description = null,
+        temporal = LuceneTemporal(),
+        ingrid = LuceneIngrid(
+            documentType = "Folder",
+            parentIdentifier = nextParent,
+        ),
+    )
+
+    private fun formatDate(date: OffsetDateTime?): String? = date?.format(formatterISO)
 }

@@ -22,6 +22,7 @@ package de.ingrid.igeserver.exports.ingrid
 import MockDocument
 import de.ingrid.igeserver.exports.GENERATED_UUID_REGEX
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridIDFExporter
+import de.ingrid.igeserver.profiles.ingrid.exporter.IngridISOExporter
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridIndexExporter
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridLuceneExporter
 import de.ingrid.igeserver.repository.DocumentWrapperRepository
@@ -62,7 +63,7 @@ class SpecialisedTask : ShouldSpec() {
         this.exporter =
             IngridIDFExporter(codelistHandler, uploadConfig, catalogService, documentService, documentWrapperRepository)
         luceneExporter = IngridIndexExporter(
-            exporter,
+            IngridISOExporter(exporter),
             IngridLuceneExporter(codelistHandler, uploadConfig, catalogService, documentService),
         )
 
@@ -147,10 +148,10 @@ class SpecialisedTask : ShouldSpec() {
     init {
 
         should("minimalExport") {
-            var result = exportJsonToXML(exporter, "/export/ingrid/specialisedTask-Document1.json")
-            // replace generated UUIDs and windows line endings
-            result = result
+            val result = exportJsonToXML(exporter, "/export/ingrid/specialisedTask-Document1.json")
+                // replace generated UUIDs and windows line endings
                 .replace(GENERATED_UUID_REGEX, "ID_00000000-0000-0000-0000-000000000000")
+                .trim()
 
             result shouldNotBe null
             val expectedXml =
@@ -159,10 +160,10 @@ class SpecialisedTask : ShouldSpec() {
         }
 
         should("maximalExport") {
-            var result = exportJsonToXML(exporter, "/export/ingrid/specialized-task.sample.maximal.json")
-            // replace generated UUIDs and windows line endings
-            result = result
+            val result = exportJsonToXML(exporter, "/export/ingrid/specialized-task.sample.maximal.json")
+                // replace generated UUIDs and windows line endings
                 .replace(GENERATED_UUID_REGEX, "ID_00000000-0000-0000-0000-000000000000")
+                .trim()
 
             result shouldNotBe null
             val expectedXml =
@@ -171,10 +172,10 @@ class SpecialisedTask : ShouldSpec() {
         }
 
         should("completeExport") {
-            var result = exportJsonToXML(exporter, "/export/ingrid/specialisedTask-Document2.json")
-            // replace generated UUIDs and windows line endings
-            result = result
+            val result = exportJsonToXML(exporter, "/export/ingrid/specialisedTask-Document2.json")
+                // replace generated UUIDs and windows line endings
                 .replace(GENERATED_UUID_REGEX, "ID_00000000-0000-0000-0000-000000000000")
+                .trim()
 
             result shouldNotBe null
             val expectedXml =
@@ -183,7 +184,8 @@ class SpecialisedTask : ShouldSpec() {
         }
 
         should("completeLuceneExport") {
-            var result = exportJsonToJson(luceneExporter, "/export/ingrid/specialisedTask-Document2.json")
+            every { documentService.docWrapperRepo } returns documentWrapperRepository
+            val result = exportJsonToJson(luceneExporter, "/export/ingrid/specialisedTask-Document2.json")
 
             result shouldNotBe null
             result.replace("\r\n", "\n").contains(

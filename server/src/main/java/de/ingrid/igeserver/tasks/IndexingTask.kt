@@ -35,6 +35,7 @@ import de.ingrid.igeserver.index.QueryInfo
 import de.ingrid.igeserver.persistence.filter.PostIndexPipe
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.CSWConfig
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Catalog
+import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.DirectusConfig
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.ElasticConfig
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.ExportConfig
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.IBusConfig
@@ -61,7 +62,11 @@ data class ExtendedExporterConfig(
     val tags: List<String>,
     val category: DocumentCategory,
     val indexFieldId: String,
-)
+    val additionalCategories: List<DocumentCategory> = emptyList(),
+) {
+    val categories: List<DocumentCategory>
+        get() = listOf(category) + additionalCategories
+}
 
 @Component
 @PersistJobDataAfterExecution
@@ -184,9 +189,11 @@ class IndexingTask(
 
     private fun setTotalDatasetsToMessage(message: IndexMessage, targets: List<ExtendedExporterConfig>) {
         val catalogId = message.catalogId
-        val counts = targets.map {
-            val queryInfo = QueryInfo(catalogId, it.category.value, it.tags, it.exporter.exportSql(catalogId))
-            indexService.getNumberOfPublishableDocuments(queryInfo)
+        val counts = targets.flatMap { config ->
+            config.categories.map { category ->
+                val queryInfo = QueryInfo(catalogId, category.value, config.tags, config.exporter.exportSql(catalogId))
+                indexService.getNumberOfPublishableDocuments(queryInfo)
+            }
         }
         message.totalDatasets = counts.sum()
     }
@@ -241,12 +248,13 @@ class IndexingTask(
         val ibusConfigs = settingsService.getIBusConfig()
         val elasticConfig = settingsService.getElasticConfig()
         val cswtConfig = settingsService.getCSWTConfig()
+        val directusConfig = settingsService.getDirectusConfig()
 
         var exportConfigs = catalog.settings.exports
         if (exportConfigs.isEmpty()) {
             val defaultExportFormatId = catalogProfile.indexExportFormatID
             exportConfigs =
-                getDefaultExporterConfiguration(defaultExportFormatId, ibusConfigs, elasticConfig, cswtConfig)
+                getDefaultExporterConfiguration(defaultExportFormatId, ibusConfigs, elasticConfig, cswtConfig, directusConfig)
         }
 
         return exportConfigs.flatMap { config ->
@@ -263,19 +271,25 @@ class IndexingTask(
 
             val target = connectionService.getIndexerForConnection(config.target)
 
-            (target.getCategories()).mapNotNull {
+            val exportersByCategory = (target.getCategories()).mapNotNull { category ->
                 // skip configs where no exporter is defined
-                val exporter = getExporterOrNull(it, config.exporterId) ?: return@mapNotNull null
+                val exporter = getExporterOrNull(category, config.exporterId) ?: return@mapNotNull null
+                category to exporter
+            }
+
+            exportersByCategory.groupBy({ it.second }, { it.first }).map { (exporter, categories) ->
+                val category = categories.first()
                 ExtendedExporterConfig(
                     target,
                     exporter,
                     config.tags,
-                    it,
-                    if (it == DocumentCategory.ADDRESS) {
+                    category,
+                    if (category == DocumentCategory.ADDRESS) {
                         catalogProfile.indexIdField.address
                     } else {
                         catalogProfile.indexIdField.document
                     },
+                    categories.drop(1),
                 )
             }.also {
                 if (it.isEmpty()) log.warn("No exporter found for any category with ID: ${config.exporterId}")
@@ -292,6 +306,7 @@ class IndexingTask(
         ibusConfigs: List<IBusConfig>,
         elasticConfig: List<ElasticConfig>,
         cswConfig: List<CSWConfig>,
+        directusConfig: List<DirectusConfig>,
     ): List<ExportConfig> {
         val iBusDefinitions = ibusConfigs.map {
             ExportConfig(it.id!!, exportFormatId, listOf("internet"))
@@ -302,7 +317,15 @@ class IndexingTask(
         val cswtDefinitions = cswConfig.map {
             ExportConfig(it.id!!, exportFormatId, listOf("internet"))
         }
-        return iBusDefinitions + elasticDefinitions + cswtDefinitions
+        val directusDefinitions = directusConfig.map {
+            ExportConfig(it.id!!, exportFormatId, listOf("internet"))
+        }
+        return buildList {
+            addAll(iBusDefinitions)
+            addAll(elasticDefinitions)
+            addAll(cswtDefinitions)
+            addAll(directusDefinitions)
+        }
     }
 
     private fun getExporterOrNull(category: DocumentCategory, exporterId: String): IgeExporter? = try {
@@ -323,20 +346,21 @@ class IndexingTask(
         catalogId: String,
         category: DocumentCategory,
         docUuid: String,
+        skipValidation: Boolean = true,
     ) {
         runAsAdmin("Indexing", "Task") { _ ->
             val catalog = catalogRepo.findByIdentifier(catalogId)
             val catalogProfile = catalogService.getCatalogProfile(catalog.type)
             val configs = getExporterConfigForCatalog(catalog, catalogProfile)
 
-            if (!configs.isEmpty()) log.info("Export dataset from catalog '$catalogId': $docUuid")
+            if (configs.isNotEmpty()) log.info("Export dataset from catalog '$catalogId': $docUuid")
 
             try {
                 configs
-                    .filter { it.category == category }
+                    .filter { category in it.categories }
                     .forEach {
                         // TODO: add alias to exporter config
-                        val elasticsearchAlias = getElasticsearchAliasFromCatalog(catalog, category, it.target.name)
+                        val elasticsearchAlias = getElasticsearchAliasFromCatalog(catalog, it.category, it.target.name)
                         val queryInfo = QueryInfo(catalogId, category.value, it.tags, it.exporter.exportSql(catalogId))
                         val doc = indexService.getSinglePublishedDocument(queryInfo, docUuid)
                         val indexInfo = getOrPrepareIndex(it, catalogProfile, category, elasticsearchAlias)
@@ -355,7 +379,12 @@ class IndexingTask(
                             cancellations,
                             (currentThread ?: Thread.currentThread()).threadId(),
                         )
-                            .exportAndIndexSingleDocument(doc.document, indexInfo, ExportOptions(false, null, doc.tags))
+                            .exportAndIndexSingleDocument(
+                                doc.document,
+                                indexInfo,
+                                ExportOptions(false, null, doc.tags, skipValidation),
+                                category,
+                            )
 
                         it.target.flush()
                     }
@@ -379,7 +408,7 @@ class IndexingTask(
             currentIndex = indexService.getNextIndexName(elasticsearchAlias)
             exporter.target.createIndex(
                 currentIndex,
-                if (exporter.category == DocumentCategory.ADDRESS) "address" else "base",
+                if (category == DocumentCategory.ADDRESS) "address" else "base",
                 catalogProfile.getElasticsearchMapping(""),
                 catalogProfile.getElasticsearchSetting(""),
             )
@@ -404,10 +433,10 @@ class IndexingTask(
         val enumCategory = DocumentCategory.entries.first { it.value == category }
 
         configs
-            .filter { it.category.value == category }
+            .filter { enumCategory in it.categories }
             .forEach {
                 try {
-                    val elasticsearchAlias = getElasticsearchAliasFromCatalog(catalog, enumCategory, it.target.name)
+                    val elasticsearchAlias = getElasticsearchAliasFromCatalog(catalog, it.category, it.target.name)
                     val oldIndex = it.target.getIndexNameFromAliasName(elasticsearchAlias)
 
                     if (oldIndex != null && it.target.indexExists(oldIndex)) {

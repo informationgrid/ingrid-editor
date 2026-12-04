@@ -19,6 +19,12 @@
  */
 package de.ingrid.igeserver.profiles.ingrid.exporter
 
+import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Catalog
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneCatalogCategory
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDatabaseCollection
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDatabaseContent
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDocumentInGrid
+
 open class DataCollectionModelTransformer(transformerConfig: TransformerConfig) : IngridModelTransformer(transformerConfig) {
 
     override val hierarchyLevelName = "database"
@@ -28,5 +34,43 @@ open class DataCollectionModelTransformer(transformerConfig: TransformerConfig) 
         data.databaseContent?.map { content -> content.parameter + content.moreInfo?.let { " ($it)" } } ?: emptyList()
     val categoryCatalog = data.categoryCatalog ?: emptyList()
     val methodText = data.methodText
+    val explanation = data.explanation
     fun hasContentInfo() = databaseContent.isNotEmpty() || categoryCatalog.isNotEmpty()
+
+    override fun toLuceneDocument(
+        catalog: Catalog,
+        partner: String,
+        provider: String,
+    ): LuceneDocumentInGrid {
+        val doc = super.toLuceneDocument(catalog, partner, provider)
+        val cats = data.categoryCatalog?.map {
+            LuceneCatalogCategory(
+                title = codelists.getCatalogCodelistValue("3535", it.title) ?: it.title?.value ?: it.title?.key,
+                date = it.date?.let { d -> formatDate(formatterISO, d) },
+                edition = it.edition,
+            )
+        } ?: emptyList()
+        val dbContent = data.databaseContent?.map {
+            LuceneDatabaseContent(
+                parameter = it.parameter,
+                moreInfo = it.moreInfo,
+            )
+        } ?: emptyList()
+        val hasDatabaseCollection = cats.isNotEmpty() || dbContent.isNotEmpty() || methodText != null || explanation != null
+
+        return doc.copy(
+            ingrid = doc.ingrid.copy(
+                databaseCollection = if (hasDatabaseCollection) {
+                    LuceneDatabaseCollection(
+                        catalogCategories = cats,
+                        databaseContent = dbContent,
+                        method = methodText,
+                        explanation = explanation,
+                    )
+                } else {
+                    null
+                },
+            ),
+        )
+    }
 }

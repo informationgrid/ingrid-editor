@@ -25,7 +25,6 @@ import de.ingrid.igeserver.exporter.GeneralTransformerConfig
 import de.ingrid.igeserver.exports.ExportOptions
 import de.ingrid.igeserver.exports.ExportTypeInfo
 import de.ingrid.igeserver.exports.IgeExporter
-import de.ingrid.igeserver.exports.output.JsonStringOutput
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Document
 import de.ingrid.igeserver.profiles.ingrid.exporter.TransformerCache
 import de.ingrid.igeserver.services.BehaviourService
@@ -36,11 +35,12 @@ import de.ingrid.igeserver.services.DocumentService
 import de.ingrid.mdek.upload.UploadConfig
 import gg.jte.ContentType
 import gg.jte.TemplateEngine
-import gg.jte.TemplateOutput
 import org.apache.logging.log4j.kotlin.logger
 import org.springframework.context.annotation.Lazy
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.module.kotlin.jacksonObjectMapper
 
 data class OpenDataTransformerConfig(
     override val catalogIdentifier: String,
@@ -82,18 +82,6 @@ class OpenDataExporter(
     )
 
     override fun run(doc: Document, catalogId: String, options: ExportOptions): Any {
-        if (doc.type == "FOLDER") {
-//            val luceneDoc = ingridIndexExporter.run(doc, catalogId, options) as String
-//            val luceneJson = mapper.readValue(luceneDoc, ObjectNode::class.java)
-//            return luceneJson.toPrettyString()
-        }
-
-        val indexDocument = createIndexDocument(doc, catalogId, options)
-
-        return indexDocument.toString()
-    }
-
-    private fun createIndexDocument(doc: Document, catalogId: String, options: ExportOptions): TemplateOutput = JsonStringOutput().apply {
         val catalogLanguage = catalogService.getCatalogById(catalogId).settings.config.language ?: "de"
         val codelistTransformer = CodelistTransformer(codelistHandler, catalogId, catalogLanguage)
         val flexOpenData = behaviourService.get(catalogId, "plugin.opendata.flexibleDoctype")?.active ?: false
@@ -109,20 +97,18 @@ class OpenDataExporter(
             flexOpenData,
         )
         val catalog = catalogService.getCatalogById(catalogId)
-
-        templateEngine.render(
-            "export/opendata/lucene-export.jte",
-            mapOf(
-                "map" to mapOf(
-                    "model" to OpenDataModelTransformer(config),
-                    "rdf" to openDataRDFExporter.run(doc, catalogId, options),
-                    "catalog" to catalogService.getCatalogById(catalogId),
-                    "partner" to mapCodelistValue("110", catalog.settings.config.partner),
-                    "provider" to mapCodelistValue("111", catalog.settings.config.provider),
-                ),
-            ),
-            this,
+        val luceneDoc = OpenDataModelTransformer(config).toLuceneDocument(
+            catalog,
+            mapCodelistValue("110", catalog.settings.config.partner),
+            mapCodelistValue("111", catalog.settings.config.provider),
         )
+
+        luceneDoc.exports["rdf"] = openDataRDFExporter.run(doc, catalogId, options)
+        val luceneDocument = jacksonObjectMapper().valueToTree<ObjectNode>(luceneDoc)
+
+        val result = luceneDocument.toPrettyString()
+        if (!options.skipValidation) validateSchema(result, "/templates/export/opendata/schemes/index-opendata.json")
+        return result
     }
 
     private fun mapCodelistValue(codelistId: String, partner: String?): String = partner?.let { codelistHandler.getCodelistValue(codelistId, it, "ident") } ?: ""

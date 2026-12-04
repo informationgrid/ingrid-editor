@@ -28,6 +28,7 @@ import de.ingrid.igeserver.exporter.model.AddressRefModel
 import de.ingrid.igeserver.exporter.model.CharacterStringModel
 import de.ingrid.igeserver.exporter.model.GeoElementType
 import de.ingrid.igeserver.exporter.model.GeographicElement
+import de.ingrid.igeserver.exporter.model.SpatialModel
 import de.ingrid.igeserver.model.KeyValue
 import de.ingrid.igeserver.persistence.model.document.DocStateFilter
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Catalog
@@ -39,6 +40,7 @@ import de.ingrid.igeserver.profiles.ingrid.exporter.model.FileName
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.FileReferenceTransferOption
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.GraphicOverview
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.IngridModel
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.Keyword
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.KeywordIso
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.Operation
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.Reference
@@ -46,6 +48,25 @@ import de.ingrid.igeserver.profiles.ingrid.exporter.model.ServiceUrl
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.Thesaurus
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.TypedDateEvent
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.isAllFieldsNullOrEmpty
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneAdministrative
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneCommunication
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneConformanceResult
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneContact
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneCrossReference
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDataTemporal
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDatasource
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDateRange
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDocumentInGrid
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneIngrid
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneIngridSpatial
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneKeyword
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneLicense
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneLicenseItem
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneMetadata
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneReference
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneSpatial
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTemporal
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneVerticalExtent
 import de.ingrid.igeserver.profiles.ingrid.getLanguageISO639v2Value
 import de.ingrid.igeserver.profiles.ingrid.importer.iso19139.DigitalTransferOption
 import de.ingrid.igeserver.profiles.ingrid.importer.iso19139.UnitField
@@ -74,7 +95,7 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.text.SimpleDateFormat
 import java.time.OffsetDateTime
-import java.util.Date
+import java.util.*
 
 class TransformerCache {
     val documents = mutableMapOf<String, Document>()
@@ -119,16 +140,47 @@ open class IngridModelTransformer(
     val distributionFormats = data.distribution?.format ?: emptyList()
     val isAtomDownload = data.service.isAtomDownload == true
     val atomDownloadURL: String?
-    open val digitalTransferOptions: List<DigitalTransferOption> = doc.data.get("digitalTransferOptions")?.values()?.map {
-        DigitalTransferOption(
-            createSimpleKeyValueFromJsonNode(it.get("name")),
-            UnitField(
-                it.getString("transferSize.value"),
-                createSimpleKeyValueFromJsonNode(it.get("transferSize")?.get("unit")),
-            ),
-            it.getString("mediumNote"),
-        )
-    } ?: emptyList()
+    open val digitalTransferOptions: List<DigitalTransferOption> =
+        doc.data.get("digitalTransferOptions")?.values()?.map {
+            DigitalTransferOption(
+                createSimpleKeyValueFromJsonNode(it.get("name")),
+                UnitField(
+                    it.getString("transferSize.value"),
+                    createSimpleKeyValueFromJsonNode(it.get("transferSize")?.get("unit")),
+                ),
+                it.getString("mediumNote"),
+            )
+        } ?: emptyList()
+
+    fun getTemporal(): List<TemporalItem> {
+        val event = data.temporal.event
+        val result = mutableListOf<TemporalItem>()
+        if (event?.created != null) {
+            result.add(
+                TemporalItem(
+                    TemporalItemType.CREATED,
+                    event.created,
+                ),
+            )
+        }
+        if (event?.firstPublished != null) {
+            result.add(
+                TemporalItem(
+                    TemporalItemType.FIRST_PUBLISHED,
+                    event.firstPublished,
+                ),
+            )
+        }
+        if (event?.lastModified != null) {
+            result.add(
+                TemporalItem(
+                    TemporalItemType.LAST_UPDATED,
+                    event.lastModified,
+                ),
+            )
+        }
+        return result
+    }
 
     val temporalData = data.temporal.data
     val isResourceRangeDefined =
@@ -379,11 +431,29 @@ open class IngridModelTransformer(
         }
     }
 
+    fun getSpatials(): List<Spatial> = spatialReferences.map { spatial ->
+        val geoJson = when {
+            spatial.value != null -> convertBoundingBoxToGeoJson(spatial.value)
+            spatial.wkt != null -> convertWktToGeoJson(spatial.wkt)
+            else -> null
+        }
+        val isToponym = spatial.value == null && spatial.wkt == null
+        Spatial(
+            title = if (isToponym) "" else spatial.title ?: "",
+            geoJson = geoJson,
+            bbox = spatial.value,
+            wkt = spatial.wkt,
+            toponym = if (isToponym && spatial.title?.isNotEmpty() ?: false) spatial.title else null,
+            administrativeArea = spatial.ars?.ifEmpty { null },
+        )
+    }
+
     var catalog: Catalog
     var namespace: String
 
     val formatterISO = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX")
     val formatterNoSeparator = SimpleDateFormat("yyyyMMddHHmmssSSS")
+    val formatterUTC = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:SS'Z'").apply { timeZone = TimeZone.getTimeZone("UTC") }
     var documentTypeId = mapDocumentType(model.type)
 
     open val hierarchyLevel = "nonGeographicDataset"
@@ -430,7 +500,10 @@ open class IngridModelTransformer(
                 ?: throw ServerException.withReason("Unknown reference system: $referenceSystemEntry for codelist $codelistKey")
         val url = when {
             // like EPSG:1234 Bla
-            referenceSystem.startsWith("EPSG:") -> "http://www.opengis.net/def/crs/EPSG/0/${referenceSystem.substring(5).substringBefore(" ")}"
+            referenceSystem.startsWith("EPSG:") ->
+                "http://www.opengis.net/def/crs/EPSG/0/${
+                    referenceSystem.substring(5).substringBefore(" ")
+                }"
 
             // like EPSG 12345: Bla
             referenceSystem.startsWith("EPSG") -> {
@@ -559,6 +632,29 @@ open class IngridModelTransformer(
         date = "2012-07-20",
         name = "GEMET - Concepts, version 3.1",
     )
+
+    fun getAllKeywords() = listOfNotNull(
+        convertKeyValueToKeyword("invekos", data.invekosKeywords),
+        convertKeyValueToKeyword("adv", data.advProductGroups),
+        convertKeyValueToKeyword("inspire_themes", data.themes),
+        convertKeyValueToKeyword("inspire_priority_data_set", data.priorityDatasets),
+        convertKeyValueToKeyword("inspire_spatial_scope", data.spatialScope?.let { listOf(data.spatialScope) }),
+        convertKeyValueToKeyword("iso_topics", data.topicCategories),
+        data.keywords?.gemet?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("gemet", data.keywords.gemet) },
+        data.keywords?.umthes?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("umthes", data.keywords.umthes) },
+        data.keywords?.free?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("free", data.keywords.free) },
+    )
+
+    private fun convertKeyValueToKeyword(type: String, values: List<KeyValue>?): TypedKeywordWrapper? {
+        if ((values?.size ?: 0) == 0) return null
+
+        return TypedKeywordWrapper(
+            type,
+            values!!.map {
+                Keyword(it.key, it.value ?: "???", null)
+            },
+        )
+    }
 
     private fun adaptGemetLinks(url: String?): String? = url?.replace("http:", "https:")?.replace("gemet/concept", "gemet/en/concept")
 
@@ -802,7 +898,11 @@ open class IngridModelTransformer(
 
     fun getCapabilitiesUrlsFromService(serviceTypeKey: String): List<String> = if (model.type == "InGridGeoDataset") {
         val doc = addressExporter.getLastPublishedDocument(model.uuid)
-        documentService.getIncomingReferenceUUIDs(doc, catalogIdentifier, IngridIncomingReferenceOptions(docStateFilter = DocStateFilter.ONLY_PUBLISHED))
+        documentService.getIncomingReferenceUUIDs(
+            doc,
+            catalogIdentifier,
+            IngridIncomingReferenceOptions(docStateFilter = DocStateFilter.ONLY_PUBLISHED),
+        )
             .map { documentService.getLastPublishedDocument(catalogIdentifier, it) }
             .filter {
                 it.type == "InGridGeoService" &&
@@ -875,6 +975,21 @@ open class IngridModelTransformer(
             .map { applyRefInfos(it) }
     }
 
+    fun getAllReferences(): List<Reference> = references + mapTopReferences(graphicOverviews)
+
+    private fun mapTopReferences(list: List<GraphicOverview>): List<Reference> = generateBrowseGraphics(list, doc.uuid)
+        .map {
+            Reference(
+                it.description ?: "",
+                KeyValue(null, "graphicOverview"),
+                null,
+                it.uri,
+                null,
+                null,
+                referenceType = "url",
+            )
+        }
+
     val fileReferenceTransferOptions: List<FileReferenceTransferOption> by lazy {
         val fileReferences = data.fileReferences ?: emptyList()
         fileReferences.map {
@@ -891,7 +1006,8 @@ open class IngridModelTransformer(
 
     val ogcLandingPage: String by lazy {
         val operationWithLandingPage = data.service.operations?.firstOrNull({ it.name?.value == "LandingPage" })
-        operationWithLandingPage?.methodCall ?: throw ServerException.withReason("Operations do not contain OGC API-Feature LandingPage URL.")
+        operationWithLandingPage?.methodCall
+            ?: throw ServerException.withReason("Operations do not contain OGC API-Feature LandingPage URL.")
     }
 
     fun hasOgcServiceVersion(): Boolean {
@@ -1017,7 +1133,8 @@ open class IngridModelTransformer(
             if (catalog.settings.config.namespace.isNullOrEmpty()) "https://registry.gdi-de.org/id/$catalogIdentifier/" else catalog.settings.config.namespace!!
         this.citationURL = addNamespaceIfNeeded((model.data.identifier ?: "").ifEmpty { model.uuid })
         // only put/generate a resource identifier for class Geoinformation/Karte (Class 1) (INGRID32-184)
-        this.resourceIdentifier = if (this.documentTypeId == InGridDocType.InGridGeoDataset.typeId) this.citationURL else null
+        this.resourceIdentifier =
+            if (this.documentTypeId == InGridDocType.InGridGeoDataset.typeId) this.citationURL else null
 
         pointOfContact =
             data.pointOfContact?.filter { addressIsPointContactMD(it).not() && hasKnownAddressType(it) }
@@ -1255,7 +1372,11 @@ open class IngridModelTransformer(
 
     private fun getIncomingReferences(): List<CrossReference> {
         val doc = addressExporter.getLastPublishedDocument(model.uuid)
-        return documentService.getIncomingReferenceUUIDs(doc, catalogIdentifier, IngridIncomingReferenceOptions(docStateFilter = DocStateFilter.ONLY_PUBLISHED)).mapNotNull {
+        return documentService.getIncomingReferenceUUIDs(
+            doc,
+            catalogIdentifier,
+            IngridIncomingReferenceOptions(docStateFilter = DocStateFilter.ONLY_PUBLISHED),
+        ).mapNotNull {
             getCrossReference(it, null, "IN")
         }
     }
@@ -1369,7 +1490,204 @@ open class IngridModelTransformer(
             JsonNode::class.java,
         ).getString(field)
     }
+
+    fun renderKeyValue(keyValue: KeyValue?): String {
+        if (keyValue == null) return "null"
+
+        return """{
+            "key": "${keyValue.key}",
+            "value": "${keyValue.value}"
+        }
+        """.trimMargin()
+    }
+
+    fun getConformancePass(conf: ConformanceResult): String = when (conf.pass.key) {
+        "1" -> "conformant"
+        "2" -> "not-conformant"
+        "3" -> "not-evaluated"
+        else -> "unknown"
+    }
+
+    fun getAllLicenses(): List<License> {
+        val accessConstraintItems =
+            data.resource?.accessConstraints?.map { LicenseItem(it.key, it.value) }?.ifEmpty { null }
+        val useConstraintItems =
+            data.resource?.useConstraints?.map { LicenseItem(it.title?.key, it.title?.value, it.source) }
+                ?.ifEmpty { null }
+        val useLimitationItem = data.resource?.useLimitation?.let { LicenseItem(null, it) }
+        return listOfNotNull(
+            accessConstraintItems?.let { License("accessConstraints", accessConstraintItems) },
+            useConstraintItems?.let { License("useConstraints", useConstraintItems) },
+            useLimitationItem?.let { License("useLimitations", listOf(useLimitationItem)) },
+        )
+    }
+
+    protected fun codelistRef(id: String?, key: String?): String? = if (id.isNullOrEmpty() || key.isNullOrEmpty()) null else "/codelist/$id/$key"
+
+    private fun metadataLanguageIso6391(): String? {
+        val language = metadataLanguage ?: return null
+        val code = mapOf("ger" to "deu", "fre" to "fra", "cze" to "ces", "gre" to "ell", "dut" to "nld", "rum" to "ron", "slo" to "slk")[language] ?: language
+        return Locale.getISOLanguages().firstOrNull { Locale.of(it).isO3Language == code } ?: language
+    }
+
+    open fun toLuceneDocument(
+        catalog: Catalog,
+        partner: String,
+        provider: String,
+    ): LuceneDocumentInGrid = LuceneDocumentInGrid(
+        id = model.uuid,
+        schema = "https://schema.ingrid-oss.eu/index/draft/index-ingrid.html",
+        metadata = LuceneMetadata(
+            dataType = "INGRID",
+            created = formatDate(formatterISO, model._created),
+            modified = formatDate(formatterISO, model._contentModified),
+            issued = null,
+            partner = partner,
+            provider = provider,
+            language = metadataLanguageIso6391(),
+            datasource = LuceneDatasource(
+                id = catalog.identifier,
+                name = catalog.name,
+            ),
+        ),
+        title = model.title,
+        description = data.description,
+        spatials = getSpatials().map { entry ->
+            LuceneSpatial(
+                name = entry.title,
+                bbox = entry.bbox?.let { listOf(it.lon1, it.lat1, it.lon2, it.lat2) },
+                wkt = entry.wkt,
+                toponym = entry.toponym?.let { listOf(it) },
+                administrative = entry.administrativeArea?.let { LuceneAdministrative(it) },
+                geometry = entry.geoJson,
+            )
+        },
+        temporal = LuceneTemporal(
+            dataTemporal = getTemporal().map { entry ->
+                LuceneDataTemporal(
+                    dateType = entry.type.type,
+                    date = entry.date?.let { formatDate(formatterUTC, it) },
+                    dateText = entry.dateText,
+                    dateRange = entry.dateRange?.let { range ->
+                        LuceneDateRange(
+                            start = range.start?.let { formatDate(formatterUTC, it) },
+                            end = range.end?.let { formatDate(formatterUTC, it) },
+                        )
+                    },
+                )
+            },
+            status = codelists.getValue("523", data.temporal.status),
+            statusRefUri = codelistRef("523", data.temporal.status?.key),
+            maintenanceFrequency = codelists.getValue("518", data.maintenanceInformation?.maintenanceAndUpdateFrequency),
+            maintenanceFrequencyRefUri = codelistRef("518", data.maintenanceInformation?.maintenanceAndUpdateFrequency?.key),
+            userDefinedMaintenanceFrequencyInSec = data.maintenanceInformation?.userDefinedMaintenanceFrequency?.number?.toString(),
+        ),
+        keywords = getAllKeywords().flatMap { category ->
+            category.keywords.map { keyword ->
+                LuceneKeyword(
+                    term = keyword.label,
+                    id = keyword.id,
+                    source = category.type,
+                )
+            }
+        },
+        references = getAllReferences().map { ref ->
+            LuceneReference(
+                url = ref.url,
+                type = codelists.getValue("2000", ref.type) ?: ref.type.value,
+                typeRefUri = codelistRef("2000", ref.type.key),
+                title = ref.title,
+                explanation = ref.explanation,
+            )
+        },
+        sortUuid = "",
+        contacts = contacts.map { contact ->
+            LuceneContact(
+                role = contact.relationType?.value,
+                name = contact.title,
+                communications = contact.allCommunications.map {
+                    LuceneCommunication(type = it.key, value = it.value)
+                },
+                street = contact.street,
+                code = contact.zipCode,
+                pocode = contact.zipPoBox,
+                locality = contact.city,
+                country = contact.countryIso3166,
+                administrativeArea = contact.administrativeArea,
+            )
+        },
+        exports = emptyMap(),
+        ingrid = LuceneIngrid(
+            documentType = model.type,
+            alternateTitle = alternateTitle,
+            licenses = getAllLicenses().map { lic ->
+                LuceneLicense(
+                    type = lic.type,
+                    items = lic.items.map { item ->
+                        LuceneLicenseItem(
+                            name = when (lic.type) {
+                                "accessConstraints" -> codelists.getValue("6010", KeyValue(item.key, item.value))
+                                "useConstraints" -> codelists.getValue("6500", KeyValue(item.key, item.value))
+                                else -> item.value
+                            } ?: item.value ?: item.key,
+                            nameRefUri = codelistRef(
+                                when (lic.type) {
+                                    "accessConstraints" -> "6010"
+                                    "useConstraints" -> "6500"
+                                    else -> null
+                                },
+                                item.key,
+                            ),
+                            source = item.source,
+                        )
+                    },
+                )
+            },
+            parentIdentifier = getParentIdentifier(),
+            specificUsage = specificUsage,
+            purpose = purpose,
+            conformanceResult = data.conformanceResult?.map { conf ->
+                LuceneConformanceResult(
+                    pass = getConformancePass(conf),
+                    specification = mapConformanceResultTitle(conf),
+                    specificationRefUri = codelistRef(if (conf.isInspire == true) "6005" else "6006", conf.specification?.key),
+                    publicationDate = conf.publicationDate,
+                    explanation = conf.explanation,
+                )
+            } ?: emptyList(),
+            orderInfo = data.orderInfo,
+            crossReferences = getCrossReferences().map {
+                LuceneCrossReference(
+                    uuid = it.uuid,
+                    name = it.objectName,
+                    documentType = it.objectType,
+                    description = it.description,
+                    referenceType = it.refType.value,
+                    direction = it.direction,
+                )
+            },
+            spatial = LuceneIngridSpatial(
+                description = data.spatial.description,
+                verticalExtent = data.spatial.verticalExtent?.let {
+                    LuceneVerticalExtent(
+                        minimum = it.minimumValue?.toDouble(),
+                        maximum = it.maximumValue?.toDouble(),
+                        unit = codelists.getValue("102", it.unitOfMeasure),
+                        unitRefUri = codelistRef("102", it.unitOfMeasure?.key),
+                        vdatum = codelists.getValue("101", it.spatialSystem),
+                        vdatumRefUri = codelistRef("101", it.spatialSystem?.key),
+                    )
+                },
+            ),
+            characterSet = codelists.getValue("510", data.metadata?.characterSet),
+            characterSetRefUri = codelistRef("510", data.metadata?.characterSet?.key),
+        ),
+    )
 }
+
+data class License(val type: String, val items: List<LicenseItem>)
+
+data class LicenseItem(val key: String?, val value: String?, val source: String? = null)
 
 data class AccessConstraint(val codelistValues: List<String>, val otherConstraints: List<CharacterStringModel>)
 
@@ -1431,4 +1749,33 @@ data class GeometryContext(
 data class GeometryContextAttribute(
     val key: String,
     val value: String,
+)
+
+data class Spatial(
+    val title: String?,
+    val geoJson: String?,
+    val bbox: SpatialModel.BoundingBoxModel?,
+    val wkt: String?,
+    val toponym: String?,
+    val administrativeArea: String?,
+)
+
+data class TemporalItem(
+    val type: TemporalItemType,
+    val date: OffsetDateTime?,
+    val dateRange: DateRange? = null,
+    val dateText: String? = null,
+)
+
+data class DateRange(val start: OffsetDateTime?, val end: OffsetDateTime?)
+
+enum class TemporalItemType(val type: String) {
+    CREATED("created"),
+    LAST_UPDATED("last_updated"),
+    FIRST_PUBLISHED("first_published"),
+}
+
+data class TypedKeywordWrapper(
+    val type: String,
+    val keywords: List<Keyword>,
 )

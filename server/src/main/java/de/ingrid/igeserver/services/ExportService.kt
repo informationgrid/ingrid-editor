@@ -212,7 +212,7 @@ class ExportService(val exporterFactory: ExporterFactory) {
                 )
             }
         val exporter = getExporter(DocumentCategory.DATA, options.exportFormat)
-        val result = exporter.run(docVersion, catalogId, ExportOptions(options.useDraft, null, doc.tags))
+        val result = exporter.run(docVersion, catalogId, ExportOptions(options.useDraft, null, doc.tags, false))
         val data = if (result is ObjectNode) result.toPrettyString() else result as String
         val referencedUuids = if (withReferences) documentService.getReferencedUuids(docVersion) else emptySet()
         return ExportedDataset(docVersion.uuid, data, referencedUuids)

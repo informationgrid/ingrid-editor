@@ -38,7 +38,6 @@ import de.ingrid.igeserver.services.META_INDEX
 import de.ingrid.utils.ElasticDocument
 import kotlinx.coroutines.runBlocking
 import org.apache.logging.log4j.kotlin.logger
-import tools.jackson.databind.JsonNode
 import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.io.IOException
 
@@ -117,9 +116,9 @@ class ElasticIndexer(override val name: String, private val elastic: ElasticClie
         runBlocking {
             val doc = convertToElasticDocument(docAny)
             elastic.bulkProcessor.index(
-                jacksonObjectMapper().convertValue(doc, JsonNode::class.java).toString(),
+                docAny.toString().replace("\n", ""),
                 indexinfo.getRealIndexName(),
-                doc[indexinfo.docIdField].toString(),
+                doc["id"]?.toString() ?: doc[indexinfo.docIdField]?.toString() ?: throw ServerException.withReason("Could not find id field in document"),
             )
         }
     }

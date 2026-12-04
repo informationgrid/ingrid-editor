@@ -1,0 +1,3327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.ingrid-oss.eu/index/draft/schema/index-ingrid.json",
+  "title": "InGrid Index - InGrid",
+  "description": "Dies ist das JSON-Schema für den InGrid-Index.\nFolgende Anmerkungen zu den \"Root fields\":\n\n* references[].type kann die folgenden Werte enthalten\n  * Codeliste 2000\n  * previewGraphic\n",
+  "type": "object",
+  "unevaluatedProperties": false,
+  "allOf": [
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "title": "Root fields",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Die ID des Datensatzes. Die ID **muss** eindeutig im Index sein.",
+          "examples": [
+            "Für UMWELTNAVI <oid>-<part> i.e. 'nlwkn-dsk-4922-21000-0'",
+            "For InGrid Editor i.e. 'd43dad1f-a19f-4043-bca4-447cf5e7cabb'"
+          ]
+        },
+        "$schema": {
+          "type": "string",
+          "description": "Enthält die URL des JSON-Schemas, das für die Validierung verwendet wird.",
+          "examples": [
+            "https://example.com/schemas/order/v2.1.0/schema.json"
+          ]
+        },
+        "metadata": {
+          "description": "Enthält Metadaten über den Datensatz. Dies kann das Erstellungs- oder Änderungsdatum sein, oder aus welcher Quelle der Datensatz stammt.",
+          "type": "object",
+          "unevaluatedProperties": false,
+          "properties": {
+            "data_type": {
+              "type": "string",
+              "description": "Beschreibt den Typ des Metadatensatzes im Index. Jeder Eintrag beschreibt eine bestimmte Eigenschaft des Datensatzes. Die Eigenschaften z.B. im Portal verwendet, um eine bestimmte Darstellung des Metadatensatzes zu steuern. Der Wert muss vom Profil bestimmt werden.\n",
+              "examples": [
+                "UmweltNAVI Datensatz ['UMWELTNAVI']",
+                "InGrid Datensatz ['INGRID']",
+                "UVP Datensatz ['UVP']"
+              ]
+            },
+            "created": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
+              "examples": [
+                "2026-04-22T12:00:00Z",
+                "2026-04-22T12:00:00+01:00"
+              ]
+            },
+            "modified": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
+              "examples": [
+                "2026-04-22T12:00:00Z",
+                "2026-04-22T12:00:00+01:00"
+              ]
+            },
+            "issued": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n"
+            },
+            "partner": {
+              "type": "string",
+              "description": "Der Partner der Datenquelle als Kürzel.\n",
+              "examples": [
+                "bb",
+                "st"
+              ]
+            },
+            "provider": {
+              "type": "string",
+              "description": "Der Anbieter der Datenquelle.",
+              "examples": [
+                "ni_gll",
+                "bw_mj"
+              ]
+            },
+            "language": {
+              "title": "language",
+              "type": "string",
+              "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
+              "examples": [
+                "de",
+                "en"
+              ]
+            },
+            "datasource": {
+              "unevaluatedProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Die ID der Datenquelle."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Der Name der Datenquelle."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Der Typ der Datenquelle.",
+                  "$comment": "Anforderung kommt aus Harvester.",
+                  "examples": [
+                    "csw",
+                    "wfs",
+                    "ckan",
+                    "json",
+                    "dcat",
+                    "dcatapplu",
+                    "GENESIS",
+                    "sparql",
+                    "oai_iso19139"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "data_type",
+            "created",
+            "modified"
+          ]
+        },
+        "sort_uuid": {
+          "description": "Sortier-UUID für die Sortierung von Datensätzen, die bei einer leeren Suche durchmischt angezeigt werden sollen. Außerdem wird hiermit gewährt, dass die Reihenfolge der Datensätze beim Paging erhalten bleibt. Hier wird eine UUID verwendet, die über alle Indizes einmalig sein sollte.",
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "description": "Der Titel des Datensatzes.\n"
+        },
+        "description": {
+          "description": "Die Beschreibung des Datensatzes.\n",
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "description": "Angabe der Sprache des Datensatzes im ISO 639-1 Format",
+          "examples": [
+            "de",
+            "en"
+          ]
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "unevaluatedProperties": false,
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "communications": {
+                "type": "array",
+                "items": {
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "email",
+                        "phone",
+                        "fax",
+                        "website",
+                        "social",
+                        "other"
+                      ]
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "street": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "pocode": {
+                "type": "string"
+              },
+              "pobox": {
+                "type": "string"
+              },
+              "locality": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "administrative_area": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "spatials": {
+          "type": "array",
+          "description": "Dieser Bereich enthält Informationen über den Raumbezug.",
+          "items": {
+            "type": "object",
+            "title": "Spatial Core",
+            "unevaluatedProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Kann einen Namen oder eine ID gür eine Geometrie enthalten.",
+                "examples": [
+                  "<oid>-<geometrie-id> (für UMWELTNAVI)"
+                ]
+              },
+              "geometry": {
+                "type": "object",
+                "description": "Enthält die GeoJSON-Repräsentation, die für eine optimierte Suche benötigt wird. Siehe auch https://de.wikipedia.org/wiki/GeoJSON",
+                "oneOf": [
+                  {
+                    "title": "GeoJSON Point",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "Point"
+                        ]
+                      },
+                      "coordinates": {
+                        "type": "array",
+                        "minItems": 2,
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "bbox": {
+                        "type": "array",
+                        "minItems": 4,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "GeoJSON LineString",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "LineString"
+                        ]
+                      },
+                      "coordinates": {
+                        "type": "array",
+                        "minItems": 2,
+                        "items": {
+                          "type": "array",
+                          "minItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "bbox": {
+                        "type": "array",
+                        "minItems": 4,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "GeoJSON Polygon",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "Polygon"
+                        ]
+                      },
+                      "coordinates": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "minItems": 4,
+                          "items": {
+                            "type": "array",
+                            "minItems": 2,
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      },
+                      "bbox": {
+                        "type": "array",
+                        "minItems": 4,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "GeoJSON MultiPoint",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "MultiPoint"
+                        ]
+                      },
+                      "coordinates": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "minItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "bbox": {
+                        "type": "array",
+                        "minItems": 4,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "GeoJSON MultiLineString",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "MultiLineString"
+                        ]
+                      },
+                      "coordinates": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "minItems": 2,
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      },
+                      "bbox": {
+                        "type": "array",
+                        "minItems": 4,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "GeoJSON MultiPolygon",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "coordinates"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "MultiPolygon"
+                        ]
+                      },
+                      "coordinates": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "minItems": 4,
+                            "items": {
+                              "type": "array",
+                              "minItems": 2,
+                              "items": {
+                                "type": "number"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "bbox": {
+                        "type": "array",
+                        "minItems": 4,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "bbox": {
+                "type": "array",
+                "title": "Bounding Box",
+                "description": "Umschließende BBOX der Geometrie. Die Reihenfolge der Koordinaten ist `[min Longitude west, min Latitude south, max Longitude east, max Latitude north]`.",
+                "items": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              },
+              "wkt": {
+                "type": "string",
+                "title": "Well-known text",
+                "description": "Angabe eines Well-known text-Formats."
+              },
+              "toponym": {
+                "type": "array",
+                "title": "Toponym",
+                "items": {
+                  "type": "string",
+                  "description": "Textueller Raumbezug (wie Stadtnamen oder Flussnamen)",
+                  "examples": [
+                    "Frankfurt am Main",
+                    "Hamburg"
+                  ]
+                },
+                "minItems": 0
+              },
+              "administrative": {
+                "type": "object",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "state": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "description": "Land (z.B. ni, sh, rp)"
+                    },
+                    "minItems": 0
+                  },
+                  "regional_key": {
+                    "type": "string"
+                  }
+                },
+                "description": "Administrative Zuordnung"
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "bbox"
+                ]
+              },
+              {
+                "required": [
+                  "wkt"
+                ]
+              },
+              {
+                "required": [
+                  "toponym"
+                ]
+              },
+              {
+                "required": [
+                  "administrative"
+                ]
+              }
+            ]
+          },
+          "$comment": "Ehemaliges Indexfeld: layer"
+        },
+        "crs": {
+          "type": "array",
+          "title": "Referenzsystem",
+          "description": "Koordinatenreferenzsystem(e) des Datensatzes.",
+          "items": {
+            "type": "string",
+            "examples": [
+              "EPSG:25832"
+            ]
+          }
+        },
+        "temporal": {
+          "description": "Gültigkeitsdatumsbereich der beschriebenen Daten",
+          "$comment": "Ehemaliges Indexfeld: object_date",
+          "type": "object",
+          "unevaluatedProperties": true,
+          "properties": {
+            "data_temporal": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Datum des Ereignisses"
+                  },
+                  "date_range": {
+                    "type": "object",
+                    "title": "Zeitabschnitt",
+                    "description": "Zeitabschnitt des Ereignis. Diese Angabe ist optimiert für die Verwendung in Elasticsearch, welches den Typ \"date_range\" unterstützt und optimiert abgefragt werden kann.",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "gte": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Startdatum der Zeitangabe"
+                      },
+                      "lte": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Enddatum der Zeitangabe"
+                      }
+                    }
+                  },
+                  "date_text": {
+                    "type": "string",
+                    "description": "Wird verwendet, wenn der Wert nicht in eine gültige DateRange Übertragbar ist",
+                    "examples": [
+                      "Sommer 2010"
+                    ]
+                  },
+                  "date_type": {
+                    "type": "string",
+                    "description": "Typ der Zeitangabe",
+                    "enum": [
+                      "created",
+                      "last_updated",
+                      "first_published"
+                    ]
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "date"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "date_range"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "date_text"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "title": "item",
+            "unevaluatedProperties": false,
+            "properties": {
+              "term": {
+                "type": "string",
+                "description": "Name des Keywords"
+              },
+              "id": {
+                "type": "string",
+                "description": "Eindeutiger Identifier des Keywords bezüglich der Quelle oder auch  URL-freundliche Form des Keywords (Slug)",
+                "examples": [
+                  "wk000680"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "description": "Quelle des Keywords",
+                "examples": [
+                  "gemet",
+                  "umthes",
+                  "iso_topic"
+                ]
+              }
+            },
+            "required": [
+              "term"
+            ]
+          }
+        },
+        "references": {
+          "type": "array",
+          "description": "Enthält Verweise zu externen Ressourcen oder Downloads, die mit dem Datensatz verbunden sind. Hier können auch URLs zu getCapabilities-Anfragen angegeben werden.",
+          "items": {
+            "type": "object",
+            "title": "item",
+            "unevaluatedProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "Die URL zur externen Ressource oder Download."
+              },
+              "type": {
+                "type": "string",
+                "title": "type",
+                "description": "Gibt den Typ der externen Ressource oder Download an.",
+                "examples": [
+                  "3600 - Gekoppelte Daten",
+                  "5304 - Bestellung",
+                  "3535 - Schlüsselkatalog"
+                ]
+              },
+              "type_ref_uri": {
+                "type": "string",
+                "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                "examples": [
+                  "/codelist/1234/3"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "description": "Ein Titel der externen Ressource oder Download."
+              },
+              "explanation": {
+                "type": "string",
+                "description": "Eine Beschreibung der externen Ressource oder Download."
+              }
+            }
+          }
+        },
+        "fulltext": {
+          "type": "array",
+          "description": "Für Full Text Suche. Signifikanz von genauen Treffern kann hier geboostet werden. Entsprechende Felder sollten mit copy_to-Operation in Elasticsearch kopiert werden.",
+          "$comment": "Früher content-Feld",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exports": {
+          "type": "object",
+          "description": "Hier werden die zusätzlichen Export-Formate gehalten, die mit dem Datensatz ausgeliefert werden. Die Export-Formate können z.B. CSV, JSON oder andere Formate sein."
+        }
+      },
+      "required": [
+        "id",
+        "$schema",
+        "metadata",
+        "title"
+      ],
+      "$defs": {
+        "SpatialItem": {
+          "title": "Spatial Core",
+          "type": "object",
+          "unevaluatedProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Kann einen Namen oder eine ID gür eine Geometrie enthalten.",
+              "examples": [
+                "<oid>-<geometrie-id> (für UMWELTNAVI)"
+              ]
+            },
+            "geometry": {
+              "type": "object",
+              "description": "Enthält die GeoJSON-Repräsentation, die für eine optimierte Suche benötigt wird. Siehe auch https://de.wikipedia.org/wiki/GeoJSON",
+              "oneOf": [
+                {
+                  "title": "GeoJSON Point",
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "coordinates"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "Point"
+                      ]
+                    },
+                    "coordinates": {
+                      "type": "array",
+                      "minItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "bbox": {
+                      "type": "array",
+                      "minItems": 4,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                {
+                  "title": "GeoJSON LineString",
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "coordinates"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "LineString"
+                      ]
+                    },
+                    "coordinates": {
+                      "type": "array",
+                      "minItems": 2,
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "bbox": {
+                      "type": "array",
+                      "minItems": 4,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                {
+                  "title": "GeoJSON Polygon",
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "coordinates"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "Polygon"
+                      ]
+                    },
+                    "coordinates": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 4,
+                        "items": {
+                          "type": "array",
+                          "minItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "bbox": {
+                      "type": "array",
+                      "minItems": 4,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                {
+                  "title": "GeoJSON MultiPoint",
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "coordinates"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "MultiPoint"
+                      ]
+                    },
+                    "coordinates": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "bbox": {
+                      "type": "array",
+                      "minItems": 4,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                {
+                  "title": "GeoJSON MultiLineString",
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "coordinates"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "MultiLineString"
+                      ]
+                    },
+                    "coordinates": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "bbox": {
+                      "type": "array",
+                      "minItems": 4,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                {
+                  "title": "GeoJSON MultiPolygon",
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "coordinates"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "MultiPolygon"
+                      ]
+                    },
+                    "coordinates": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "minItems": 4,
+                          "items": {
+                            "type": "array",
+                            "minItems": 2,
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "bbox": {
+                      "type": "array",
+                      "minItems": 4,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "bbox": {
+              "type": "array",
+              "title": "Bounding Box",
+              "description": "Umschließende BBOX der Geometrie. Die Reihenfolge der Koordinaten ist `[min Longitude west, min Latitude south, max Longitude east, max Latitude north]`.",
+              "items": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180,
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            "wkt": {
+              "type": "string",
+              "title": "Well-known text",
+              "description": "Angabe eines Well-known text-Formats."
+            },
+            "toponym": {
+              "type": "array",
+              "title": "Toponym",
+              "items": {
+                "type": "string",
+                "description": "Textueller Raumbezug (wie Stadtnamen oder Flussnamen)",
+                "examples": [
+                  "Frankfurt am Main",
+                  "Hamburg"
+                ]
+              },
+              "minItems": 0
+            },
+            "administrative": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "state": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "Land (z.B. ni, sh, rp)"
+                  },
+                  "minItems": 0
+                },
+                "regional_key": {
+                  "type": "string"
+                }
+              },
+              "description": "Administrative Zuordnung"
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "bbox"
+              ]
+            },
+            {
+              "required": [
+                "wkt"
+              ]
+            },
+            {
+              "required": [
+                "toponym"
+              ]
+            },
+            {
+              "required": [
+                "administrative"
+              ]
+            }
+          ]
+        },
+        "Metadata": {
+          "type": "object",
+          "unevaluatedProperties": false,
+          "properties": {
+            "data_type": {
+              "type": "string",
+              "description": "Beschreibt den Typ des Metadatensatzes im Index. Jeder Eintrag beschreibt eine bestimmte Eigenschaft des Datensatzes. Die Eigenschaften z.B. im Portal verwendet, um eine bestimmte Darstellung des Metadatensatzes zu steuern. Der Wert muss vom Profil bestimmt werden.\n",
+              "examples": [
+                "UmweltNAVI Datensatz ['UMWELTNAVI']",
+                "InGrid Datensatz ['INGRID']",
+                "UVP Datensatz ['UVP']"
+              ]
+            },
+            "created": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
+              "examples": [
+                "2026-04-22T12:00:00Z",
+                "2026-04-22T12:00:00+01:00"
+              ]
+            },
+            "modified": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
+              "examples": [
+                "2026-04-22T12:00:00Z",
+                "2026-04-22T12:00:00+01:00"
+              ]
+            },
+            "issued": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n"
+            },
+            "partner": {
+              "type": "string",
+              "description": "Der Partner der Datenquelle als Kürzel.\n",
+              "examples": [
+                "bb",
+                "st"
+              ]
+            },
+            "provider": {
+              "type": "string",
+              "description": "Der Anbieter der Datenquelle.",
+              "examples": [
+                "ni_gll",
+                "bw_mj"
+              ]
+            },
+            "language": {
+              "title": "language",
+              "type": "string",
+              "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
+              "examples": [
+                "de",
+                "en"
+              ]
+            },
+            "datasource": {
+              "unevaluatedProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Die ID der Datenquelle."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Der Name der Datenquelle."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Der Typ der Datenquelle.",
+                  "$comment": "Anforderung kommt aus Harvester.",
+                  "examples": [
+                    "csw",
+                    "wfs",
+                    "ckan",
+                    "json",
+                    "dcat",
+                    "dcatapplu",
+                    "GENESIS",
+                    "sparql",
+                    "oai_iso19139"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "data_type",
+            "created",
+            "modified"
+          ]
+        },
+        "ReferenceItem": {
+          "type": "object",
+          "unevaluatedProperties": false,
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Die URL zur externen Ressource oder Download."
+            },
+            "type": {
+              "type": "string",
+              "title": "type",
+              "description": "Gibt den Typ der externen Ressource oder Download an.",
+              "examples": [
+                "3600 - Gekoppelte Daten",
+                "5304 - Bestellung",
+                "3535 - Schlüsselkatalog"
+              ]
+            },
+            "type_ref_uri": {
+              "type": "string",
+              "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+              "examples": [
+                "/codelist/1234/3"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "description": "Ein Titel der externen Ressource oder Download."
+            },
+            "explanation": {
+              "type": "string",
+              "description": "Eine Beschreibung der externen Ressource oder Download."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "title": "InGrid",
+      "if": {
+        "properties": {
+          "metadata": {
+            "properties": {
+              "data_type": {
+                "const": "INGRID"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "ingrid"
+        ]
+      },
+      "properties": {
+        "metadata": {
+          "type": "object",
+          "description": "Enthält zusätzliche Metadaten zum Datensatz.",
+          "unevaluatedProperties": false,
+          "allOf": [
+            {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "data_type": {
+                  "type": "string",
+                  "description": "Beschreibt den Typ des Metadatensatzes im Index. Jeder Eintrag beschreibt eine bestimmte Eigenschaft des Datensatzes. Die Eigenschaften z.B. im Portal verwendet, um eine bestimmte Darstellung des Metadatensatzes zu steuern. Der Wert muss vom Profil bestimmt werden.\n",
+                  "examples": [
+                    "UmweltNAVI Datensatz ['UMWELTNAVI']",
+                    "InGrid Datensatz ['INGRID']",
+                    "UVP Datensatz ['UVP']"
+                  ]
+                },
+                "created": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
+                  "examples": [
+                    "2026-04-22T12:00:00Z",
+                    "2026-04-22T12:00:00+01:00"
+                  ]
+                },
+                "modified": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
+                  "examples": [
+                    "2026-04-22T12:00:00Z",
+                    "2026-04-22T12:00:00+01:00"
+                  ]
+                },
+                "issued": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n"
+                },
+                "partner": {
+                  "type": "string",
+                  "description": "Der Partner der Datenquelle als Kürzel.\n",
+                  "examples": [
+                    "bb",
+                    "st"
+                  ]
+                },
+                "provider": {
+                  "type": "string",
+                  "description": "Der Anbieter der Datenquelle.",
+                  "examples": [
+                    "ni_gll",
+                    "bw_mj"
+                  ]
+                },
+                "language": {
+                  "title": "language",
+                  "type": "string",
+                  "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
+                  "examples": [
+                    "de",
+                    "en"
+                  ]
+                },
+                "datasource": {
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Die ID der Datenquelle."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Der Name der Datenquelle."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Der Typ der Datenquelle.",
+                      "$comment": "Anforderung kommt aus Harvester.",
+                      "examples": [
+                        "csw",
+                        "wfs",
+                        "ckan",
+                        "json",
+                        "dcat",
+                        "dcatapplu",
+                        "GENESIS",
+                        "sparql",
+                        "oai_iso19139"
+                      ]
+                    }
+                  }
+                }
+              },
+              "required": [
+                "data_type",
+                "created",
+                "modified"
+              ]
+            },
+            {
+              "type": "object",
+              "title": "InGrid Metadata",
+              "properties": {
+                "data_type": {
+                  "type": "string",
+                  "enum": [
+                    "INGRID",
+                    "UMWELTNAVI"
+                  ]
+                },
+                "partner": {
+                  "type": "string",
+                  "description": "Der Partner der Datenquelle als Kürzel. Siehe auch Codeliste 110."
+                },
+                "provider": {
+                  "type": "string",
+                  "description": "Der Anbieter der Datenquelle als Kürzel. Dieser wird aus der Codeliste 111 genommen.",
+                  "examples": [
+                    "ni_gll"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "temporal": {
+          "type": "object",
+          "description": "Enthält zusätzliche Informationen zur Aktualität des Datensatzes, einschließlich Status, Pflegeintervall und benutzerdefinierten Pflegeintervall.",
+          "unevaluatedProperties": false,
+          "allOf": [
+            {
+              "type": "object",
+              "unevaluatedProperties": true,
+              "properties": {
+                "data_temporal": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Datum des Ereignisses"
+                      },
+                      "date_range": {
+                        "type": "object",
+                        "title": "Zeitabschnitt",
+                        "description": "Zeitabschnitt des Ereignis. Diese Angabe ist optimiert für die Verwendung in Elasticsearch, welches den Typ \"date_range\" unterstützt und optimiert abgefragt werden kann.",
+                        "unevaluatedProperties": false,
+                        "properties": {
+                          "gte": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Startdatum der Zeitangabe"
+                          },
+                          "lte": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Enddatum der Zeitangabe"
+                          }
+                        }
+                      },
+                      "date_text": {
+                        "type": "string",
+                        "description": "Wird verwendet, wenn der Wert nicht in eine gültige DateRange Übertragbar ist",
+                        "examples": [
+                          "Sommer 2010"
+                        ]
+                      },
+                      "date_type": {
+                        "type": "string",
+                        "description": "Typ der Zeitangabe",
+                        "enum": [
+                          "created",
+                          "last_updated",
+                          "first_published"
+                        ]
+                      }
+                    },
+                    "oneOf": [
+                      {
+                        "required": [
+                          "date"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "date_range"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "date_text"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "title": "InGrid Temporal",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "In welchem Zustand ist der Datensatz? Hier wird die Codeliste 523 verwendet.",
+                  "examples": [
+                    "1 - abgeschlossen",
+                    "2 - historisches Archiv"
+                  ]
+                },
+                "status_ref_uri": {
+                  "type": "string",
+                  "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                  "examples": [
+                    "/codelist/1234/3"
+                  ]
+                },
+                "maintenance_frequency": {
+                  "type": "string",
+                  "description": "Enthält das Pflegeintervall des Datensatzes. Es wird die Codeliste 518 verwendet.",
+                  "examples": [
+                    "2 - täglich",
+                    "3 - wöchentlich",
+                    "5 - monatlich"
+                  ]
+                },
+                "maintenance_frequency_ref_uri": {
+                  "type": "string",
+                  "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                  "examples": [
+                    "/codelist/1234/3"
+                  ]
+                },
+                "user_defined_maintenance_frequency_in_sec": {
+                  "type": "string",
+                  "description": "Enthält das benutzerdefinierte Pflegeintervall des Datensatzes in Sekunden.",
+                  "examples": [
+                    60
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "exports": {
+          "unevaluatedProperties": true,
+          "properties": {
+            "iso": {
+              "type": "string",
+              "description": "Enthält das vollständige ISO-19139-Dokument im XML-Format."
+            }
+          }
+        },
+        "ingrid": {
+          "unevaluatedProperties": false,
+          "required": [
+            "document_type"
+          ],
+          "properties": {
+            "document_type": {
+              "type": "string",
+              "description": "Beschreibt den Typ des Metadatensatzes.",
+              "enum": [
+                "InGridGeoDataset",
+                "InGridDataCollection",
+                "InGridGeoService",
+                "InGridInformationSystem",
+                "InGridPublication",
+                "InGridProject",
+                "InGridSpecialisedTask",
+                "InGridAlgorithm",
+                "Folder"
+              ],
+              "examples": [
+                "InGridGeoDataset",
+                "InGridGeoService"
+              ]
+            },
+            "alternate_title": {
+              "type": "string",
+              "description": "Ermöglicht das Setzen eines alternativen Titels oder eine Kurzbeschreibung des Datensatzes."
+            },
+            "licenses": {
+              "type": "array",
+              "description": "Liste der Nutzungsbedingungen oder Einschränkungen für die Verwendung der externen Ressource oder Download.",
+              "items": {
+                "type": "object",
+                "title": "item",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "Typ der Nutzungsbedingung oder Einschränkung. Kann 'accessConstraints', 'useConstraints' oder 'useLimitations' sein.",
+                    "enum": [
+                      "accessConstraints",
+                      "useConstraints",
+                      "useLimitations"
+                    ]
+                  },
+                  "items": {
+                    "type": "array",
+                    "description": "Liste von Einschränkungen oder Nutzungsbedingungen abhängig vom Typ. Es wird die Codeliste 6500 für useConstraints, 6010 für accessConstraints und freie Werte für useLimitations verwendet.",
+                    "items": {
+                      "title": "item",
+                      "unevaluatedProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Name der Einschränkung oder Nutzungsbedingung."
+                        },
+                        "name_ref_uri": {
+                          "type": "string",
+                          "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                          "examples": [
+                            "/codelist/1234/3"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "description": "Quelle der Einschränkung"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "parent_identifier": {
+              "type": "string",
+              "description": "UUID des übergeordneten Datensatzes. Kann für die Strukturierung von Datensätzen verwendet werden."
+            },
+            "datasource_identifier": {
+              "type": "string",
+              "description": "Enthält den Identifikator der Datenquelle. Dieser muss eine auflösbare URL sein, die den Direktzugriff auf das XML des Daten-Metadatensatzes ermöglicht.",
+              "examples": [
+                "https://registry.gdi-de.org/id/ingrid_cat/d848fd14-7a22-40ba-980a-3ea7e3fcbcae"
+              ]
+            },
+            "spatial_representation": {
+              "type": "object",
+              "title": "Digitale Repräsentation",
+              "properties": {
+                "types": {
+                  "type": "array",
+                  "title": "Typen",
+                  "description": "Beschreibt die Typen der Repräsentation",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "vector",
+                      "tin",
+                      "video",
+                      "stereomodel",
+                      "grid"
+                    ]
+                  }
+                },
+                "vector": {
+                  "type": "array",
+                  "title": "Vector",
+                  "description": "Beschreibt die digitale Repräsentation als eine Liste von Vektor-Daten.",
+                  "items": {
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "topology": {
+                        "type": "string",
+                        "description": "Beschreibt die Topologie des Vektor-Datensatzes"
+                      },
+                      "geometry_type": {
+                        "type": "string",
+                        "description": "Beschreibt den Typ der Geometrie"
+                      },
+                      "number": {
+                        "type": "integer",
+                        "description": "Beschreibt die Anzahl der Punkt- oder Vektortypelemente im Datensatz"
+                      }
+                    }
+                  }
+                },
+                "grid": {
+                  "title": "Raster/Gitter",
+                  "description": "Enthält die Information über die Strukturelemente der Rasterdaten. Aktuell nicht im Portal angezeigt?",
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "axes": {
+                      "type": "array",
+                      "items": {
+                        "unevaluatedProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "description": "Beschreibt den Namen der Achse"
+                          },
+                          "number": {
+                            "type": "integer",
+                            "description": "Beschreibt die Anzahl der Achsen im Raster"
+                          },
+                          "resolution": {
+                            "type": "number",
+                            "description": "Beschreibt die Auflösung der Achsen im Raster in Metern"
+                          }
+                        }
+                      }
+                    },
+                    "available_parameters": {
+                      "type": "boolean",
+                      "description": "Beschreibt, ob Parameter für das Raster verfügbar sind"
+                    },
+                    "number_dimensions": {
+                      "type": "integer",
+                      "description": "Beschreibt die Anzahl der unabhängigen räumlich-zeitlichen Achsen"
+                    },
+                    "cell_geometry": {
+                      "type": "string",
+                      "description": "Angabe, ob die Rasterdatenzelle einen Punkt oder eine Fläche beschreibt. Hier wird die Codeliste 509 verwendet."
+                    },
+                    "cell_geometry_ref_uri": {
+                      "type": "string",
+                      "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                      "examples": [
+                        "/codelist/1234/3"
+                      ]
+                    },
+                    "rectified": {
+                      "title": "Georektifiziertes Raster",
+                      "unevaluatedProperties": false,
+                      "properties": {
+                        "checkpoint_availability": {
+                          "type": "boolean",
+                          "description": "Beschreibt, ob die Punkte für die Rasterdatenzelle geprüft werden."
+                        },
+                        "checkpoint_description": {
+                          "type": "string",
+                          "description": "Beschreibt die Beschreibung der Punkte, die für die Rasterdatenzelle verwendet werden. Hier wird die Codeliste 510 verwendet."
+                        },
+                        "corner_points": {
+                          "type": "string"
+                        },
+                        "point_in_pixel": {
+                          "type": "string",
+                          "description": "Enthält den Punkt im Pixel, an welchem der Bezug zur Erde besteht. Hier wird die Codeliste 2100 verwendet."
+                        },
+                        "point_in_pixel_ref_uri": {
+                          "type": "string",
+                          "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                          "examples": [
+                            "/codelist/1234/3"
+                          ]
+                        }
+                      }
+                    },
+                    "referenced": {
+                      "title": "Georeferenzierbares Raster",
+                      "unevaluatedProperties": false,
+                      "properties": {
+                        "orientation_parameter_availability": {
+                          "type": "boolean",
+                          "description": "Angabe, ob Orientierungsparameter verfügbar sind."
+                        },
+                        "control_point_availability": {
+                          "type": "boolean",
+                          "description": "Angabe, ob Passpunkte existieren."
+                        },
+                        "parameters": {
+                          "type": "string",
+                          "description": "Parameter, die die Georeferenzierung der Rasterdaten ermöglichen"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "spatial_resolution_scale": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "scale": {
+                  "type": "integer",
+                  "description": "Angabe des Erstellungsmaßstabs",
+                  "examples": [
+                    "25000 für 1:25.000"
+                  ]
+                },
+                "resolution_ground": {
+                  "type": "number",
+                  "description": "Bodenauflösung in Metern"
+                },
+                "resolution_scan": {
+                  "type": "number",
+                  "description": "Scan-Auflösung in DPI"
+                }
+              }
+            },
+            "cross_references": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "title": "Verknüpfung",
+                "description": "Interne InGrid-Verknüpfung mit einem anderen Datensatz oder einer Adresse.",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "uuid": {
+                    "type": "string",
+                    "description": "UUID des verknüpften Dokuments."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Titel des verknüpften Dokuments."
+                  },
+                  "document_type": {
+                    "type": "string",
+                    "description": "Dokumenttyp des verknüpften Dokuments (`ingrid.document_type` bzw. `address.document_type`)."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Beschreibung des verknüpften Dokuments."
+                  },
+                  "reference_type": {
+                    "type": "string",
+                    "description": "Art der Verknüpfung."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "description": "`OUT`: dieses Dokument verweist auf das verknüpfte. `IN`: das verknüpfte Dokument verweist auf\ndieses.\n",
+                    "enum": [
+                      "IN",
+                      "OUT"
+                    ]
+                  }
+                }
+              }
+            },
+            "lineage": {
+              "type": "object",
+              "title": "Datenherkunft",
+              "description": "Angaben zur Herkunft und Entstehung der Daten (Lineage)",
+              "unevaluatedProperties": false,
+              "properties": {
+                "statement": {
+                  "type": "string",
+                  "description": "Allgemeine Beschreibung der Datenherkunft/Prozesskette"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "Beschreibung der Ausgangsdaten"
+                },
+                "process_step": {
+                  "type": "string",
+                  "description": "Beschreibung der Bearbeitungsschritte"
+                }
+              }
+            },
+            "process_step_description": {
+              "type": "array",
+              "description": "Angabe der Methode, die zur Erstellung des Datenobjektes geführt hat.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "symbol_catalogue": {
+              "type": "array",
+              "description": "Für die Präsentation genormter Objekte und Sachverhalte können für die Nutzer der Daten zur Herstellung von Karten abgestimmte Symbole vorgegeben werden",
+              "items": {
+                "type": "object",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Titel des Symbolkataloges"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "Datum des Symbolkataloges"
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Version des Symbolkataloges"
+                  }
+                }
+              }
+            },
+            "codelist_reference": {
+              "type": "array",
+              "description": "An dieser Stelle besteht die Möglichkeit, den Daten zugrunde liegende Klassifizierungsschlüssel zu benennen.",
+              "items": {
+                "type": "object",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Titel des Schlüsselkataloges"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "Datum des Schlüsselkataloges"
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Version des Schlüsselkataloges"
+                  }
+                }
+              }
+            },
+            "attribute_description": {
+              "type": "array",
+              "description": "Angabe der mit der Geo-Information/Karte verbundenen Sachdaten.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "spatial": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "Erläuterung zu den Raumbezügen"
+                },
+                "vertical_extent": {
+                  "type": "object",
+                  "title": "Vertikale Ausdehnung",
+                  "description": "Höhenbereich der beschriebenen Daten, z. B. für Höhenmodelle.",
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "minimum": {
+                      "type": "number",
+                      "description": "Minimaler Wert der vertikalen Ausdehnung"
+                    },
+                    "maximum": {
+                      "type": "number",
+                      "description": "Maximaler Wert der vertikalen Ausdehnung"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "Maßeinheit der vertikalen Ausdehnung. Hier wird die Codeliste 102 verwendet."
+                    },
+                    "unit_ref_uri": {
+                      "type": "string",
+                      "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                      "examples": [
+                        "/codelist/1234/3"
+                      ]
+                    },
+                    "vdatum": {
+                      "type": "string",
+                      "description": "Bezugssystem (vertikales Datum) der Höhenangabe. Hier wird die Codeliste 101 verwendet."
+                    },
+                    "vdatum_ref_uri": {
+                      "type": "string",
+                      "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                      "examples": [
+                        "/codelist/1234/3"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "specific_usage": {
+              "type": "string"
+            },
+            "purpose": {
+              "type": "string"
+            },
+            "conformance_result": {
+              "type": "array",
+              "items": {
+                "title": "item",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "pass": {
+                    "type": "string",
+                    "enum": [
+                      "conformant",
+                      "not-conformant",
+                      "not-evaluated"
+                    ]
+                  },
+                  "specification": {
+                    "type": "string"
+                  },
+                  "specification_ref_uri": {
+                    "type": "string",
+                    "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                    "examples": [
+                      "/codelist/1234/3"
+                    ]
+                  },
+                  "publication_date": {
+                    "type": "string"
+                  },
+                  "explanation": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "order_info": {
+              "type": "string"
+            },
+            "data_quality": {
+              "unevaluatedProperties": false,
+              "properties": {
+                "completeness_omission": {
+                  "type": "number"
+                },
+                "positional_accuracy": {
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "horizontal": {
+                      "type": "number"
+                    },
+                    "vertical": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "qualities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "completenessComission",
+                          "conceptualConsistency",
+                          "domainConsistency",
+                          "formatConsistency",
+                          "topologicalConsistency",
+                          "temporalConsistency",
+                          "thematicClassificationCorrectness",
+                          "nonQuantitativeAttributeAccuracy",
+                          "quantitativeAttributeAccuracy",
+                          "relativeInternalPositionalAccuracy"
+                        ]
+                      },
+                      "measure_type": {
+                        "type": "string"
+                      },
+                      "measure_type_ref_uri": {
+                        "type": "string",
+                        "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                        "examples": [
+                          "/codelist/1234/3"
+                        ]
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "parameter": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "character_set": {
+              "type": "string",
+              "description": "Angaben zu dem im beschriebenen Datensatz benutzten Zeichensatz."
+            },
+            "character_set_ref_uri": {
+              "type": "string",
+              "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+              "examples": [
+                "/codelist/1234/3"
+              ]
+            },
+            "service": {
+              "type": "object",
+              "description": "Angaben zu einem Geodaten-Dienst",
+              "unevaluatedProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Art des Dienstes"
+                },
+                "classifications": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "examples": [
+                      "Dienst für die Konversion von Koordinaten"
+                    ]
+                  }
+                },
+                "versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "examples": [
+                      "OGC:WMS 1.3.0"
+                    ]
+                  }
+                },
+                "operations": {
+                  "type": "array",
+                  "items": {
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Name der Operation"
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Beschreibung der Operation"
+                      },
+                      "access_url": {
+                        "type": "string",
+                        "description": "URL zur Operation"
+                      }
+                    }
+                  }
+                },
+                "environment_description": {
+                  "type": "string",
+                  "description": "Angaben zum Betriebssystem und der Software, ggf. auch Hardware, die zur Implementierung des Dienstes eingesetzt wird."
+                },
+                "service_history": {
+                  "type": "string",
+                  "description": "Angaben zur Implementierungsgeschichte des Dienstes."
+                },
+                "additional_information": {
+                  "type": "string",
+                  "description": "Zusätzliche Informationen zum Dienst"
+                },
+                "has_access_constraints": {
+                  "type": "boolean",
+                  "description": "Ist der Zugriff auf den Dienst eingeschränkt?"
+                },
+                "doi": {
+                  "type": "object",
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "identifier": {
+                      "type": "string",
+                      "description": "Angabe des DOI (Digital Object Identifier) des Dokumentes"
+                    },
+                    "general_resource_type": {
+                      "type": "string",
+                      "description": "Angabe der übergeordneten Art des Dokumentes"
+                    },
+                    "resource_type": {
+                      "type": "string",
+                      "description": "Angabe der Art des Dokumentes"
+                    }
+                  }
+                }
+              }
+            },
+            "publication": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "author": {
+                  "type": "string",
+                  "description": "Name des Autors"
+                },
+                "publisher": {
+                  "type": "string",
+                  "description": "Name des Verlage"
+                },
+                "published_in": {
+                  "type": "string",
+                  "description": "Name des Verlags"
+                },
+                "place_of_publication": {
+                  "type": "string",
+                  "description": "Ort des Verlags"
+                },
+                "volume": {
+                  "type": "string",
+                  "description": "Name des Volumens"
+                },
+                "pages": {
+                  "type": "string",
+                  "description": "Seitennummern"
+                },
+                "publication_date": {
+                  "type": "string",
+                  "description": "Datum der Veröffentlichung"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "isbn": {
+                  "type": "string",
+                  "description": "ISBN des Dokumentes"
+                },
+                "publishing_house": {
+                  "type": "string",
+                  "description": "Name des Verlags"
+                },
+                "document_type": {
+                  "type": "string"
+                },
+                "document_type_ref_uri": {
+                  "type": "string",
+                  "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                  "examples": [
+                    "/codelist/1234/3"
+                  ]
+                },
+                "base_data_text": {
+                  "type": "string",
+                  "description": "Basisdaten des Dokumentes"
+                },
+                "bibliographic_data": {
+                  "type": "string",
+                  "description": "Bibliographische Daten des Dokumentes"
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Erläuterungen"
+                }
+              }
+            },
+            "project": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "participants": {
+                  "type": "string",
+                  "description": "Namen der Beteiligten"
+                },
+                "manager": {
+                  "type": "string",
+                  "description": "Name des Projektleiters"
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Erläuterungen"
+                }
+              }
+            },
+            "database_collection": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "catalog_categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "description": "Titel der Kategorie"
+                      },
+                      "date": {
+                        "type": "string",
+                        "description": "Datum der Kategorie"
+                      },
+                      "edition": {
+                        "type": "string",
+                        "description": "Ausgabe der Kategorie"
+                      }
+                    }
+                  }
+                },
+                "database_content": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "parameter": {
+                        "type": "string",
+                        "description": "Parameter der Datenbank"
+                      },
+                      "more_info": {
+                        "type": "string",
+                        "description": "Weitere Informationen zur Datenbank"
+                      }
+                    }
+                  }
+                },
+                "method": {
+                  "type": "string",
+                  "description": "Beschreibung der Methode/Datengrundlage"
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Erläuterungen"
+                }
+              }
+            },
+            "information_system": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "service_type": {
+                  "type": "string",
+                  "description": "Typ des Informations-Systems"
+                },
+                "version": {
+                  "type": "array",
+                  "description": "Versionen des Informations-Systems",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "information_system": {
+                  "type": "string",
+                  "description": "Informations-System"
+                },
+                "system_environment": {
+                  "type": "string",
+                  "description": "Umgebung des Informations-Systems"
+                },
+                "history": {
+                  "type": "string",
+                  "description": "Historie des Informations-Systems"
+                },
+                "basis_data": {
+                  "type": "string",
+                  "description": "Basisdaten des Informations-Systems"
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Erläuterungen"
+                },
+                "service_urls": {
+                  "type": "array",
+                  "description": "URLs des Informations-Systems",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Name der URL"
+                      },
+                      "url": {
+                        "type": "string",
+                        "description": "URL des Informations-Systems"
+                      },
+                      "explanation": {
+                        "type": "string",
+                        "description": "Erläuterungen der URL"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "InGrid": {
+      "type": "object",
+      "title": "InGrid",
+      "if": {
+        "properties": {
+          "metadata": {
+            "properties": {
+              "data_type": {
+                "const": "INGRID"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "ingrid"
+        ]
+      },
+      "properties": {
+        "metadata": {
+          "type": "object",
+          "description": "Enthält zusätzliche Metadaten zum Datensatz.",
+          "unevaluatedProperties": false,
+          "allOf": [
+            {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "data_type": {
+                  "type": "string",
+                  "description": "Beschreibt den Typ des Metadatensatzes im Index. Jeder Eintrag beschreibt eine bestimmte Eigenschaft des Datensatzes. Die Eigenschaften z.B. im Portal verwendet, um eine bestimmte Darstellung des Metadatensatzes zu steuern. Der Wert muss vom Profil bestimmt werden.\n",
+                  "examples": [
+                    "UmweltNAVI Datensatz ['UMWELTNAVI']",
+                    "InGrid Datensatz ['INGRID']",
+                    "UVP Datensatz ['UVP']"
+                  ]
+                },
+                "created": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
+                  "examples": [
+                    "2026-04-22T12:00:00Z",
+                    "2026-04-22T12:00:00+01:00"
+                  ]
+                },
+                "modified": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
+                  "examples": [
+                    "2026-04-22T12:00:00Z",
+                    "2026-04-22T12:00:00+01:00"
+                  ]
+                },
+                "issued": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n"
+                },
+                "partner": {
+                  "type": "string",
+                  "description": "Der Partner der Datenquelle als Kürzel.\n",
+                  "examples": [
+                    "bb",
+                    "st"
+                  ]
+                },
+                "provider": {
+                  "type": "string",
+                  "description": "Der Anbieter der Datenquelle.",
+                  "examples": [
+                    "ni_gll",
+                    "bw_mj"
+                  ]
+                },
+                "language": {
+                  "title": "language",
+                  "type": "string",
+                  "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
+                  "examples": [
+                    "de",
+                    "en"
+                  ]
+                },
+                "datasource": {
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Die ID der Datenquelle."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Der Name der Datenquelle."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Der Typ der Datenquelle.",
+                      "$comment": "Anforderung kommt aus Harvester.",
+                      "examples": [
+                        "csw",
+                        "wfs",
+                        "ckan",
+                        "json",
+                        "dcat",
+                        "dcatapplu",
+                        "GENESIS",
+                        "sparql",
+                        "oai_iso19139"
+                      ]
+                    }
+                  }
+                }
+              },
+              "required": [
+                "data_type",
+                "created",
+                "modified"
+              ]
+            },
+            {
+              "type": "object",
+              "title": "InGrid Metadata",
+              "properties": {
+                "data_type": {
+                  "type": "string",
+                  "enum": [
+                    "INGRID",
+                    "UMWELTNAVI"
+                  ]
+                },
+                "partner": {
+                  "type": "string",
+                  "description": "Der Partner der Datenquelle als Kürzel. Siehe auch Codeliste 110."
+                },
+                "provider": {
+                  "type": "string",
+                  "description": "Der Anbieter der Datenquelle als Kürzel. Dieser wird aus der Codeliste 111 genommen.",
+                  "examples": [
+                    "ni_gll"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "temporal": {
+          "type": "object",
+          "description": "Enthält zusätzliche Informationen zur Aktualität des Datensatzes, einschließlich Status, Pflegeintervall und benutzerdefinierten Pflegeintervall.",
+          "unevaluatedProperties": false,
+          "allOf": [
+            {
+              "type": "object",
+              "unevaluatedProperties": true,
+              "properties": {
+                "data_temporal": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Datum des Ereignisses"
+                      },
+                      "date_range": {
+                        "type": "object",
+                        "title": "Zeitabschnitt",
+                        "description": "Zeitabschnitt des Ereignis. Diese Angabe ist optimiert für die Verwendung in Elasticsearch, welches den Typ \"date_range\" unterstützt und optimiert abgefragt werden kann.",
+                        "unevaluatedProperties": false,
+                        "properties": {
+                          "gte": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Startdatum der Zeitangabe"
+                          },
+                          "lte": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Enddatum der Zeitangabe"
+                          }
+                        }
+                      },
+                      "date_text": {
+                        "type": "string",
+                        "description": "Wird verwendet, wenn der Wert nicht in eine gültige DateRange Übertragbar ist",
+                        "examples": [
+                          "Sommer 2010"
+                        ]
+                      },
+                      "date_type": {
+                        "type": "string",
+                        "description": "Typ der Zeitangabe",
+                        "enum": [
+                          "created",
+                          "last_updated",
+                          "first_published"
+                        ]
+                      }
+                    },
+                    "oneOf": [
+                      {
+                        "required": [
+                          "date"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "date_range"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "date_text"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "title": "InGrid Temporal",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "description": "In welchem Zustand ist der Datensatz? Hier wird die Codeliste 523 verwendet.",
+                  "examples": [
+                    "1 - abgeschlossen",
+                    "2 - historisches Archiv"
+                  ]
+                },
+                "status_ref_uri": {
+                  "type": "string",
+                  "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                  "examples": [
+                    "/codelist/1234/3"
+                  ]
+                },
+                "maintenance_frequency": {
+                  "type": "string",
+                  "description": "Enthält das Pflegeintervall des Datensatzes. Es wird die Codeliste 518 verwendet.",
+                  "examples": [
+                    "2 - täglich",
+                    "3 - wöchentlich",
+                    "5 - monatlich"
+                  ]
+                },
+                "maintenance_frequency_ref_uri": {
+                  "type": "string",
+                  "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                  "examples": [
+                    "/codelist/1234/3"
+                  ]
+                },
+                "user_defined_maintenance_frequency_in_sec": {
+                  "type": "string",
+                  "description": "Enthält das benutzerdefinierte Pflegeintervall des Datensatzes in Sekunden.",
+                  "examples": [
+                    60
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "exports": {
+          "unevaluatedProperties": true,
+          "properties": {
+            "iso": {
+              "type": "string",
+              "description": "Enthält das vollständige ISO-19139-Dokument im XML-Format."
+            }
+          }
+        },
+        "ingrid": {
+          "unevaluatedProperties": false,
+          "required": [
+            "document_type"
+          ],
+          "properties": {
+            "document_type": {
+              "type": "string",
+              "description": "Beschreibt den Typ des Metadatensatzes.",
+              "enum": [
+                "InGridGeoDataset",
+                "InGridDataCollection",
+                "InGridGeoService",
+                "InGridInformationSystem",
+                "InGridPublication",
+                "InGridProject",
+                "InGridSpecialisedTask",
+                "InGridAlgorithm",
+                "Folder"
+              ],
+              "examples": [
+                "InGridGeoDataset",
+                "InGridGeoService"
+              ]
+            },
+            "alternate_title": {
+              "type": "string",
+              "description": "Ermöglicht das Setzen eines alternativen Titels oder eine Kurzbeschreibung des Datensatzes."
+            },
+            "licenses": {
+              "type": "array",
+              "description": "Liste der Nutzungsbedingungen oder Einschränkungen für die Verwendung der externen Ressource oder Download.",
+              "items": {
+                "type": "object",
+                "title": "item",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "Typ der Nutzungsbedingung oder Einschränkung. Kann 'accessConstraints', 'useConstraints' oder 'useLimitations' sein.",
+                    "enum": [
+                      "accessConstraints",
+                      "useConstraints",
+                      "useLimitations"
+                    ]
+                  },
+                  "items": {
+                    "type": "array",
+                    "description": "Liste von Einschränkungen oder Nutzungsbedingungen abhängig vom Typ. Es wird die Codeliste 6500 für useConstraints, 6010 für accessConstraints und freie Werte für useLimitations verwendet.",
+                    "items": {
+                      "title": "item",
+                      "unevaluatedProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Name der Einschränkung oder Nutzungsbedingung."
+                        },
+                        "name_ref_uri": {
+                          "type": "string",
+                          "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                          "examples": [
+                            "/codelist/1234/3"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "description": "Quelle der Einschränkung"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "parent_identifier": {
+              "type": "string",
+              "description": "UUID des übergeordneten Datensatzes. Kann für die Strukturierung von Datensätzen verwendet werden."
+            },
+            "datasource_identifier": {
+              "type": "string",
+              "description": "Enthält den Identifikator der Datenquelle. Dieser muss eine auflösbare URL sein, die den Direktzugriff auf das XML des Daten-Metadatensatzes ermöglicht.",
+              "examples": [
+                "https://registry.gdi-de.org/id/ingrid_cat/d848fd14-7a22-40ba-980a-3ea7e3fcbcae"
+              ]
+            },
+            "spatial_representation": {
+              "type": "object",
+              "title": "Digitale Repräsentation",
+              "properties": {
+                "types": {
+                  "type": "array",
+                  "title": "Typen",
+                  "description": "Beschreibt die Typen der Repräsentation",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "vector",
+                      "tin",
+                      "video",
+                      "stereomodel",
+                      "grid"
+                    ]
+                  }
+                },
+                "vector": {
+                  "type": "array",
+                  "title": "Vector",
+                  "description": "Beschreibt die digitale Repräsentation als eine Liste von Vektor-Daten.",
+                  "items": {
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "topology": {
+                        "type": "string",
+                        "description": "Beschreibt die Topologie des Vektor-Datensatzes"
+                      },
+                      "geometry_type": {
+                        "type": "string",
+                        "description": "Beschreibt den Typ der Geometrie"
+                      },
+                      "number": {
+                        "type": "integer",
+                        "description": "Beschreibt die Anzahl der Punkt- oder Vektortypelemente im Datensatz"
+                      }
+                    }
+                  }
+                },
+                "grid": {
+                  "title": "Raster/Gitter",
+                  "description": "Enthält die Information über die Strukturelemente der Rasterdaten. Aktuell nicht im Portal angezeigt?",
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "axes": {
+                      "type": "array",
+                      "items": {
+                        "unevaluatedProperties": false,
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "description": "Beschreibt den Namen der Achse"
+                          },
+                          "number": {
+                            "type": "integer",
+                            "description": "Beschreibt die Anzahl der Achsen im Raster"
+                          },
+                          "resolution": {
+                            "type": "number",
+                            "description": "Beschreibt die Auflösung der Achsen im Raster in Metern"
+                          }
+                        }
+                      }
+                    },
+                    "available_parameters": {
+                      "type": "boolean",
+                      "description": "Beschreibt, ob Parameter für das Raster verfügbar sind"
+                    },
+                    "number_dimensions": {
+                      "type": "integer",
+                      "description": "Beschreibt die Anzahl der unabhängigen räumlich-zeitlichen Achsen"
+                    },
+                    "cell_geometry": {
+                      "type": "string",
+                      "description": "Angabe, ob die Rasterdatenzelle einen Punkt oder eine Fläche beschreibt. Hier wird die Codeliste 509 verwendet."
+                    },
+                    "cell_geometry_ref_uri": {
+                      "type": "string",
+                      "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                      "examples": [
+                        "/codelist/1234/3"
+                      ]
+                    },
+                    "rectified": {
+                      "title": "Georektifiziertes Raster",
+                      "unevaluatedProperties": false,
+                      "properties": {
+                        "checkpoint_availability": {
+                          "type": "boolean",
+                          "description": "Beschreibt, ob die Punkte für die Rasterdatenzelle geprüft werden."
+                        },
+                        "checkpoint_description": {
+                          "type": "string",
+                          "description": "Beschreibt die Beschreibung der Punkte, die für die Rasterdatenzelle verwendet werden. Hier wird die Codeliste 510 verwendet."
+                        },
+                        "corner_points": {
+                          "type": "string"
+                        },
+                        "point_in_pixel": {
+                          "type": "string",
+                          "description": "Enthält den Punkt im Pixel, an welchem der Bezug zur Erde besteht. Hier wird die Codeliste 2100 verwendet."
+                        },
+                        "point_in_pixel_ref_uri": {
+                          "type": "string",
+                          "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                          "examples": [
+                            "/codelist/1234/3"
+                          ]
+                        }
+                      }
+                    },
+                    "referenced": {
+                      "title": "Georeferenzierbares Raster",
+                      "unevaluatedProperties": false,
+                      "properties": {
+                        "orientation_parameter_availability": {
+                          "type": "boolean",
+                          "description": "Angabe, ob Orientierungsparameter verfügbar sind."
+                        },
+                        "control_point_availability": {
+                          "type": "boolean",
+                          "description": "Angabe, ob Passpunkte existieren."
+                        },
+                        "parameters": {
+                          "type": "string",
+                          "description": "Parameter, die die Georeferenzierung der Rasterdaten ermöglichen"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "spatial_resolution_scale": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "scale": {
+                  "type": "integer",
+                  "description": "Angabe des Erstellungsmaßstabs",
+                  "examples": [
+                    "25000 für 1:25.000"
+                  ]
+                },
+                "resolution_ground": {
+                  "type": "number",
+                  "description": "Bodenauflösung in Metern"
+                },
+                "resolution_scan": {
+                  "type": "number",
+                  "description": "Scan-Auflösung in DPI"
+                }
+              }
+            },
+            "cross_references": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "title": "Verknüpfung",
+                "description": "Interne InGrid-Verknüpfung mit einem anderen Datensatz oder einer Adresse.",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "uuid": {
+                    "type": "string",
+                    "description": "UUID des verknüpften Dokuments."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Titel des verknüpften Dokuments."
+                  },
+                  "document_type": {
+                    "type": "string",
+                    "description": "Dokumenttyp des verknüpften Dokuments (`ingrid.document_type` bzw. `address.document_type`)."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Beschreibung des verknüpften Dokuments."
+                  },
+                  "reference_type": {
+                    "type": "string",
+                    "description": "Art der Verknüpfung."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "description": "`OUT`: dieses Dokument verweist auf das verknüpfte. `IN`: das verknüpfte Dokument verweist auf\ndieses.\n",
+                    "enum": [
+                      "IN",
+                      "OUT"
+                    ]
+                  }
+                }
+              }
+            },
+            "lineage": {
+              "type": "object",
+              "title": "Datenherkunft",
+              "description": "Angaben zur Herkunft und Entstehung der Daten (Lineage)",
+              "unevaluatedProperties": false,
+              "properties": {
+                "statement": {
+                  "type": "string",
+                  "description": "Allgemeine Beschreibung der Datenherkunft/Prozesskette"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "Beschreibung der Ausgangsdaten"
+                },
+                "process_step": {
+                  "type": "string",
+                  "description": "Beschreibung der Bearbeitungsschritte"
+                }
+              }
+            },
+            "process_step_description": {
+              "type": "array",
+              "description": "Angabe der Methode, die zur Erstellung des Datenobjektes geführt hat.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "symbol_catalogue": {
+              "type": "array",
+              "description": "Für die Präsentation genormter Objekte und Sachverhalte können für die Nutzer der Daten zur Herstellung von Karten abgestimmte Symbole vorgegeben werden",
+              "items": {
+                "type": "object",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Titel des Symbolkataloges"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "Datum des Symbolkataloges"
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Version des Symbolkataloges"
+                  }
+                }
+              }
+            },
+            "codelist_reference": {
+              "type": "array",
+              "description": "An dieser Stelle besteht die Möglichkeit, den Daten zugrunde liegende Klassifizierungsschlüssel zu benennen.",
+              "items": {
+                "type": "object",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Titel des Schlüsselkataloges"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "Datum des Schlüsselkataloges"
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Version des Schlüsselkataloges"
+                  }
+                }
+              }
+            },
+            "attribute_description": {
+              "type": "array",
+              "description": "Angabe der mit der Geo-Information/Karte verbundenen Sachdaten.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "spatial": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "Erläuterung zu den Raumbezügen"
+                },
+                "vertical_extent": {
+                  "type": "object",
+                  "title": "Vertikale Ausdehnung",
+                  "description": "Höhenbereich der beschriebenen Daten, z. B. für Höhenmodelle.",
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "minimum": {
+                      "type": "number",
+                      "description": "Minimaler Wert der vertikalen Ausdehnung"
+                    },
+                    "maximum": {
+                      "type": "number",
+                      "description": "Maximaler Wert der vertikalen Ausdehnung"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "Maßeinheit der vertikalen Ausdehnung. Hier wird die Codeliste 102 verwendet."
+                    },
+                    "unit_ref_uri": {
+                      "type": "string",
+                      "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                      "examples": [
+                        "/codelist/1234/3"
+                      ]
+                    },
+                    "vdatum": {
+                      "type": "string",
+                      "description": "Bezugssystem (vertikales Datum) der Höhenangabe. Hier wird die Codeliste 101 verwendet."
+                    },
+                    "vdatum_ref_uri": {
+                      "type": "string",
+                      "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                      "examples": [
+                        "/codelist/1234/3"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "specific_usage": {
+              "type": "string"
+            },
+            "purpose": {
+              "type": "string"
+            },
+            "conformance_result": {
+              "type": "array",
+              "items": {
+                "title": "item",
+                "unevaluatedProperties": false,
+                "properties": {
+                  "pass": {
+                    "type": "string",
+                    "enum": [
+                      "conformant",
+                      "not-conformant",
+                      "not-evaluated"
+                    ]
+                  },
+                  "specification": {
+                    "type": "string"
+                  },
+                  "specification_ref_uri": {
+                    "type": "string",
+                    "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                    "examples": [
+                      "/codelist/1234/3"
+                    ]
+                  },
+                  "publication_date": {
+                    "type": "string"
+                  },
+                  "explanation": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "order_info": {
+              "type": "string"
+            },
+            "data_quality": {
+              "unevaluatedProperties": false,
+              "properties": {
+                "completeness_omission": {
+                  "type": "number"
+                },
+                "positional_accuracy": {
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "horizontal": {
+                      "type": "number"
+                    },
+                    "vertical": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "qualities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "completenessComission",
+                          "conceptualConsistency",
+                          "domainConsistency",
+                          "formatConsistency",
+                          "topologicalConsistency",
+                          "temporalConsistency",
+                          "thematicClassificationCorrectness",
+                          "nonQuantitativeAttributeAccuracy",
+                          "quantitativeAttributeAccuracy",
+                          "relativeInternalPositionalAccuracy"
+                        ]
+                      },
+                      "measure_type": {
+                        "type": "string"
+                      },
+                      "measure_type_ref_uri": {
+                        "type": "string",
+                        "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                        "examples": [
+                          "/codelist/1234/3"
+                        ]
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "parameter": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "character_set": {
+              "type": "string",
+              "description": "Angaben zu dem im beschriebenen Datensatz benutzten Zeichensatz."
+            },
+            "character_set_ref_uri": {
+              "type": "string",
+              "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+              "examples": [
+                "/codelist/1234/3"
+              ]
+            },
+            "service": {
+              "type": "object",
+              "description": "Angaben zu einem Geodaten-Dienst",
+              "unevaluatedProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Art des Dienstes"
+                },
+                "classifications": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "examples": [
+                      "Dienst für die Konversion von Koordinaten"
+                    ]
+                  }
+                },
+                "versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "examples": [
+                      "OGC:WMS 1.3.0"
+                    ]
+                  }
+                },
+                "operations": {
+                  "type": "array",
+                  "items": {
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Name der Operation"
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Beschreibung der Operation"
+                      },
+                      "access_url": {
+                        "type": "string",
+                        "description": "URL zur Operation"
+                      }
+                    }
+                  }
+                },
+                "environment_description": {
+                  "type": "string",
+                  "description": "Angaben zum Betriebssystem und der Software, ggf. auch Hardware, die zur Implementierung des Dienstes eingesetzt wird."
+                },
+                "service_history": {
+                  "type": "string",
+                  "description": "Angaben zur Implementierungsgeschichte des Dienstes."
+                },
+                "additional_information": {
+                  "type": "string",
+                  "description": "Zusätzliche Informationen zum Dienst"
+                },
+                "has_access_constraints": {
+                  "type": "boolean",
+                  "description": "Ist der Zugriff auf den Dienst eingeschränkt?"
+                },
+                "doi": {
+                  "type": "object",
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "identifier": {
+                      "type": "string",
+                      "description": "Angabe des DOI (Digital Object Identifier) des Dokumentes"
+                    },
+                    "general_resource_type": {
+                      "type": "string",
+                      "description": "Angabe der übergeordneten Art des Dokumentes"
+                    },
+                    "resource_type": {
+                      "type": "string",
+                      "description": "Angabe der Art des Dokumentes"
+                    }
+                  }
+                }
+              }
+            },
+            "publication": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "author": {
+                  "type": "string",
+                  "description": "Name des Autors"
+                },
+                "publisher": {
+                  "type": "string",
+                  "description": "Name des Verlage"
+                },
+                "published_in": {
+                  "type": "string",
+                  "description": "Name des Verlags"
+                },
+                "place_of_publication": {
+                  "type": "string",
+                  "description": "Ort des Verlags"
+                },
+                "volume": {
+                  "type": "string",
+                  "description": "Name des Volumens"
+                },
+                "pages": {
+                  "type": "string",
+                  "description": "Seitennummern"
+                },
+                "publication_date": {
+                  "type": "string",
+                  "description": "Datum der Veröffentlichung"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "isbn": {
+                  "type": "string",
+                  "description": "ISBN des Dokumentes"
+                },
+                "publishing_house": {
+                  "type": "string",
+                  "description": "Name des Verlags"
+                },
+                "document_type": {
+                  "type": "string"
+                },
+                "document_type_ref_uri": {
+                  "type": "string",
+                  "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                  "examples": [
+                    "/codelist/1234/3"
+                  ]
+                },
+                "base_data_text": {
+                  "type": "string",
+                  "description": "Basisdaten des Dokumentes"
+                },
+                "bibliographic_data": {
+                  "type": "string",
+                  "description": "Bibliographische Daten des Dokumentes"
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Erläuterungen"
+                }
+              }
+            },
+            "project": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "participants": {
+                  "type": "string",
+                  "description": "Namen der Beteiligten"
+                },
+                "manager": {
+                  "type": "string",
+                  "description": "Name des Projektleiters"
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Erläuterungen"
+                }
+              }
+            },
+            "database_collection": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "catalog_categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "description": "Titel der Kategorie"
+                      },
+                      "date": {
+                        "type": "string",
+                        "description": "Datum der Kategorie"
+                      },
+                      "edition": {
+                        "type": "string",
+                        "description": "Ausgabe der Kategorie"
+                      }
+                    }
+                  }
+                },
+                "database_content": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "parameter": {
+                        "type": "string",
+                        "description": "Parameter der Datenbank"
+                      },
+                      "more_info": {
+                        "type": "string",
+                        "description": "Weitere Informationen zur Datenbank"
+                      }
+                    }
+                  }
+                },
+                "method": {
+                  "type": "string",
+                  "description": "Beschreibung der Methode/Datengrundlage"
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Erläuterungen"
+                }
+              }
+            },
+            "information_system": {
+              "type": "object",
+              "unevaluatedProperties": false,
+              "properties": {
+                "service_type": {
+                  "type": "string",
+                  "description": "Typ des Informations-Systems"
+                },
+                "version": {
+                  "type": "array",
+                  "description": "Versionen des Informations-Systems",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "information_system": {
+                  "type": "string",
+                  "description": "Informations-System"
+                },
+                "system_environment": {
+                  "type": "string",
+                  "description": "Umgebung des Informations-Systems"
+                },
+                "history": {
+                  "type": "string",
+                  "description": "Historie des Informations-Systems"
+                },
+                "basis_data": {
+                  "type": "string",
+                  "description": "Basisdaten des Informations-Systems"
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Erläuterungen"
+                },
+                "service_urls": {
+                  "type": "array",
+                  "description": "URLs des Informations-Systems",
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Name der URL"
+                      },
+                      "url": {
+                        "type": "string",
+                        "description": "URL des Informations-Systems"
+                      },
+                      "explanation": {
+                        "type": "string",
+                        "description": "Erläuterungen der URL"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

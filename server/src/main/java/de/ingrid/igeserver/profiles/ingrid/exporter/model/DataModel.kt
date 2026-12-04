@@ -51,6 +51,9 @@ data class DataModel(
     val participants: String?,
     val implementationHistory: String?,
     val systemEnvironment: String?,
+    val serviceType: KeyValue? = null,
+    val serviceVersion: List<KeyValue>? = null,
+    val informationSystem: String? = null,
     val metadata: IngridMetadata?,
     val advProductGroups: List<KeyValue>?,
     val alternateTitle: String?,
@@ -185,6 +188,7 @@ data class Reference(
     var uuidRefClass: String? = null,
     var uuidRefVersion: String? = null,
     var uuidRefServiceType: KeyValue? = null,
+    val referenceType: String? = null,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)

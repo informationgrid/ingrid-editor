@@ -23,6 +23,7 @@ import MockDocument
 import de.ingrid.igeserver.exports.GENERATED_UUID_REGEX
 import de.ingrid.igeserver.exports.convertToDocument
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridIDFExporter
+import de.ingrid.igeserver.profiles.ingrid.exporter.IngridISOExporter
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridIndexExporter
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridLuceneExporter
 import de.ingrid.igeserver.repository.DocumentWrapperRepository
@@ -69,7 +70,7 @@ class Geodataservice : ShouldSpec() {
         clearAllMocks()
         this.exporter = IngridIDFExporter(codelistHandler, uploadConfig, catalogService, documentService, documentWrapperRepository)
         this.luceneExporter = IngridLuceneExporter(codelistHandler, uploadConfig, catalogService, documentService)
-        this.indexExporter = IngridIndexExporter(this.exporter, this.luceneExporter)
+        this.indexExporter = IngridIndexExporter(IngridISOExporter(this.exporter), this.luceneExporter)
 
         mockkObject(SpringContext.Companion)
         every { SpringContext.getBean(DocumentService::class.java) } answers {
@@ -77,6 +78,9 @@ class Geodataservice : ShouldSpec() {
         }
         every { SpringContext.getBean(BehaviourService::class.java) } answers {
             behaviourService
+        }
+        every { SpringContext.getBean(DocumentWrapperRepository::class.java) } answers {
+            documentWrapperRepository
         }
 
         every { codelistHandler.getCatalogCodelistValue(any(), any(), any()) } answers {
@@ -166,15 +170,17 @@ class Geodataservice : ShouldSpec() {
             result shouldBe expectedXml
         }
 
-        xshould("completeLuceneExport") {
+        should("completeLuceneExport") {
             every { documentService.getIncomingReferenceUUIDs(any(), "test-catalog", any()) } returns emptySet()
+            every { documentService.getParentWrapper(any()) } returns null
+            every { documentService.docWrapperRepo } returns documentWrapperRepository
 
-            var result = exportJsonToJson(indexExporter, "/export/ingrid/geo-service.maximal.sample.json")
-            // replace generated UUIDs and windows line endings
-            result = result
+            val result = exportJsonToJson(indexExporter, "/export/ingrid/geo-service.maximal.sample.json")
+                // replace generated UUIDs and windows line endings
                 .replace(GENERATED_UUID_REGEX, "ID_00000000-0000-0000-0000-000000000000")
                 .replace("\r\n", "\n")
                 .replace("\" : ", "\": ")
+                .trim()
 
             result shouldNotBe null
             result shouldBe SchemaUtils.getJsonFileContent("/export/ingrid/geodataservice.lucene.json")

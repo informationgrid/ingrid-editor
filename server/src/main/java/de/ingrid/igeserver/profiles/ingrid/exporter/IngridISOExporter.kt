@@ -34,15 +34,16 @@ class IngridISOExporter(
 
     override val typeInfo = ExportTypeInfo(
         DocumentCategory.DATA,
-        "ingridISO",
+        "ingridISOBeta",
         "ISO 19139",
-        "Export von Ingrid Dokumenten ISO Format für die Anzeige im Portal.",
+        "Export von Ingrid Dokumenten ISO Format für die Anzeige im Portal für InGrid >= 9.x.x.",
         "text/xml",
         "xml",
         listOf("ingrid"),
     )
 
     override fun run(doc: Document, catalogId: String, options: ExportOptions): String {
+        // TODO: Implement direct ISO export logic without IDF conversion
         val idf = idfExporter.run(doc, catalogId, options)
         return getISOFromIdfString(idf)
     }

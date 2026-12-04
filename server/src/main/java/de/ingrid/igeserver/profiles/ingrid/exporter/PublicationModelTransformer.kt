@@ -19,6 +19,10 @@
  */
 package de.ingrid.igeserver.profiles.ingrid.exporter
 
+import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Catalog
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDocumentInGrid
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LucenePublication
+
 open class PublicationModelTransformer(transformerConfig: TransformerConfig) : IngridModelTransformer(transformerConfig) {
 
     override val hierarchyLevelName = "document"
@@ -27,4 +31,35 @@ open class PublicationModelTransformer(transformerConfig: TransformerConfig) : I
     val baseDataText = data.publication?.baseDataText
     val publisherOrPlaceholder =
         if (publication?.publisher.isNullOrEmpty()) "Location of the editor" else publication?.publisher
+
+    override fun toLuceneDocument(
+        catalog: Catalog,
+        partner: String,
+        provider: String,
+    ): LuceneDocumentInGrid {
+        val doc = super.toLuceneDocument(catalog, partner, provider)
+        return doc.copy(
+            ingrid = doc.ingrid.copy(
+                publication = data.publication?.let {
+                    LucenePublication(
+                        author = it.author,
+                        publisher = it.publisher,
+                        publishedIn = it.publishedIn,
+                        placeOfPublication = it.placeOfPublication,
+                        volume = it.volume,
+                        pages = it.pages,
+                        publicationDate = it.publicationDate,
+                        location = it.location,
+                        isbn = it.isbn,
+                        publishingHouse = it.publishingHouse,
+                        documentType = codelists.getValue("3385", it.documentType),
+                        documentTypeRefUri = codelistRef("3385", it.documentType?.key),
+                        baseDataText = it.baseDataText,
+                        bibliographicData = it.bibliographicData,
+                        explanation = it.explanation,
+                    )
+                },
+            ),
+        )
+    }
 }
