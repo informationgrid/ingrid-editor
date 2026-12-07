@@ -208,7 +208,7 @@ open class AddressModelTransformer(
         )
     } ?: emptyList()
 
-    private fun mapCommunicationType(type: String?): String = when (type) {
+    fun mapCommunicationType(type: String?): String = when (type) {
         "1" -> "phone"
         "2" -> "fax"
         "3" -> "email"

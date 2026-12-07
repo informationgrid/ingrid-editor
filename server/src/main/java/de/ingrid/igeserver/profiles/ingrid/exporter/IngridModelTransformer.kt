@@ -1606,7 +1606,7 @@ open class IngridModelTransformer(
                 role = contact.relationType?.value,
                 name = contact.title,
                 communications = contact.allCommunications.map {
-                    LuceneCommunication(type = it.key, value = it.value)
+                    LuceneCommunication(type = contact.mapCommunicationType(it.key), value = it.value)
                 },
                 street = contact.street,
                 code = contact.zipCode,
