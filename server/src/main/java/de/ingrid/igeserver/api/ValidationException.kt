@@ -45,5 +45,7 @@ open class ValidationException protected constructor(
         }
 
         fun withReason(data: Any?, cause: Throwable? = null, errorCode: String? = null): ValidationException = ValidationException(STATUS_CODE, errorCode ?: ERROR_CODE, ERROR_TEXT, mapOf("error" to data), cause)
+
+        fun withReasonAndDocument(data: Any, document: Any, cause: Throwable? = null, errorCode: String? = null): ValidationException = ValidationException(STATUS_CODE, errorCode ?: ERROR_CODE, ERROR_TEXT, mapOf("error" to data, "document" to document), cause)
     }
 }

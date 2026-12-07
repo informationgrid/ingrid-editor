@@ -134,7 +134,7 @@ interface IgeExporter {
         val assertions = schema.validate(json, InputFormat.JSON)
 
         if (assertions.isNotEmpty()) {
-            throw ValidationException.withReason("JSON schema validation failed: ${assertions.joinToString(", ")}")
+            throw ValidationException.withReasonAndDocument("JSON schema validation failed: ${assertions.joinToString(", ")}", json)
         }
     }
 }

@@ -19,6 +19,7 @@
  */
 package de.ingrid.igeserver.exports.ingrid
 
+import de.ingrid.igeserver.IgeException
 import de.ingrid.igeserver.exports.GENERATED_UUID_REGEX
 import de.ingrid.igeserver.exports.IgeExporter
 import de.ingrid.igeserver.exports.convertToDocument
@@ -85,5 +86,14 @@ private fun exportJsonToString(exporter: IgeExporter, file: String, additional: 
         doc.catalog = Catalog().apply { identifier = "test-catalog" }
     }
 
-    return exporter.run(doc, "test-catalog") as String
+    try {
+        return exporter.run(doc, "test-catalog") as String
+    } catch (e: Exception) {
+        println("Error exporting document: ${e.message}")
+        if (e is IgeException) {
+            println("Error Data: ${e.data?.get("error")}")
+            println("Json Document: ${e.data?.get("document")}")
+        }
+        throw e
+    }
 }
