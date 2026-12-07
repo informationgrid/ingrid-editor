@@ -75,6 +75,8 @@ class OpenDataModelTransformer(
             description = dist.getStringOrEmpty("description"),
             license = mapLicense(licenseKey, byClause, languages),
             availability = mapAvailability(dist.getStringOrEmpty("availability.key")),
+            languages = dist.get("languages")?.values()?.mapNotNull { mapLanguage(it) } ?: emptyList(),
+            byClause = dist.getStringOrEmpty("byClause"),
         )
     } ?: emptyList()
 
