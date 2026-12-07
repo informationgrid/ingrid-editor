@@ -299,7 +299,7 @@ class OpenDataModelTransformer(
                     role = address.relationType?.value ?: address.relationType?.key,
                     name = address.title,
                     communications = address.allCommunications.map {
-                        LuceneCommunication(type = it.key, value = it.value)
+                        LuceneCommunication(type = mapCommunicationTyp(it.key), value = it.value)
                     },
                     street = address.street,
                     code = address.zipCode,

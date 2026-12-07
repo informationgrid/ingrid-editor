@@ -203,7 +203,7 @@ open class AddressModelTransformer(
 
     val allCommunications: List<KeyValue> = displayAddress.data.get("contact")?.values()?.map {
         KeyValue(
-            mapCommunicationType(it.get("type")?.getString("key")),
+            it.getString("type.key"),
             it.getString("connection"),
         )
     } ?: emptyList()
@@ -358,7 +358,7 @@ open class AddressModelTransformer(
             title = title,
             contacts = listOf(
                 LuceneAddressContact(
-                    communications = allCommunications.map { LuceneCommunication(type = it.key, value = it.value) },
+                    communications = allCommunications.map { LuceneCommunication(type = mapCommunicationType(it.key), value = it.value) },
                     street = street,
                     code = zipCode,
                     pocode = zipPoBox,

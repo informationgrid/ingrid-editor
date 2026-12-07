@@ -71,9 +71,9 @@ class OpenDataExporter(
 
     override val typeInfo: ExportTypeInfo = ExportTypeInfo(
         DocumentCategory.DATA,
-        "indexOpenData",
-        "Open-Data Index",
-        "Export der Datensätze für die weitere Verwendung im InGrid-System.",
+        "indexOpenDataBeta",
+        "Beta: Open-Data Index",
+        "Export der Datensätze für die weitere Verwendung im InGrid-System ab Version 9.x.x.",
         MediaType.APPLICATION_JSON_VALUE,
         "json",
         listOf("opendata", "ingrid-with-opendata"),
