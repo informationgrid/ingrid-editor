@@ -39,8 +39,8 @@ class InGridExporterOpenDataInGridClassic(
         ExportTypeInfo(
             DocumentCategory.DATA,
             "indexInGridIDFOpenInGridClassic",
-            "InGrid IDF OpenData + InGrid (Elasticsearch)",
-            "Export von InGrid und OpenData Dokumenten ins IDF Format für die Anzeige im Portal ins Elasticsearch-Format.",
+            "Index OpenData + InGrid (Elasticsearch, Classic)",
+            "Export von InGrid und OpenData Dokumenten ins IDF Format für die Anzeige im Portal ins Elasticsearch-Format für InGrid Versionen vor 9.0.0.",
             "application/json",
             "json",
             listOf("ingrid-with-opendata"),
