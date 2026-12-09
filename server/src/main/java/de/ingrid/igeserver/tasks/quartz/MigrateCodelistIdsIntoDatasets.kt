@@ -147,6 +147,10 @@ class MigrateCodelistIdsIntoDatasets(
     val fieldsLfUBayern = fieldsAddress + fieldsInGrid.filter { it.arrayField == "references" && it.subField == "urlDataType" } +
         listOf(FieldToCodelist("references", "urlDataType", "20002"))
 
+    val fieldsBkg = fieldsInGrid + listOf(
+        FieldToCodelist(null, "resource.accessConstraintsBkg", "10001"),
+        FieldToCodelist(null, "resource.useConstraintsBkg", "10003"),
+    )
     val fieldsLubw = fieldsAddress + fieldsInGrid +
         listOf(
             FieldToCodelist(null, "dataManagement", "30000"),
@@ -232,6 +236,7 @@ class MigrateCodelistIdsIntoDatasets(
         if (profile.identifier == "ingrid-hmdk") return fieldsHmdk
         if (profile.identifier == "ingrid-lfubayern") return fieldsLfUBayern
         if (profile.identifier == "ingrid-lubw") return fieldsLubw
+        if (profile.identifier == "ingrid-bkg") return fieldsBkg
         if (profile.identifier == "uvp" || profile.linkedProfiles.contains("uvp")) return fieldsUvp
         if (profile.identifier == "opendata" || profile.linkedProfiles.contains("opendata")) return fieldsOpendata
         if (profile.identifier == "test" || profile.linkedProfiles.contains("test")) return fieldsTest

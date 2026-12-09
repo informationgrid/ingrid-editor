@@ -77,8 +77,12 @@ class CommonMapperBkg(val isoData: IsoImportData) {
 
     private fun convertToKeyValueOfCodelistInDataLanguage(codelist: String, value: String?, dataField: String): KeyValue = isoData.codelistService.getCodelists(listOf(codelist)).firstOrNull()?.let {
         val entry: CodeListEntry? = it.entries.find { entry -> getDataField(entry.data, dataField) == value }
-        if (entry == null) KeyValue(null, value) else KeyValue(entry.id)
-    } ?: KeyValue(null, value)
+        if (entry == null) {
+            KeyValue(null, value, codelist)
+        } else {
+            KeyValue(entry.id, entry.getField(isoData.catalogLanguage), codelist)
+        }
+    } ?: KeyValue(null, value, codelist)
 
     private fun getDataField(jsonData: String?, field: String): String? {
         if (jsonData.isNullOrEmpty()) return null

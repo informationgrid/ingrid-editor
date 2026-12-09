@@ -210,6 +210,27 @@ class MigrateCodelistIdsIntoDatasetsTest : IntegrationTest() {
     }
 
     @Test
+    fun `migrate codelist ids inside documents for InGrid-BKG`() {
+        // Setup mock JobDataMap
+        every { jobExecutionContext.mergedJobDataMap } returns JobDataMap().apply {
+            this.put("catalogId", "test_catalog-bkg")
+        }
+
+        migrationTask.run(jobExecutionContext)
+
+        // BKG: GEODATASET
+        entityManager.createNativeQuery(
+            "SELECT data FROM document WHERE id = 1012",
+            JsonNode::class.java,
+        ).resultList.first()
+            .let {
+                it as JsonNode
+                it.getString("resource.accessConstraintsBkg._codelistId") shouldBe "10001"
+                it.getString("resource.useConstraintsBkg._codelistId") shouldBe "10003"
+            }
+    }
+
+    @Test
     fun `migrate codelist ids inside documents for UVP`() {
         // Setup mock JobDataMap
         every { jobExecutionContext.mergedJobDataMap } returns JobDataMap().apply {
