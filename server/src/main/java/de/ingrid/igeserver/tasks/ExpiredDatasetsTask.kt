@@ -86,6 +86,8 @@ class ExpiredDatasetsTask(
             return
         }
 
+        resetExpiryStateOfModifiedDatasets(catalog)
+
         val expireDate = OffsetDateTime.now().minusDays(expiryDuration.toLong())
 
         // only fill if notify days before expiry is set
@@ -122,6 +124,34 @@ class ExpiredDatasetsTask(
 
         this.sendExpiryNotificationMails(expiredDatasets, ExpiryState.EXPIRED, linkstub, catalogType)
         this.sendExpiryNotificationMails(aboutToExpireDatasets, ExpiryState.TO_BE_EXPIRED, linkstub, catalogType)
+    }
+
+    /**
+     * Starts a new expiry cycle (warning, expired, repeat) for datasets whose published version was modified after
+     * the last notification. Only the row in state PUBLISHED is compared, so newer drafts (DRAFT_AND_PUBLISHED) or
+     * pending versions don't reset the state while the published content is still outdated. On (re-)publish the
+     * former draft row becomes the PUBLISHED row with a fresh contentmodified, which triggers the reset here.
+     * Rows notified before last_expiry_time was introduced (NULL) are left untouched.
+     */
+    fun resetExpiryStateOfModifiedDatasets(catalog: Catalog) {
+        val count = ClosableTransaction(transactionManager).use {
+            entityManager.createNativeQuery(
+                """
+                UPDATE document_wrapper dw
+                    SET expiry_state = :initialState, last_expiry_time = NULL
+                    FROM document d
+                    WHERE d.uuid = dw.uuid AND d.catalog_id = dw.catalog_id AND d.state = 'PUBLISHED'
+                      AND dw.catalog_id = :catalogId
+                      AND dw.expiry_state > :initialState
+                      AND dw.last_expiry_time IS NOT NULL
+                      AND d.contentmodified > dw.last_expiry_time
+                """,
+            )
+                .setParameter("initialState", ExpiryState.INITIAL.value)
+                .setParameter("catalogId", catalog.id)
+                .executeUpdate()
+        }
+        if (count > 0) log.info("Reset expiry state of $count modified datasets for catalog ${catalog.name}")
     }
 
     private fun mapToDataset(dbResponse: Array<Any?>): ExpiredDataset = ExpiredDataset(
