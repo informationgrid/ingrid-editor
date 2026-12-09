@@ -120,18 +120,8 @@ class ExpiredDatasetsTask(
         val linkstub = "${appSettings.appUrl}/${catalog.identifier}"
         val catalogType = catalog.type
 
-        try {
-            this.sendExpiryNotificationMails(expiredDatasets, ExpiryState.EXPIRED, linkstub, catalogType)
-            this.sendExpiryNotificationMails(aboutToExpireDatasets, ExpiryState.TO_BE_EXPIRED, linkstub, catalogType)
-
-            this.updateExpiryState(expiredDatasets, ExpiryState.EXPIRED)
-            this.updateExpiryState(aboutToExpireDatasets, ExpiryState.TO_BE_EXPIRED)
-        } catch (e: Exception) {
-            log.error(
-                "Error sending expiry notification mails for catalog ${catalog.name}. Expiry states not updated.",
-                e,
-            )
-        }
+        this.sendExpiryNotificationMails(expiredDatasets, ExpiryState.EXPIRED, linkstub, catalogType)
+        this.sendExpiryNotificationMails(aboutToExpireDatasets, ExpiryState.TO_BE_EXPIRED, linkstub, catalogType)
     }
 
     private fun mapToDataset(dbResponse: Array<Any?>): ExpiredDataset = ExpiredDataset(
@@ -186,69 +176,87 @@ class ExpiredDatasetsTask(
         return (query.resultList as List<Array<Any?>>).map { mapToDataset(it) }
     }
 
+    /**
+     * Sends one mail per responsible user and persists the new expiry state right after each successful mail.
+     * A failing recipient (unknown user, missing email, rejected address) is logged and skipped; its datasets keep
+     * their state, so they are picked up again on the next run, while all other recipients are not notified twice.
+     * Datasets without a responsible user cannot be notified and are marked directly.
+     */
     fun sendExpiryNotificationMails(
         expiredDatasetList: List<ExpiredDataset>,
         expiryState: ExpiryState = ExpiryState.EXPIRED,
         linkstub: String,
         catalogType: String,
     ) {
-        val emailDatasetMap = this.createMailDatasetMap(expiredDatasetList)
-        val it: Iterator<Map.Entry<String, List<ExpiredDataset>>> = emailDatasetMap.entries.iterator()
+        val (withResponsible, withoutResponsible) = expiredDatasetList.partition { it.responsibleUserLogin != null }
+        withoutResponsible.forEach {
+            log.warn("Dataset ${it.uuid} has no responsible user. Email notification will be skipped.")
+        }
+        updateExpiryState(withoutResponsible, expiryState)
 
-        while (it.hasNext()) {
-            val (login, expDatasets) = it.next()
-
-            val recipient = keycloakService.getUser(login).email
-
-            val subject =
-                if (ExpiryState.EXPIRED == expiryState) mailProps.subjectDatasetIsExpired else mailProps.subjectDatasetWillExpire
-
-            val output = StringOutput()
-
-            val baseTemplate =
-                if (ExpiryState.EXPIRED == expiryState) "expired-template.jte" else "will-expire-template.jte"
-            val defaultTemplate = "export/$baseTemplate"
-            val profileTemplate = "export/$catalogType/$baseTemplate"
-            // check if profile specific template exists, otherwise use default
-            val template =
-                if (templateEngine.hasTemplate(profileTemplate)) profileTemplate else defaultTemplate
-            templateEngine.render(
-                template,
-                mapOf(
-                    "map" to mapOf(
-                        "datasets" to expDatasets,
-                        "linkstub" to linkstub,
-                    ),
-                ),
-                output,
-            )
-
-            val text = output.toString()
-            log.debug("Sending expired datasets mail to $recipient")
-            emailService.sendEmail(
-                recipient,
-                subject,
-                text,
-                true,
-            )
+        withResponsible.groupBy { it.responsibleUserLogin!! }.forEach { (login, expDatasets) ->
+            try {
+                val sent = sendExpiryNotificationMail(login, expDatasets, expiryState, linkstub, catalogType)
+                if (sent) updateExpiryState(expDatasets, expiryState)
+            } catch (e: Exception) {
+                log.error(
+                    "Error sending expiry notification mail to user '$login' for datasets " +
+                        "${expDatasets.map { it.uuid }}. Expiry state of these datasets not updated.",
+                    e,
+                )
+            }
         }
     }
 
-    private fun createMailDatasetMap(expiredDatasetList: List<ExpiredDataset>): Map<String, MutableList<ExpiredDataset>> {
-        val mailDatasetMap: MutableMap<String, MutableList<ExpiredDataset>> = HashMap()
-        for (expDataset in expiredDatasetList) {
-            val login = expDataset.responsibleUserLogin ?: run {
-                log.warn("Dataset ${expDataset.uuid} has no responsible user. Email notification will be skipped.")
-                continue
-            }
-            var datasetList = mailDatasetMap[login]
-            if (datasetList == null) {
-                datasetList = ArrayList()
-                mailDatasetMap[login] = datasetList
-            }
-            datasetList.add(expDataset)
+    /** @return false if the mail was skipped because the user has no email address */
+    private fun sendExpiryNotificationMail(
+        login: String,
+        expDatasets: List<ExpiredDataset>,
+        expiryState: ExpiryState,
+        linkstub: String,
+        catalogType: String,
+    ): Boolean {
+        val recipient = keycloakService.getUser(login).email
+        if (recipient.isBlank()) {
+            log.warn(
+                "User '$login' has no email address. Expiry notification for datasets " +
+                    "${expDatasets.map { it.uuid }} skipped.",
+            )
+            return false
         }
-        return mailDatasetMap
+
+        val subject =
+            if (ExpiryState.EXPIRED == expiryState) mailProps.subjectDatasetIsExpired else mailProps.subjectDatasetWillExpire
+
+        val output = StringOutput()
+
+        val baseTemplate =
+            if (ExpiryState.EXPIRED == expiryState) "expired-template.jte" else "will-expire-template.jte"
+        val defaultTemplate = "export/$baseTemplate"
+        val profileTemplate = "export/$catalogType/$baseTemplate"
+        // check if profile specific template exists, otherwise use default
+        val template =
+            if (templateEngine.hasTemplate(profileTemplate)) profileTemplate else defaultTemplate
+        templateEngine.render(
+            template,
+            mapOf(
+                "map" to mapOf(
+                    "datasets" to expDatasets,
+                    "linkstub" to linkstub,
+                ),
+            ),
+            output,
+        )
+
+        val text = output.toString()
+        log.debug("Sending expired datasets mail to $recipient")
+        emailService.sendEmail(
+            recipient,
+            subject,
+            text,
+            true,
+        )
+        return true
     }
 
     private fun updateExpiryState(expiredDatasetList: List<ExpiredDataset>, state: ExpiryState) {
