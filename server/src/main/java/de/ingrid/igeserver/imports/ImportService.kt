@@ -245,7 +245,7 @@ class ImportService(
         .map { removeReferencesWithNoType(it) }
         .flatMap { it.references + it }
         .distinctBy { Pair(it.document.uuid, it.forcePublish) }
-        .sortedWith(ReferenceComparator)
+        .sortedWith(referenceComparator)
 
     /**
      * References with no types are additional addresses generated from one address, e.g. parent organisation
@@ -267,18 +267,12 @@ class ImportService(
         return analysis
     }
 
-    private class ReferenceComparator {
-
-        companion object : Comparator<DocumentAnalysis> {
-
-            override fun compare(a: DocumentAnalysis, b: DocumentAnalysis): Int = when {
-                // addresses should be listed first
-                a.isAddress && !b.isAddress -> -1
-
-                b.isAddress && !a.isAddress -> 1
-
-                else -> 0
-            }
+    // addresses first, geo services last, all else inbetween
+    private val referenceComparator = compareBy<DocumentAnalysis> {
+        when {
+            it.isAddress -> 0
+            it.document.type == "InGridGeoService" -> 2
+            else -> 1
         }
     }
 
