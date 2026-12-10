@@ -100,8 +100,8 @@ name: InGrid Editor
 applicationSuite: InGrid
 platforms:
   - web
-releaseDate: '2026-04-01'
+releaseDate: '2026-12-10'
 softwareType: standalone/web
-softwareVersion: 8.3.0
+softwareVersion: 8.5.3
 url: 'https://gitlab.opencode.de/informationgrid/ingrid-editor'
 logo: 'publiccode_ingrid_logo.svg'
