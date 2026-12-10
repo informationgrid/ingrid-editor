@@ -1,5 +1,19 @@
 # Changelog
 
+## 8.5.3 (10.12.2026)
+
+### Features
+
+* KI-Anbindung im Editor (#9063)
+* Editor: Schlagwort IZG-relevant als Merkmal anlegen (#9364)
+* [SECURITY ISSUE] Tomcat - CVE-2026-101356 - HTTP2 (#9671)
+
+### Bugfixes
+
+* Indizierung dauert lange (#9200)
+* Fehler beim Upload von Dokumenten im Verfahrensschritt "Unterrichtung über den Untersuchungsrahmen" (#9750)
+* Monitoring-Meldung unberechtigt, Synchronisationsproblem? (#9805)
+
 ## 8.5.2 (12.11.2026)
 
 ### Features
