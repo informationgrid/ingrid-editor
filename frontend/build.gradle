@@ -82,8 +82,18 @@ tasks.register('test', YarnTask) {
   args = ['run', 'test-ci']
 }
 
-tasks.register('testFormatting', YarnTask) {
-  args = ['prettier', '--check', "."]
+tasks.register('prettierCheck', YarnTask) {
+  dependsOn 'yarnInstall'
+  args = ['prettier', '--check', '.', '--config', '.prettierrc.json', '--ignore-path', '.prettierignore']
+}
+
+tasks.register('prettierApply', YarnTask) {
+  dependsOn 'yarnInstall'
+  args = ['prettier', '--write', '.', '--config', '.prettierrc.json', '--ignore-path', '.prettierignore']
+}
+
+tasks.register('testFormatting') {
+  dependsOn 'prettierCheck'
 }
 
 tasks.register('prepareFrontendDist', Sync) {
@@ -131,4 +141,20 @@ spotless {
     target 'src/**/*.ts'
     licenseHeaderFile(file('../LICENSE'), '(import|const|declare|export|var) ').updateYearWithLatest(true)
   }
+}
+
+tasks.named('spotlessCheck') {
+  dependsOn 'prettierCheck'
+}
+
+tasks.named('spotlessApply') {
+  dependsOn 'prettierApply'
+}
+
+tasks.named('prettierApply') {
+  mustRunAfter 'spotlessTypescriptApply'
+}
+
+tasks.named('prettierCheck') {
+  mustRunAfter 'prettierApply'
 }
