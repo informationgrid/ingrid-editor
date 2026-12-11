@@ -1,6 +1,7 @@
 @if (showMore()) {
     <div
-        [@slideDown]
+        animate.enter="user-header-more-enter"
+        animate.leave="user-header-more-leave"
         data-cy="headerMoreData"
         class="more-info"
         [formGroup]="form()"

@@ -1,5 +1,9 @@
 @if (showMore()) {
-    <div [@slideDown] class="more-info">
+    <div
+        animate.enter="group-header-more-enter"
+        animate.leave="group-header-more-leave"
+        class="more-info"
+    >
         <div class="flex-row">
             <div>Erstellt am</div>
             @if (group?.data?.creationDate) {

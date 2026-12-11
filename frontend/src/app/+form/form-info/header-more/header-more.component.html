@@ -1,5 +1,9 @@
 @if (showMore()) {
-    <div [@slideDown] [@.disabled]="animationsDisabled" class="more-info">
+    <div
+        [animate.enter]="animationsDisabled ? '' : 'slide-down-enter'"
+        animate.leave="slide-down-leave"
+        class="more-info"
+    >
         @if (metadata().docType !== "FOLDER" && !hideFields.state) {
             <div class="flex-row">
                 <div>Status</div>

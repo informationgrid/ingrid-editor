@@ -29,13 +29,6 @@ import {
   viewChild,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import {
-  animate,
-  state,
-  style,
-  transition,
-  trigger,
-} from "@angular/animations";
 import { FlowConfig, NgxFlowModule, Transfer } from "@flowjs/ngx-flow";
 import { map, skip } from "rxjs/operators";
 import { IgeError } from "../../models/ige-error";
@@ -54,12 +47,6 @@ import { FlowChunk } from "flowjs";
   selector: "ige-file-upload",
   templateUrl: "./upload.component.html",
   styleUrls: ["./upload.component.scss"],
-  animations: [
-    trigger("fadeInOut", [
-      state("in", style({ opacity: 100 })),
-      transition("* => void", [animate(300, style({ opacity: 0 }))]),
-    ]),
-  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgxFlowModule, MatIcon, MatButton, UploadItemComponent, AsyncPipe],
 })

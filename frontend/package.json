@@ -20,7 +20,6 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/animations": "^22.2.3",
     "@angular/cdk": "^22.2.3",
     "@angular/common": "^22.2.3",
     "@angular/compiler": "^22.2.3",
@@ -28,7 +27,6 @@
     "@angular/forms": "^22.2.3",
     "@angular/material": "^22.2.3",
     "@angular/platform-browser": "^22.2.3",
-    "@angular/platform-browser-dynamic": "^22.2.3",
     "@angular/router": "^22.2.3",
     "@flowjs/flow.js": "^2.14.1",
     "@flowjs/ngx-flow": "^21.0.0",
@@ -53,11 +51,12 @@
     "uuid": "^14.0.3"
   },
   "devDependencies": {
+    "@angular/animations": "^22.2.3",
     "@angular/build": "^22.2.3",
     "@angular/cli": "^22.2.3",
     "@angular/compiler-cli": "^22.2.3",
     "@cyclonedx/yarn-plugin-cyclonedx": "^3.4.0",
-    "@ngneat/spectator": "^22.1.0",
+    "@ngneat/spectator": "patch:@ngneat/spectator@npm%3A22.1.0#~/.yarn/patches/@ngneat-spectator-npm-22.1.0-b985cd5f87.patch",
     "@types/file-saver-es": "~2.0.3",
     "@types/flowjs": "~2.13.14",
     "@types/jsdom": "^27",

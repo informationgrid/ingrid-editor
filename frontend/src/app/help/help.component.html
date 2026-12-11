@@ -1,7 +1,7 @@
 <div
     class="outer-wrapper"
     [class.collapsed]="menuState === 'collapsed'"
-    [@openClose]="menuState"
+    [class.maximized]="menuState === 'maximized'"
 >
     <button class="btn-help btn btn-outline-dark" (click)="toggleState()">
         <span class="fa fa-question"></span>

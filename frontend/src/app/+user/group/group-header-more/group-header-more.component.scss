@@ -24,3 +24,35 @@
     padding-bottom: 10px;
   }
 }
+
+.group-header-more-enter {
+  animation: group-header-more-enter 250ms ease-out both;
+}
+
+.group-header-more-leave {
+  animation: group-header-more-leave 250ms linear both;
+}
+
+@keyframes group-header-more-enter {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+
+  to {
+    height: 60px;
+    opacity: 1;
+  }
+}
+
+@keyframes group-header-more-leave {
+  from {
+    height: 60px;
+    opacity: 1;
+  }
+
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}

@@ -24,7 +24,6 @@ import {
   input,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { animate, style, transition, trigger } from "@angular/animations";
 import { Group } from "../../../models/user-group";
 import { MatTooltip } from "@angular/material/tooltip";
 import { DatePipe } from "@angular/common";
@@ -33,18 +32,6 @@ import { DatePipe } from "@angular/common";
   selector: "group-header-more",
   templateUrl: "./group-header-more.component.html",
   styleUrls: ["./group-header-more.component.scss"],
-  animations: [
-    trigger("slideDown", [
-      transition(":enter", [
-        style({ height: 0, opacity: 0 }),
-        animate("250ms ease-out", style({ height: 60, opacity: 1 })),
-      ]),
-      transition(":leave", [
-        style({ height: 60, opacity: 1 }),
-        animate("250ms linear", style({ height: 0, opacity: 0 })),
-      ]),
-    ]),
-  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatTooltip, DatePipe],
 })

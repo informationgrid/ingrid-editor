@@ -35,3 +35,41 @@
     padding-top: 0 !important;
   }
 }
+
+.slide-down-enter,
+.slide-down-leave {
+  overflow: hidden;
+  interpolate-size: allow-keywords;
+}
+
+.slide-down-enter {
+  animation: form-header-more-enter 300ms ease-in-out both;
+}
+
+.slide-down-leave {
+  animation: form-header-more-leave 300ms ease-in-out both;
+}
+
+@keyframes form-header-more-enter {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+
+  to {
+    height: auto;
+    opacity: 1;
+  }
+}
+
+@keyframes form-header-more-leave {
+  from {
+    height: auto;
+    opacity: 1;
+  }
+
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}

@@ -1,5 +1,6 @@
 .outer-wrapper {
   max-width: 800px;
+  width: 300px;
   position: fixed;
   background-color: white;
   border-left: 1px solid #eeeeee;
@@ -10,6 +11,21 @@
   -webkit-box-shadow: 0 0 5px #666;
   -moz-box-shadow: 0 0 5px #666;
   box-shadow: 0 0 5px #666;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 200ms ease-in,
+    width 200ms ease-in;
+}
+
+.outer-wrapper.collapsed {
+  transform: translate3d(100%, 0, 0);
+  transition:
+    transform 200ms ease-out,
+    width 200ms ease-out;
+}
+
+.outer-wrapper.maximized {
+  width: 95%;
 }
 
 .wrapper {

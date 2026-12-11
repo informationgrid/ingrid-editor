@@ -24,7 +24,6 @@ import {
   OnInit,
   input,
 } from "@angular/core";
-import { animate, style, transition, trigger } from "@angular/animations";
 import { ConfigService } from "../../../services/config/config.service";
 import { ContextHelpService } from "../../../services/context-help/context-help.service";
 import { FormStateService } from "../../form-state.service";
@@ -39,18 +38,6 @@ import { UiStore } from "../../../store/ui.store";
   selector: "ige-header-more",
   templateUrl: "./header-more.component.html",
   styleUrls: ["./header-more.component.scss"],
-  animations: [
-    trigger("slideDown", [
-      transition(":enter", [
-        style({ height: 0, opacity: 0, overflow: "hidden" }),
-        animate("300ms", style({ height: "*", opacity: 1 })),
-      ]),
-      transition(":leave", [
-        style({ height: "*", opacity: 1, overflow: "hidden" }),
-        animate("300ms", style({ height: 0, opacity: 0 })),
-      ]),
-    ]),
-  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,

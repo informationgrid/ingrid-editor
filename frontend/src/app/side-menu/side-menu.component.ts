@@ -36,7 +36,6 @@ import {
 } from "../services/config/config.service";
 import { MainMenuService } from "../menu/main-menu.service";
 import { NavigationEnd, Route, Router } from "@angular/router";
-import { animate, style, transition, trigger } from "@angular/animations";
 import { TranslocoDirective } from "@jsverse/transloco";
 import {
   MatListItem,
@@ -53,18 +52,6 @@ import { UiStore } from "../store/ui.store";
   selector: "ige-side-menu",
   templateUrl: "./side-menu.component.html",
   styleUrls: ["./side-menu.component.scss"],
-  animations: [
-    trigger("toggle", [
-      transition("collapsed => expanded", [
-        style({ width: 56 }),
-        animate("300ms ease-in", style({ width: 300 })),
-      ]),
-      transition("* => collapsed", [
-        style({ width: 300 }),
-        animate("300ms ease-out", style({ width: 56 })),
-      ]),
-    ]),
-  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
@@ -89,7 +76,6 @@ export class SideMenuComponent implements OnInit {
   menuIsExpanded: Signal<boolean> = this.uiStore.sidebarExpanded;
 
   currentRoute = signal<string | undefined>(undefined);
-  toggleState = "collapsed";
   catalogId = ConfigService.catalogId;
   configuration: Configuration;
 
@@ -121,7 +107,6 @@ export class SideMenuComponent implements OnInit {
 
   toggleSidebar(setExanded: boolean) {
     this.menuService.toggleSidebar(setExanded);
-    this.toggleState = setExanded ? "expanded" : "collapsed";
   }
 
   private checkIfUserHasAccess(route: Route): boolean {

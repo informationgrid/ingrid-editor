@@ -300,20 +300,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular/platform-browser-dynamic@npm:^22.2.3":
-  version: 22.2.3
-  resolution: "@angular/platform-browser-dynamic@npm:22.2.3"
-  dependencies:
-    tslib: "npm:^2.3.0"
-  peerDependencies:
-    "@angular/common": 22.2.3
-    "@angular/compiler": 22.2.3
-    "@angular/core": 22.2.3
-    "@angular/platform-browser": 22.2.3
-  checksum: 10c0/fc2a0e7937b5520c324643bb11407841e032e20fad2f12aad4094cf5b9c364f9d75ae41dc81bd61ac6e88e31e89eb7d9c56abcc9eb21a533b294acf199e09169
-  languageName: node
-  linkType: hard
-
 "@angular/platform-browser@npm:^22.2.3":
   version: 22.2.3
   resolution: "@angular/platform-browser@npm:22.2.3"
@@ -1548,7 +1534,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ngneat/spectator@npm:^22.1.0":
+"@ngneat/spectator@npm:22.1.0":
   version: 22.1.0
   resolution: "@ngneat/spectator@npm:22.1.0"
   dependencies:
@@ -1560,6 +1546,21 @@ __metadata:
     "@angular/common": ">= 20.0.0"
     "@angular/router": ">= 20.0.0"
   checksum: 10c0/cae00af6ce35d62ab0d09eddd550de57d326fd8767d37d7b7bacf9e9e57db919debc53e247042118c532fe5fc843baa0f32e2c198e86b4908ebddd5e8ba15800
+  languageName: node
+  linkType: hard
+
+"@ngneat/spectator@patch:@ngneat/spectator@npm%3A22.1.0#~/.yarn/patches/@ngneat-spectator-npm-22.1.0-b985cd5f87.patch":
+  version: 22.1.0
+  resolution: "@ngneat/spectator@patch:@ngneat/spectator@npm%3A22.1.0#~/.yarn/patches/@ngneat-spectator-npm-22.1.0-b985cd5f87.patch::version=22.1.0&hash=0da66a"
+  dependencies:
+    "@testing-library/dom": "npm:^10.4.1"
+    jquery: "npm:^3.7.1"
+    tslib: "npm:^2.6.2"
+  peerDependencies:
+    "@angular/animations": ">= 20.0.0"
+    "@angular/common": ">= 20.0.0"
+    "@angular/router": ">= 20.0.0"
+  checksum: 10c0/e64ee2fed30d15339b6763dbd40044d6e98d039da8e3eb689667f48a264c48615571b6518193052cf2dde8d5b14a14dc2062ad5dc41b1fb52344ff0f412744a4
   languageName: node
   linkType: hard
 
@@ -3627,14 +3628,13 @@ __metadata:
     "@angular/forms": "npm:^22.2.3"
     "@angular/material": "npm:^22.2.3"
     "@angular/platform-browser": "npm:^22.2.3"
-    "@angular/platform-browser-dynamic": "npm:^22.2.3"
     "@angular/router": "npm:^22.2.3"
     "@cyclonedx/yarn-plugin-cyclonedx": "npm:^3.4.0"
     "@flowjs/flow.js": "npm:^2.14.1"
     "@flowjs/ngx-flow": "npm:^21.0.0"
     "@geoman-io/leaflet-geoman-free": "npm:^2.20.3"
     "@jsverse/transloco": "npm:8.4.0"
-    "@ngneat/spectator": "npm:^22.1.0"
+    "@ngneat/spectator": "patch:@ngneat/spectator@npm%3A22.1.0#~/.yarn/patches/@ngneat-spectator-npm-22.1.0-b985cd5f87.patch"
     "@ngrx/signals": "npm:22.0.1"
     "@ngx-formly/core": "npm:7.1.0"
     "@ngx-formly/material": "npm:7.1.0"

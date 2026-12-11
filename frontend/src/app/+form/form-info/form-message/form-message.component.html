@@ -2,7 +2,8 @@
     <div
         class="wrapper"
         [ngClass]="type.severity"
-        [@slideDown]
+        animate.enter="slide-down-enter"
+        animate.leave="slide-down-leave"
         role="alert"
         data-cy="form-message"
     >

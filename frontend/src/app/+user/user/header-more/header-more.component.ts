@@ -23,7 +23,6 @@ import {
   input,
   OnInit,
 } from "@angular/core";
-import { animate, style, transition, trigger } from "@angular/animations";
 import { FrontendUser } from "../../user";
 import { ReactiveFormsModule, UntypedFormGroup } from "@angular/forms";
 import { DatePipe } from "@angular/common";
@@ -32,18 +31,6 @@ import { DatePipe } from "@angular/common";
   selector: "user-header-more",
   templateUrl: "./header-more.component.html",
   styleUrls: ["./header-more.component.scss"],
-  animations: [
-    trigger("slideDown", [
-      transition(":enter", [
-        style({ height: 0, opacity: 0 }),
-        animate("300ms", style({ height: 134, opacity: 1 })),
-      ]),
-      transition(":leave", [
-        style({ height: 134, opacity: 1 }),
-        animate("300ms", style({ height: 0, opacity: 0 })),
-      ]),
-    ]),
-  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, DatePipe],
 })

@@ -16,6 +16,22 @@
   gap: 24px;
 }
 
+.error-panel-enter {
+  animation: error-panel-enter 500ms ease-in both;
+}
+
+@keyframes error-panel-enter {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+
+  to {
+    height: 36px;
+    opacity: 1;
+  }
+}
+
 .btn-close {
   position: absolute;
   right: 10px;

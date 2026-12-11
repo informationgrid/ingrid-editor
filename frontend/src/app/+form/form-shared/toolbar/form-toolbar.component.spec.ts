@@ -32,7 +32,6 @@ import {
   Separator,
   ToolbarItem,
 } from "./form-toolbar.service";
-import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { FormToolbarComponent } from "./form-toolbar.component";
 import { Subject } from "rxjs";
 import { MatTabsModule } from "@angular/material/tabs";

@@ -74,7 +74,6 @@ import { pluginProvider } from "./app/plugin.provider";
 import { AngularSplitModule } from "angular-split";
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { bootstrapApplication, BrowserModule } from "@angular/platform-browser";
-import { provideAnimations } from "@angular/platform-browser/animations";
 import { InlineHelpWrapperComponent } from "./app/formly/wrapper/inline-help-wrapper/inline-help-wrapper.component";
 import { AddonsWrapperComponent } from "./app/formly/wrapper/addons/addons-wrapper.component";
 import { AiSuggestWrapperComponent } from "./app/formly/wrapper/ai-suggest/ai-suggest-wrapper.component";
@@ -384,7 +383,6 @@ bootstrapApplication(AppComponent, {
           { name: "section", component: SectionWrapper },
           { name: "sub-section", component: SubSectionWrapper },
           { name: "button", component: ButtonWrapperComponent },
-          // { name: "animation", component: AnimationWrapperComponent },
         ],
         validationMessages: [
           { name: "maxLength", message: "Max length is required" },
@@ -513,7 +511,6 @@ bootstrapApplication(AppComponent, {
     },
     // PLUGINS
     pluginProvider,
-    provideAnimations(),
     // Matomo
     provideMatomo(
       {

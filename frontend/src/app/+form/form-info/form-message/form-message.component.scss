@@ -4,6 +4,14 @@
   display: block;
   line-height: 24px;
 
+  .slide-down-enter {
+    animation: form-message-enter 300ms ease-in both;
+  }
+
+  .slide-down-leave {
+    animation: form-message-leave 300ms ease-out both;
+  }
+
   .wrapper {
     display: flex;
     padding: 4px 10px 4px 36px;
@@ -41,5 +49,29 @@
         word-break: break-word;
       }
     }
+  }
+}
+
+@keyframes form-message-enter {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+
+  to {
+    height: 48px;
+    opacity: 1;
+  }
+}
+
+@keyframes form-message-leave {
+  from {
+    height: 48px;
+    opacity: 1;
+  }
+
+  to {
+    height: 0;
+    opacity: 0;
   }
 }

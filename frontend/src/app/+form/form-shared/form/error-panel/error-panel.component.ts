@@ -25,7 +25,6 @@ import {
   input,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import { animate, style, transition, trigger } from "@angular/animations";
 import { MatIconModule } from "@angular/material/icon";
 import { MatButtonModule } from "@angular/material/button";
 import { DocumentService } from "../../../../services/document/document.service";
@@ -36,14 +35,6 @@ import { forkJoin, timer } from "rxjs";
   selector: "ige-error-panel",
   templateUrl: "./error-panel.component.html",
   styleUrls: ["./error-panel.component.scss"],
-  animations: [
-    trigger("slideDown", [
-      transition(":enter", [
-        style({ height: 0, opacity: 0 }),
-        animate("500ms ease-in", style({ height: 36, opacity: 1 })),
-      ]),
-    ]),
-  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatIconModule, MatButtonModule],
 })
