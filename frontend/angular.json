@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "ige-ng": {
+    "ingrid-editor": {
       "root": "",
       "projectType": "application",
       "architect": {
@@ -114,14 +114,14 @@
           "options": {
             "proxyConfig": "src/environments/proxy.config.json",
             "port": 4300,
-            "buildTarget": "ige-ng:build"
+            "buildTarget": "ingrid-editor:build"
           },
           "configurations": {
             "production": {
-              "buildTarget": "ige-ng:build:production"
+              "buildTarget": "ingrid-editor:build:production"
             },
             "development": {
-              "buildTarget": "ige-ng:build:development"
+              "buildTarget": "ingrid-editor:build:development"
             }
           },
           "defaultConfiguration": "development"

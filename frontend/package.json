@@ -1,5 +1,5 @@
 {
-  "name": "ige-ng",
+  "name": "ingrid-editor",
   "version": "0.1.0",
   "license": "MIT",
   "scripts": {
@@ -7,9 +7,9 @@
     "start": "ng serve",
     "fix-prettier": "prettier -w src",
     "browserslist": "browserslist --update-db",
-    "build": "ng build ige-ng",
-    "prod": "ng build ige-ng --configuration production",
-    "prod-stats": "ng build ige-ng --configuration production --stats-json",
+    "build": "ng build ingrid-editor",
+    "prod": "ng build ingrid-editor --configuration production",
+    "prod-stats": "ng build ingrid-editor --configuration production --stats-json",
     "update-angular": "ng update @angular/cli @angular/core --allow-dirty",
     "update-material": "ng update @angular/cdk @angular/material --allow-dirty --force",
     "test": "ng test",
