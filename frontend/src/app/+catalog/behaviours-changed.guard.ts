@@ -31,9 +31,7 @@ import { CatalogSettingsComponent } from "./catalog-settings.component";
 @Injectable({
   providedIn: "root",
 })
-export class BehavioursChangedGuard
-  implements CanDeactivate<CatalogSettingsComponent>
-{
+export class BehavioursChangedGuard implements CanDeactivate<CatalogSettingsComponent> {
   constructor(private dialog: MatDialog) {}
 
   canDeactivate(

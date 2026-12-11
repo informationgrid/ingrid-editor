@@ -54,9 +54,10 @@ export class BwastrLocatorService {
       : null;
 
     return this.http
-      .post<
-        BwastrLocatorSearchResponse[]
-      >(ConfigService.backendApiUrl + "search/bwastr", query)
+      .post<BwastrLocatorSearchResponse[]>(
+        ConfigService.backendApiUrl + "search/bwastr",
+        query,
+      )
       .pipe(
         map((res) => {
           return codelistBwastr ? [codelistBwastr, ...res] : res;

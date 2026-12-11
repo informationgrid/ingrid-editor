@@ -78,11 +78,7 @@ export interface SelectCategory {
 }
 
 export type CodelistSort =
-  | "NO_SORT"
-  | "value"
-  | "label"
-  | "sortkey"
-  | "description";
+  "NO_SORT" | "value" | "label" | "sortkey" | "description";
 
 @Injectable({
   providedIn: "root",

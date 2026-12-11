@@ -30,12 +30,7 @@ export interface FormularMenuItem {
 }
 
 export type MenuId =
-  | "address"
-  | "dataset"
-  | "user"
-  | "group"
-  | "settings"
-  | "publish";
+  "address" | "dataset" | "user" | "group" | "settings" | "publish";
 
 @Injectable({
   providedIn: "root",

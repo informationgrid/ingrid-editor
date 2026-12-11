@@ -62,12 +62,7 @@ export interface FacetGroup {
   filter: QuickFilter[];
   combine?: "AND" | "OR";
   viewComponent:
-    | "CHECKBOX"
-    | "RADIO"
-    | "DOC_ADDRESS"
-    | "SPATIAL"
-    | "TIMESPAN"
-    | "SELECT";
+    "CHECKBOX" | "RADIO" | "DOC_ADDRESS" | "SPATIAL" | "TIMESPAN" | "SELECT";
 }
 
 export class ResearchResponse {

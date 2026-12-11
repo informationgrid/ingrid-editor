@@ -24,11 +24,7 @@ import { UiStore } from "../store/ui.store";
 
 // the values must match with the actual route!
 export type TabPage =
-  | "research"
-  | "manage"
-  | "importExport"
-  | "catalogs"
-  | "reports";
+  "research" | "manage" | "importExport" | "catalogs" | "reports";
 
 export interface Tab {
   label: string;

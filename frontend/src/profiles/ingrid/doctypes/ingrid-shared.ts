@@ -77,14 +77,14 @@ interface AdditionalInformationSectionOptions {
 }
 
 export enum IngridClass {
-  "InGridSpecialisedTask" = "0",
-  "InGridGeoDataset" = "1",
-  "InGridPublication" = "2",
-  "InGridGeoService" = "3",
-  "InGridProject" = "4",
-  "InGridDataCollection" = "5",
-  "InGridInformationSystem" = "6",
-  "InGridAlgorithm" = "7",
+  InGridSpecialisedTask = "0",
+  InGridGeoDataset = "1",
+  InGridPublication = "2",
+  InGridGeoService = "3",
+  InGridProject = "4",
+  InGridDataCollection = "5",
+  InGridInformationSystem = "6",
+  InGridAlgorithm = "7",
 }
 
 export abstract class IngridShared extends BaseDoctype {

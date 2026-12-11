@@ -75,7 +75,8 @@ export class BehavioursComponent implements OnInit {
   private groupBy(array: any[], callback: (x: any) => any) {
     return array.reduce(
       (previous, current, index, a, field = callback(current)) => (
-        (previous[field] || (previous[field] = [])).push(current), previous
+        (previous[field] || (previous[field] = [])).push(current),
+        previous
       ),
       {},
     );

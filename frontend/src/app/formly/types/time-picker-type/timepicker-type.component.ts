@@ -60,8 +60,7 @@ interface TimepickerProps extends FormlyFieldProps {
   }>;
 }
 
-export interface FormlyTimepickerFieldConfig
-  extends FormlyFieldConfig<TimepickerProps> {
+export interface FormlyTimepickerFieldConfig extends FormlyFieldConfig<TimepickerProps> {
   type: "timepicker" | Type<TimepickerTypeComponent>;
 }
 
