@@ -21,7 +21,7 @@ import {
   createHostFactory,
   mockProvider,
   SpectatorHost,
-} from "@ngneat/spectator/vitest";
+} from "@openng/spectator/vitest";
 
 import {
   FormlyFieldConfig,

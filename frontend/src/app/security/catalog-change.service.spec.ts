@@ -21,7 +21,7 @@ import {
   createServiceFactory,
   mockProvider,
   SpectatorService,
-} from "@ngneat/spectator/vitest";
+} from "@openng/spectator/vitest";
 import { of } from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import { MatDialog } from "@angular/material/dialog";

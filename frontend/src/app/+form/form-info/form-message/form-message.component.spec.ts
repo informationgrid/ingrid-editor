@@ -21,7 +21,7 @@ import {
   FormMessageComponent,
   FormMessageType,
 } from "./form-message.component";
-import { createComponentFactory, Spectator } from "@ngneat/spectator/vitest";
+import { createComponentFactory, Spectator } from "@openng/spectator/vitest";
 import { MatIconModule } from "@angular/material/icon";
 import { FormMessageService } from "../../../services/form-message.service";
 import { MatButtonModule } from "@angular/material/button";

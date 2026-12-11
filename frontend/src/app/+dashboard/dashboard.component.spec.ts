@@ -23,7 +23,7 @@ import { of } from "rxjs";
 import { recentDocuments } from "../_test-data/documents";
 import { ModalService } from "../services/modal/modal.service";
 import { FormularService } from "../+form/formular.service";
-import { createComponentFactory, Spectator } from "@ngneat/spectator/vitest";
+import { createComponentFactory, Spectator } from "@openng/spectator/vitest";
 import { MatDialogModule } from "@angular/material/dialog";
 import { DocumentService } from "../services/document/document.service";
 import { QuickSearchComponent } from "./quick-search/quick-search.component";

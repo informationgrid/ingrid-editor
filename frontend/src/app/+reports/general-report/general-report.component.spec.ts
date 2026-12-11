@@ -17,7 +17,7 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence.
  */
-import { createComponentFactory, Spectator } from "@ngneat/spectator/vitest";
+import { createComponentFactory, Spectator } from "@openng/spectator/vitest";
 import { of } from "rxjs";
 import { MatSort } from "@angular/material/sort";
 import { MatIconRegistry } from "@angular/material/icon";

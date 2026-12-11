@@ -26,7 +26,7 @@ import {
   createComponentFactory,
   Spectator,
   SpyObject,
-} from "@ngneat/spectator/vitest";
+} from "@openng/spectator/vitest";
 import {
   childDocuments1,
   deeplyNestedDocumentsLevel1,

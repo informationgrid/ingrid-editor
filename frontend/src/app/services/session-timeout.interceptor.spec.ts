@@ -22,7 +22,7 @@ import {
   HttpMethod,
   mockProvider,
   SpectatorHttp,
-} from "@ngneat/spectator/vitest";
+} from "@openng/spectator/vitest";
 import { provideZonelessChangeDetection } from "@angular/core";
 import { SessionTimeoutInterceptor } from "./session-timeout.interceptor";
 import { GeneralStore } from "../store/general.store";

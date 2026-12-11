@@ -23,7 +23,7 @@ import { Behaviour } from "./behaviour";
 import {
   createServiceFactory,
   SpectatorService,
-} from "@ngneat/spectator/vitest";
+} from "@openng/spectator/vitest";
 
 class BehaviourMock {
   behaviours: Behaviour[] = [

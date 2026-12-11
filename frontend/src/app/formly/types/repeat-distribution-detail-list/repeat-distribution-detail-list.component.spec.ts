@@ -17,7 +17,7 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence.
  */
-import { createHostFactory, SpectatorHost } from "@ngneat/spectator/vitest";
+import { createHostFactory, SpectatorHost } from "@openng/spectator/vitest";
 
 import { RepeatDistributionDetailListComponent } from "./repeat-distribution-detail-list.component";
 import {

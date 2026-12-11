@@ -17,7 +17,7 @@
  * See the Licence for the specific language governing permissions and
  * limitations under the Licence.
  */
-import { createComponentFactory, Spectator } from "@ngneat/spectator/vitest";
+import { createComponentFactory, Spectator } from "@openng/spectator/vitest";
 import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
 import { GeometryContextDialogComponent } from "./geometry-context-dialog.component";
 import { getTranslocoModule } from "../../../../app/transloco-testing.module";

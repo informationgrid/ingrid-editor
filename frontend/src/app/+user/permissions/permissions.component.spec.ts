@@ -18,7 +18,7 @@
  * limitations under the Licence.
  */
 import { PermissionsComponent } from "./permissions.component";
-import { createComponentFactory, Spectator } from "@ngneat/spectator/vitest";
+import { createComponentFactory, Spectator } from "@openng/spectator/vitest";
 import { MAT_DIALOG_DATA, MatDialogModule } from "@angular/material/dialog";
 import { ReactiveFormsModule } from "@angular/forms";
 import { getTranslocoModule } from "../../transloco-testing.module";

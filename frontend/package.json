@@ -56,7 +56,7 @@
     "@angular/cli": "^22.2.3",
     "@angular/compiler-cli": "^22.2.3",
     "@cyclonedx/yarn-plugin-cyclonedx": "^3.4.0",
-    "@ngneat/spectator": "patch:@ngneat/spectator@npm%3A22.1.0#~/.yarn/patches/@ngneat-spectator-npm-22.1.0-b985cd5f87.patch",
+    "@openng/spectator": "^1.0.2",
     "@types/file-saver-es": "~2.0.3",
     "@types/flowjs": "~2.13.14",
     "@types/jsdom": "^27",

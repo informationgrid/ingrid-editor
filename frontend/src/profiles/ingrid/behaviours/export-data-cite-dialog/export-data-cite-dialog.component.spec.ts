@@ -21,7 +21,7 @@ import {
   createComponentFactory,
   mockProvider,
   Spectator,
-} from "@ngneat/spectator/vitest";
+} from "@openng/spectator/vitest";
 import { ExportDataCiteDialogComponent } from "./export-data-cite-dialog.component";
 import {
   MatDialog,

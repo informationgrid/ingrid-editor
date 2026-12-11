@@ -22,7 +22,7 @@ import {
   createServiceFactory,
   mockProvider,
   SpectatorService,
-} from "@ngneat/spectator/vitest";
+} from "@openng/spectator/vitest";
 import { Router } from "@angular/router";
 import { CatalogDataService } from "./services/catalog-data.service";
 import {

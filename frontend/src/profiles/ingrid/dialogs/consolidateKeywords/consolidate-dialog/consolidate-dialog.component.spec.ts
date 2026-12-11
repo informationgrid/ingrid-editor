@@ -21,7 +21,7 @@ import {
   createComponentFactory,
   mockProvider,
   Spectator,
-} from "@ngneat/spectator/vitest";
+} from "@openng/spectator/vitest";
 import {
   ConsolidateDialogComponent,
   Keyword,
