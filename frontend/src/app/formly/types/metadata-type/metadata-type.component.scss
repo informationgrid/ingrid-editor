@@ -4,6 +4,11 @@
   gap: 16px;
   overflow: auto;
   padding-left: 1px; // needed for box-shadow of chips
+  padding-bottom: 0; // chips have a bigger click area now so padding is not needed anymore
+}
+
+ige-form-label {
+  padding-top: 4px;
 }
 
 mat-chip-listbox {
@@ -11,7 +16,7 @@ mat-chip-listbox {
 }
 
 .connector {
-  line-height: 40px;
+  line-height: 48px;
   padding-left: 8px;
 }
 
