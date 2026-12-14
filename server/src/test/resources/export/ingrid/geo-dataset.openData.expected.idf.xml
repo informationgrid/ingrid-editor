@@ -197,7 +197,7 @@
                     <gmd:resourceConstraints>
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:otherConstraints>
                                 <gco:CharacterString>Open Data Commons Attribution License (ODC-BY 1.0)</gco:CharacterString>

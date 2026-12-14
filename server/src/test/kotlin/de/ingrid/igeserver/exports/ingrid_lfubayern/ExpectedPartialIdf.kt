@@ -115,7 +115,7 @@ const val USE_CONSTRAINT_COMMENTS_FULL = """
                     <gmd:resourceConstraints>
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:otherConstraints>
                                 <gco:CharacterString>Andere Freeware Lizenz; Datenquelle: meine Quelle; my comments to use constraints</gco:CharacterString>
