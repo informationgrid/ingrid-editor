@@ -16,7 +16,7 @@ Die Mobilithek ist der nationale Zugangspunkt für Mobilitätsdaten in Deutschla
 
 # Themengebiete in der Mobilithek
 
-Inhalte von mobilitätsrelevanten Daten werden über einen vordefinierten Katalog von Themengebieten klassifiziert, der sich an den Datenkategorien der [IVS-Richtlinie](https://eur-lex.europa.eu/DE/legal-content/summary/the-deployment-of-intelligent-transport-systems-in-europe.html) orientiert und durch die Mobilithek vorgegeben wird. Damit wird der Bezug der Daten zum Mobilitätssystem, z.B. zum Verkehrsmittel oder zur Art der Verkehrsinformation, dargestellt. Weitere Informationen über mobilitätsrelevante Themengebiete sind auf der [Mobilithek-Webseite](https://mobilithek.info/blog/themengebiete-eigene-datenangebote) verfügbar.
+Inhalte von mobilitätsrelevanten Daten werden über einen vordefinierten Katalog von Themengebieten klassifiziert, der sich an den Datenkategorien der [IVS-Richtlinie](https://eur-lex.europa.eu/DE/legal-content/summary/the-deployment-of-intelligent-transport-systems-in-europe.html) orientiert und durch die Mobilithek vorgegeben wird. Damit wird der Bezug der Daten zum Mobilitätssystem, z.B. zum Verkehrsmittel oder zur Art der Verkehrsinformation, dargestellt. Weitere Informationen über mobilitätsrelevante Themengebiete sind auf der [Mobilithek-Webseite](https://mobilithek.info/blog/themengebiete-eigene-datenangebote) sowie auf https://mobilithek.info/all-categories verfügbar.
 
 # ISO Abbildung
 
