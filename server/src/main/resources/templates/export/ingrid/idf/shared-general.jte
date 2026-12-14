@@ -443,7 +443,7 @@
                     <gmd:useConstraints>
                         <gmd:MD_RestrictionCode
                                 codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode"
-                                codeListValue="${value}" />
+                                codeListValue="${value}">${value}</gmd:MD_RestrictionCode>
                     </gmd:useConstraints>
                 @endfor
                 @for(UseConstraintTemplate useconstraint : page.getUseConstraints() )

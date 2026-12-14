@@ -21,6 +21,7 @@ package de.ingrid.igeserver.profiles.ingrid_bkg.exporter
 
 import de.ingrid.igeserver.exporter.CodelistTransformer
 import de.ingrid.igeserver.exporter.model.CharacterStringModel
+import de.ingrid.igeserver.model.KeyValue
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Document
 import de.ingrid.igeserver.profiles.ingrid.exporter.AccessConstraint
 import de.ingrid.igeserver.profiles.ingrid.exporter.IngridModelTransformer.UseConstraintTemplate
@@ -39,7 +40,9 @@ class BkgCommonTransformer(private val codelists: CodelistTransformer, private v
     private val objectMapper = jacksonObjectMapper()
 
     fun getUseConstraints(): List<UseConstraintTemplate> {
-        val title = getValueFromCodelistData("10003", bkgUseConstraintsTitleKey, codelists.catalogLanguage) ?: ""
+        val title = getValueFromCodelistData("10003", bkgUseConstraintsTitleKey, codelists.catalogLanguage)
+            ?: codelists.getValue("10003", KeyValue(bkgUseConstraintsTitleKey))
+            ?: ""
         val json = if (doc.data.getBoolean("properties.isOpenData") == true) {
             getUseConstraintJson(
                 codelists.getData("10003", bkgUseConstraintsTitleKey),
@@ -92,28 +95,32 @@ class BkgCommonTransformer(private val codelists: CodelistTransformer, private v
         return objectMapper.writeValueAsString(jsonNode)
     }
 
-    fun getAccessConstraints(defaultAccessConstraintsCodelistValues: List<String>): AccessConstraint {
+    fun getAccessConstraints(defaultAccessConstraintsCodelistValues: List<String>): List<AccessConstraint> {
+        if (bkgAccessConstraintsTitleKey.isEmpty()) return emptyList()
+
         val title = getValueFromCodelistData("10001", bkgAccessConstraintsTitleKey, codelists.catalogLanguage)
         val comment = doc.data.getString("resource.accessConstraintsBkgComment")
 
-        return AccessConstraint(
-            accessConstraintsCodelistValues ?: defaultAccessConstraintsCodelistValues,
-            listOfNotNull(
-                title?.let {
-                    CharacterStringModel(
-                        it,
-                        if (bkgAccessConstraintsTitleKey == "99") {
-                            "http://inspire.ec.europa.eu/metadata-codelist/LimitationsOnPublicAccess/noLimitations"
-                        } else {
-                            getValueFromCodelistData(
-                                "10001",
-                                bkgAccessConstraintsTitleKey,
-                                "url",
-                            )
-                        },
-                    )
-                },
-                if (!comment.isNullOrEmpty()) CharacterStringModel(comment, null) else null,
+        return listOf(
+            AccessConstraint(
+                accessConstraintsCodelistValues ?: defaultAccessConstraintsCodelistValues,
+                listOfNotNull(
+                    title?.let {
+                        CharacterStringModel(
+                            it,
+                            if (bkgAccessConstraintsTitleKey == "99") {
+                                "http://inspire.ec.europa.eu/metadata-codelist/LimitationsOnPublicAccess/noLimitations"
+                            } else {
+                                getValueFromCodelistData(
+                                    "10001",
+                                    bkgAccessConstraintsTitleKey,
+                                    "url",
+                                )
+                            },
+                        )
+                    },
+                    if (!comment.isNullOrEmpty()) CharacterStringModel(comment, null) else null,
+                ),
             ),
         )
     }

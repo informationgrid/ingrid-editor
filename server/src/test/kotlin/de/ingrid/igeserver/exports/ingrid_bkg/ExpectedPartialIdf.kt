@@ -22,41 +22,50 @@ package de.ingrid.igeserver.exports.ingrid_bkg
 const val USE_CONSTRAINTS_OTHER = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                         </gmd:MD_LegalConstraints>
 """
 const val USE_CONSTRAINTS_COPYRIGHT = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="copyright"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="copyright">copyright</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
+                            <gmd:otherConstraints>
+                                <gco:CharacterString>Template für copyright</gco:CharacterString>
+                            </gmd:otherConstraints>
                         </gmd:MD_LegalConstraints>
 """
 const val USE_CONSTRAINTS_COPYRIGHT_AND_LICENSE = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="copyright"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="copyright">copyright</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="license"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="license">license</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
+                            <gmd:otherConstraints>
+                                <gco:CharacterString>Template für copyright und license</gco:CharacterString>
+                            </gmd:otherConstraints>
                         </gmd:MD_LegalConstraints>
 """
 const val USE_CONSTRAINTS_LICENSE_WITH_COMMENT_SOURCE = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="license"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="license">license</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
+                            <gmd:otherConstraints>
+                                <gco:CharacterString>Template für license</gco:CharacterString>
+                            </gmd:otherConstraints>
                             <gmd:otherConstraints>
                                 <gco:CharacterString>bkg use comment</gco:CharacterString>
                             </gmd:otherConstraints>
@@ -68,7 +77,7 @@ const val USE_CONSTRAINTS_LICENSE_WITH_COMMENT_SOURCE = """
 const val USE_CONSTRAINTS_OTHER_WITH_COMMENT = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:otherConstraints>
                                 <gco:CharacterString>bkg use comment</gco:CharacterString>
@@ -78,32 +87,41 @@ const val USE_CONSTRAINTS_OTHER_WITH_COMMENT = """
 const val USE_CONSTRAINTS_INTELLECTIONALPROPERTYRIGHTS = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="intellectualPropertyRights"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="intellectualPropertyRights">intellectualPropertyRights</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
+                            <gmd:otherConstraints>
+                                <gco:CharacterString>Template für intellectualPropertyRights</gco:CharacterString>
+                            </gmd:otherConstraints>
                         </gmd:MD_LegalConstraints>
 """
 const val USE_CONSTRAINTS_RESTRICTED = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="restricted"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="restricted">restricted</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
+                            <gmd:otherConstraints>
+                                <gco:CharacterString>Template für restricted</gco:CharacterString>
+                            </gmd:otherConstraints>
                         </gmd:MD_LegalConstraints>
 """
 
 const val USE_CONSTRAINTS_RESTRICTED_WITH_COMMENT_SOURCE = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="restricted"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="restricted">restricted</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
+                            <gmd:otherConstraints>
+                                <gco:CharacterString>Template für restricted</gco:CharacterString>
+                            </gmd:otherConstraints>
                             <gmd:otherConstraints>
                                 <gco:CharacterString>bkg use comment</gco:CharacterString>
                             </gmd:otherConstraints>
@@ -115,7 +133,7 @@ const val USE_CONSTRAINTS_RESTRICTED_WITH_COMMENT_SOURCE = """
 const val USE_CONSTRAINTS_WITH_LONGTEXT = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:otherConstraints>
                                 <gco:CharacterString>Wenden Sie sich bitte an das Dienstleistungszentrum (DLZ) des Bundesamt für Kartographie und Geodäsie: https://www.bkg.bund.de/DE/Service/Kontakt/kontakt.html</gco:CharacterString>
@@ -131,7 +149,7 @@ const val USE_CONSTRAINTS_WITH_LONGTEXT = """
 const val USE_CONSTRAINTS_WITH_LONGTEXT_NO_COMMENT = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:otherConstraints>
                                 <gco:CharacterString>Wenden Sie sich bitte an das Dienstleistungszentrum (DLZ) des Bundesamt für Kartographie und Geodäsie: https://www.bkg.bund.de/DE/Service/Kontakt/kontakt.html</gco:CharacterString>
@@ -145,7 +163,7 @@ const val USE_CONSTRAINTS_WITH_LONGTEXT_NO_COMMENT = """
 const val USE_CONSTRAINTS_WITH_LONGTEXT_NO_SOURCE = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:otherConstraints>
                                 <gco:CharacterString>Wenden Sie sich bitte an das Dienstleistungszentrum (DLZ) des Bundesamt für Kartographie und Geodäsie: https://www.bkg.bund.de/DE/Service/Kontakt/kontakt.html</gco:CharacterString>
@@ -159,7 +177,7 @@ const val USE_CONSTRAINTS_WITH_LONGTEXT_NO_SOURCE = """
 const val USE_CONSTRAINTS_WITH_JUST_LONGTEXT = """
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:otherConstraints>
                                 <gco:CharacterString>Wenden Sie sich bitte an das Dienstleistungszentrum (DLZ) des Bundesamt für Kartographie und Geodäsie: https://www.bkg.bund.de/DE/Service/Kontakt/kontakt.html</gco:CharacterString>

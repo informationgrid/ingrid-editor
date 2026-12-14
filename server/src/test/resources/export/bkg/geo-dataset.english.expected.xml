@@ -299,7 +299,7 @@
                     <gmd:resourceConstraints>
                         <gmd:MD_LegalConstraints>
                             <gmd:useConstraints>
-                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions"/>
+                                <gmd:MD_RestrictionCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode" codeListValue="otherRestrictions">otherRestrictions</gmd:MD_RestrictionCode>
                             </gmd:useConstraints>
                             <gmd:otherConstraints>
                                 <gmx:Anchor xlink:href="https://sg.geodatenzentrum.de/web_public/gdz/lizenz/geonutzv.pdf">This data may be used without restriction and free of charge pursuant to the Ordinance for the Establishment of the Conditions of Use regarding the Provision of Federal Spatial Data (Verordnung zur Festlegung der Nutzungsbestimmungen für die Bereitstellung von Geodaten des Bundes – GeoNutzV) as published on March 19, 2013 (Bundesgesetzblatt Jahrgang 2013 Teil I Nr. 14). For more details see: https://sg.geodatenzentrum.de/web_public/gdz/lizenz/eng/geonutzv.pdf. Please include the required reference to the source when using the data.</gmx:Anchor>

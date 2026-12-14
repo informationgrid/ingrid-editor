@@ -36,6 +36,7 @@ export class CommonFieldsBkg extends BaseDoctype {
         wrappers: ["panel", "form-field"],
         options: this.getCodelistForSelect("10001", "accessConstraintsBkg"),
         codelistId: "10001",
+        allowNoValue: true,
         expressions: {
           "props.hintStart": (field: FormlyFieldInput) => {
             const selectedKey = field.formControl.value?.key;
@@ -64,6 +65,7 @@ export class CommonFieldsBkg extends BaseDoctype {
         wrappers: ["panel", "form-field"],
         options: this.getCodelistForSelect("10003", "useConstraintsBkg"),
         codelistId: "10003",
+        allowNoValue: true,
         expressions: {
           "props.hintStart": (field: FormlyFieldInput) => {
             const selectedKey = field.formControl.value?.key;

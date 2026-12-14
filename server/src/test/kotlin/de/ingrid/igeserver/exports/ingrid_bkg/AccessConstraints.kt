@@ -24,6 +24,7 @@ import de.ingrid.igeserver.exports.ingrid.GeodatasetBase
 import de.ingrid.igeserver.profiles.ingrid_bkg.exporter.IngridIdfExporterBkg
 import io.kotest.core.spec.Spec
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import io.mockk.every
 
 class AccessConstraints : GeodatasetBase() {
@@ -157,7 +158,7 @@ class AccessConstraints : GeodatasetBase() {
             result shouldContain ACCESS_CONSTRAINTS_BKG_WITH_COMMENTS
         }
 
-        should("export accessConstraints when only comment is present") {
+        should("not export accessConstraints when only comments") {
             val result = exportGeoDataset(
                 """{ "resource": {
                         "accessConstraintsBkgComment": "access bkg comments"
@@ -165,7 +166,7 @@ class AccessConstraints : GeodatasetBase() {
                 """,
             )
 
-            result shouldContain ACCESS_CONSTRAINTS_BKG_COMMENT_ONLY
+            result shouldNotContain "access bkg comments"
         }
     }
 }
