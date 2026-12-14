@@ -38,7 +38,7 @@ class InGridExporterOpenDataInGridClassic(
     override val typeInfo =
         ExportTypeInfo(
             DocumentCategory.DATA,
-            "indexInGridIDFOpenInGridClassic",
+            "indexInGridIDFOpenInGrid",
             "Index OpenData + InGrid (Elasticsearch, Classic)",
             "Export von InGrid und OpenData Dokumenten ins IDF Format für die Anzeige im Portal ins Elasticsearch-Format für InGrid Versionen vor 9.0.0.",
             "application/json",
