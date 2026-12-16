@@ -185,6 +185,89 @@ class LuceneModelTest : GeodatasetBase() {
             SchemaUtils.validate(result, SchemaUtils.getJsonFileContent("/templates/export/ingrid/schemes/index-ingrid.json"))
         }
 
+        should("export properties as tags in Lucene document") {
+            val input = SchemaUtils.getJsonFileContent("/export/ingrid/geo-dataset.minimal.sample.json")
+            val doc = convertToDocument(input)
+            doc.data.putObject("properties").apply {
+                put("isOpenData", true)
+                put("isHvd", false)
+                put("isInspireIdentified", "conform")
+                putObject("invekos").put("key", "gsaa")
+                putObject("subType").put("key", "5")
+            }
+
+            val result = luceneExporter.run(doc, "test-catalog", ExportOptions(includeDraft = false))
+
+            result.get("tags").values().map { it.asString() } shouldBe listOf(
+                "isOpenData",
+                "isInspireIdentified:conform",
+                "isInspireIdentified",
+                "invekos:gsaa",
+                "invekos",
+                "subType:5",
+                "subType",
+            )
+            SchemaUtils.validate(
+                result.toString(),
+                SchemaUtils.getJsonFileContent("/templates/export/ingrid/schemes/index-ingrid.json"),
+            )
+        }
+
+        should("convert user-defined maintenance frequency to seconds in Lucene export") {
+            val input = SchemaUtils.getJsonFileContent("/export/ingrid/geo-dataset.minimal.sample.json")
+            val doc = convertToDocument(input)
+            val maintenanceInformation = doc.data.putObject("maintenanceInformation")
+            val userDefinedMaintenanceFrequency = maintenanceInformation.putObject("userDefinedMaintenanceFrequency")
+            userDefinedMaintenanceFrequency.put("number", 2)
+            userDefinedMaintenanceFrequency.putObject("unit").put("key", "3")
+
+            val result = luceneExporter.run(doc, "test-catalog", ExportOptions(includeDraft = false))
+
+            result.get("temporal").get("user_defined_maintenance_frequency_in_sec").asString() shouldBe "7200"
+        }
+
+        should("export time-reference range data in Lucene temporal") {
+            val input = SchemaUtils.getJsonFileContent("/export/ingrid/geo-dataset.minimal.sample.json")
+            val doc = convertToDocument(input)
+            val temporalData = doc.data.putObject("temporal").putObject("data")
+            temporalData.put("type", "range")
+            temporalData.put("intervalFrom", "date")
+            temporalData.put("intervalTo", "date")
+            temporalData.putObject("resourceRange").apply {
+                put("start", "2022-01-01T00:00:00Z")
+                put("end", "2022-02-01T00:00:00Z")
+            }
+
+            val result = luceneExporter.run(doc, "test-catalog", ExportOptions(includeDraft = false))
+
+            result.get("temporal").get("data").get("type").asString() shouldBe "range"
+            result.get("temporal").get("data").get("interval_from").asString() shouldBe "date"
+            result.get("temporal").get("data").get("interval_to").asString() shouldBe "date"
+            result.get("temporal").get("data").get("date_range").get("start").asString() shouldBe "2022-01-01T00:00:00Z"
+            result.get("temporal").get("data").get("date_range").get("end").asString() shouldBe "2022-02-01T00:00:00Z"
+            SchemaUtils.validate(
+                result.toString(),
+                SchemaUtils.getJsonFileContent("/templates/export/ingrid/schemes/index-ingrid.json"),
+            )
+        }
+
+        should("export time-reference at date in Lucene temporal") {
+            val input = SchemaUtils.getJsonFileContent("/export/ingrid/geo-dataset.minimal.sample.json")
+            val doc = convertToDocument(input)
+            val temporalData = doc.data.putObject("temporal").putObject("data")
+            temporalData.put("type", "at")
+            temporalData.put("resourceDate", "2022-03-04T00:00:00Z")
+
+            val result = luceneExporter.run(doc, "test-catalog", ExportOptions(includeDraft = false))
+
+            result.get("temporal").get("data").get("type").asString() shouldBe "at"
+            result.get("temporal").get("data").get("date").asString() shouldBe "2022-03-04T00:00:00Z"
+            SchemaUtils.validate(
+                result.toString(),
+                SchemaUtils.getJsonFileContent("/templates/export/ingrid/schemes/index-ingrid.json"),
+            )
+        }
+
         should("export folder using Jackson-based IngridLuceneExporter") {
             val doc = convertToDocument(
                 """

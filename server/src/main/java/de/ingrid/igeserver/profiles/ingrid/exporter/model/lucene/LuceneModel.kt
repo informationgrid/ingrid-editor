@@ -56,6 +56,7 @@ data class LuceneDocumentInGrid(
     override val references: List<LuceneReference> = emptyList(),
     @JsonProperty("sort_uuid")
     override val sortUuid: String = "",
+    val tags: List<String> = emptyList(),
     override val contacts: List<LuceneContact> = emptyList(),
     override val exports: Map<String, Any?> = emptyMap(),
     val ingrid: LuceneIngrid,
@@ -222,6 +223,7 @@ data class LuceneAdministrative(
 data class LuceneTemporal(
     @JsonProperty("data_temporal")
     val dataTemporal: List<LuceneDataTemporal> = emptyList(),
+    val data: LuceneTemporalData? = null,
     val status: String? = null,
     @JsonProperty("status_ref_uri")
     val statusRefUri: String? = null,
@@ -253,6 +255,18 @@ data class LuceneDateRange(
 )
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
+data class LuceneTemporalData(
+    val type: String? = null,
+    val date: String? = null,
+    @JsonProperty("date_range")
+    val dateRange: LuceneDateRange? = null,
+    @JsonProperty("interval_from")
+    val intervalFrom: String? = null,
+    @JsonProperty("interval_to")
+    val intervalTo: String? = null,
+)
+
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
 data class LuceneKeyword(
     val term: String?,
     val id: String?,
@@ -261,6 +275,7 @@ data class LuceneKeyword(
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 data class LuceneContact(
+    val id: String? = null,
     val role: String? = null,
     val name: String? = null,
     val communications: List<LuceneCommunication> = emptyList(),
@@ -535,6 +550,8 @@ data class LuceneReference(
     val type: String? = null,
     @JsonProperty("type_ref_uri")
     val typeRefUri: String? = null,
+    @JsonProperty("content_type")
+    val contentType: String? = null,
     val title: String? = null,
     val explanation: String? = null,
 )

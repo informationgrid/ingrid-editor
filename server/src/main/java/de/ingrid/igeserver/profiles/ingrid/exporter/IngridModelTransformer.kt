@@ -66,6 +66,7 @@ import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneMetadata
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneReference
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneSpatial
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTemporal
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTemporalData
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneVerticalExtent
 import de.ingrid.igeserver.profiles.ingrid.getLanguageISO639v2Value
 import de.ingrid.igeserver.profiles.ingrid.importer.iso19139.DigitalTransferOption
@@ -233,6 +234,22 @@ open class IngridModelTransformer(
         val number = data.maintenanceInformation?.userDefinedMaintenanceFrequency?.number
         val unit = codelists.getValue("1230", data.maintenanceInformation?.userDefinedMaintenanceFrequency?.unit, "de")
         return if (number != null && unit != null) getISORepresentation(unit, number) else null
+    }
+
+    fun getUserDefinedMaintenanceFrequencyInSec(): String? {
+        val frequency = data.maintenanceInformation?.userDefinedMaintenanceFrequency ?: return null
+        val number = frequency.number?.toLong() ?: return null
+        val unit = codelists.getValue("1230", frequency.unit, "de") ?: return null
+        val secondsPerUnit = when (unit) {
+            "Sekunden" -> 1L
+            "Minuten" -> 60L
+            "Stunden" -> 60L * 60L
+            "Tage" -> 24L * 60L * 60L
+            "Monate" -> 30L * 24L * 60L * 60L
+            "Jahre" -> 365L * 24L * 60L * 60L
+            else -> return null
+        }
+        return (number * secondsPerUnit).toString()
     }
 
     private fun getISORepresentation(unit: String, number: Int): String = when (unit) {
@@ -1499,6 +1516,27 @@ open class IngridModelTransformer(
         )
     }
 
+    fun getPropertyTags(): List<String> {
+        val properties = doc.data.get("properties")?.takeIf { it.isObject } ?: return emptyList()
+        return properties.properties().mapNotNull { (key, value) ->
+            when {
+                value.isBoolean -> if (value.booleanValue()) key else null
+
+                value.isString -> value.asString().takeIf { it.isNotBlank() }?.let { "$key:$it" }
+
+                value.isObject -> {
+                    val propertyValue = value.getString("key")?.takeIf { it.isNotBlank() }
+                        ?: value.getString("value")?.takeIf { it.isNotBlank() }
+                    propertyValue?.let { "$key:$it" }
+                }
+
+                else -> null
+            }
+        }.flatMap { tag ->
+            if (tag.contains(":")) listOf(tag, tag.substringBefore(":")) else listOf(tag)
+        }.distinct()
+    }
+
     protected fun codelistRef(id: String?, key: String?): String? = if (id.isNullOrEmpty() || key.isNullOrEmpty()) null else "/codelist/$id/$key"
 
     private fun metadataLanguageIso6391(): String? {
@@ -1553,11 +1591,25 @@ open class IngridModelTransformer(
                     },
                 )
             },
+            data = data.temporal.data?.let { temporalData ->
+                LuceneTemporalData(
+                    type = temporalData.type,
+                    date = temporalData.resourceDate?.let { formatDate(formatterUTC, it) },
+                    dateRange = temporalData.resourceRange?.let { range ->
+                        LuceneDateRange(
+                            start = range.start?.let { formatDate(formatterUTC, it) },
+                            end = range.end?.let { formatDate(formatterUTC, it) },
+                        )
+                    },
+                    intervalFrom = temporalData.intervalFrom,
+                    intervalTo = temporalData.intervalTo,
+                )
+            },
             status = codelists.getValue("523", data.temporal.status),
             statusRefUri = codelistRef("523", data.temporal.status?.key),
             maintenanceFrequency = codelists.getValue("518", data.maintenanceInformation?.maintenanceAndUpdateFrequency),
             maintenanceFrequencyRefUri = codelistRef("518", data.maintenanceInformation?.maintenanceAndUpdateFrequency?.key),
-            userDefinedMaintenanceFrequencyInSec = data.maintenanceInformation?.userDefinedMaintenanceFrequency?.number?.toString(),
+            userDefinedMaintenanceFrequencyInSec = getUserDefinedMaintenanceFrequencyInSec(),
         ),
         keywords = getAllKeywords().flatMap { category ->
             category.keywords.map { keyword ->
@@ -1573,14 +1625,17 @@ open class IngridModelTransformer(
                 url = ref.url,
                 type = codelists.getValue("2000", ref.type) ?: ref.type.value,
                 typeRefUri = codelistRef("2000", ref.type.key),
+                contentType = codelists.getValue(fieldToCodelist.referenceFileFormat, ref.urlDataType),
                 title = ref.title,
                 explanation = ref.explanation,
             )
         },
         sortUuid = "",
-        contacts = contacts.map { contact ->
+        tags = getPropertyTags(),
+        contacts = getAllAddresses().map { contact ->
             LuceneContact(
-                role = contact.relationType?.value,
+                id = contact.uuid,
+                role = codelists.getValue("505", contact.relationType),
                 name = contact.title,
                 communications = contact.allCommunications.map {
                     LuceneCommunication(type = contact.mapCommunicationType(it.key), value = it.value)
