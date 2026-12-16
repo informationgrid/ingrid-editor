@@ -260,9 +260,6 @@
     "parent.object_node.obj_uuid": {
       "type": "keyword"
     },
-    "children.object_node.obj_uuid": {
-      "type": "keyword"
-    },
     "parent.address_node.addr_uuid": {
       "type": "keyword"
     },
@@ -276,9 +273,6 @@
       "type": "keyword"
     },
     "parent5.address_node.addr_uuid": {
-      "type": "keyword"
-    },
-    "children.address_node.addr_uuid": {
       "type": "keyword"
     },
     "boost": {

@@ -91,7 +91,6 @@
     "isfolder": "false",
     "lang": "de",
     "boost": 1,
-    "children.object_node.obj_uuid": [],
     "organisation": "",
     "parent.object_node.obj_uuid": "",
     "t012_obj_adr.adr_id": "",
