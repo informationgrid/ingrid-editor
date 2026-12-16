@@ -19,16 +19,17 @@
  */
 package de.ingrid.igeserver.exports.iso
 
+import com.fasterxml.jackson.annotation.JsonRootName
 import tools.jackson.databind.node.ObjectNode
 import tools.jackson.dataformat.xml.annotation.JacksonXmlProperty
-import tools.jackson.dataformat.xml.annotation.JacksonXmlRootElement
 import tools.jackson.dataformat.xml.annotation.JacksonXmlText
 
 data class EXExtentOrig(
     @JacksonXmlProperty(localName = "EX_Extent") val extend: EXExtent?,
 )
 
-@JacksonXmlRootElement(
+@JsonRootName(
+    value = "",
     namespace = "http://www.isotc211.org/2005/gmd",
 )
 data class EXExtent(
@@ -90,7 +91,8 @@ data class CoordinateSystemAxis(
     @JacksonXmlProperty(isAttribute = true) val uom: String?,
 )
 
-@JacksonXmlRootElement(
+@JsonRootName(
+    value = "",
     namespace = "http://www.isotc211.org/2005/gmd",
 )
 data class EXTemporalExtent(
@@ -125,7 +127,8 @@ class TemporalPosition {
     val value: String? = null
 }
 
-@JacksonXmlRootElement(
+@JsonRootName(
+    value = "",
     namespace = "http://www.isotc211.org/2005/gmd",
 )
 data class EXGeographicDescription(

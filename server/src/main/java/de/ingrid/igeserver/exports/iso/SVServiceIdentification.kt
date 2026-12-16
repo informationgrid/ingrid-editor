@@ -19,8 +19,8 @@
  */
 package de.ingrid.igeserver.exports.iso
 
+import com.fasterxml.jackson.annotation.JsonRootName
 import tools.jackson.dataformat.xml.annotation.JacksonXmlProperty
-import tools.jackson.dataformat.xml.annotation.JacksonXmlRootElement
 
 open class SVServiceIdentification(
     open val citation: Citation,
@@ -107,7 +107,8 @@ data class SVCoupledResource(
     val identifier: CharacterString?,
 )
 
-@JacksonXmlRootElement(
+@JsonRootName(
+    value = "",
     namespace = "http://www.isotc211.org/2005/gco",
 )
 class LocalName {

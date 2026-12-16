@@ -19,13 +19,14 @@
  */
 package de.ingrid.igeserver.exports.iso
 
+import com.fasterxml.jackson.annotation.JsonRootName
 import tools.jackson.dataformat.xml.annotation.JacksonXmlProperty
-import tools.jackson.dataformat.xml.annotation.JacksonXmlRootElement
 import tools.jackson.dataformat.xml.annotation.JacksonXmlText
 
 // @XmlRootElement(name = "MD_Metadata", namespace = "http://www.isotc211.org/2005/gmd")
 // @XmlAccessorType(XmlAccessType.FIELD)
-@JacksonXmlRootElement(
+@JsonRootName(
+    value = "",
     namespace = "http://www.isotc211.org/2005/gmd",
     // propOrder = ["fileIdentifier", "language", "characterSet", "parentIdentifier", "hierarchyLevel", "hierarchyLevelName", "contact", "dateStamp", "metadataStandardName", "metadataStandardVersion", "dataSetURI", "locale", "spatialRepresentationInfo", "referenceSystemInfo", "metadataExtensionInfo", "identificationInfo", "contentInfo", "distributionInfo", "dataQualityInfo", "portrayalCatalogueInfo", "metadataConstraints", "applicationSchemaInfo", "metadataMaintenance", "series", "describes", "propertyType", "featureType", "featureAttribute"]
 )
