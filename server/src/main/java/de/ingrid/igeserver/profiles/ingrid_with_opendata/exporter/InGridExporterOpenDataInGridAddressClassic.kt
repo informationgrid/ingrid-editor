@@ -28,7 +28,7 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
 @Service
-class IngridExporterOpenDataInGridAddressClassic(
+class InGridExporterOpenDataInGridAddressClassic(
     @Qualifier("ingridIDFExporter") idfExporter: IngridIDFExporter,
     @Qualifier("ingridLuceneExporterClassic") luceneExporter: IngridLuceneExporterClassic,
 ) : IngridIndexExporterClassic(idfExporter, luceneExporter) {

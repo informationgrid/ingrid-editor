@@ -219,7 +219,9 @@
               "id": {
                 "type": "string",
                 "description": "Referenz-ID auf einen Kontakt, üblicherweise eine UUID",
-                "example": "0b114942-db3b-4a99-bd22-8990d8a69fc5"
+                "examples": [
+                  "0b114942-db3b-4a99-bd22-8990d8a69fc5"
+                ]
               },
               "role": {
                 "type": "string",
@@ -2113,6 +2115,160 @@
       "type": "object",
       "title": "OpenData",
       "properties": {
+        "temporal": {
+          "type": "object",
+          "description": "Enthält zusätzliche Informationen zur Aktualität des Datensatzes, einschließlich Status, Pflegeintervall und benutzerdefinierten Pflegeintervall.",
+          "unevaluatedProperties": false,
+          "allOf": [
+            {
+              "type": "object",
+              "unevaluatedProperties": true,
+              "properties": {
+                "data_temporal": {
+                  "type": "array",
+                  "x-transform": {
+                    "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:extent/gmd:EX_Extent/gmd:temporalElement/gmd:EX_TemporalExtent/gmd:extent | gmd:identificationInfo/*/gmd:citation/gmd:CI_Citation/gmd:date/gmd:CI_Date`\n\n## Mapping (logic)\n\n- `date_range` ↔ `gml:TimePeriod` (`gte` ↔ `gml:beginPosition`, `lte` ↔ `gml:endPosition`)\n- `date` ↔ `gml:TimeInstant/gml:timePosition`\n- `date` mit `date_type` ↔ `gmd:CI_Date`: `created` ↔ `creation`, `last_updated` ↔ `revision`,\n  `first_published` ↔ `publication`\n\n> Lesen: auch GML 3.2 (`gml32:`) und `gml:begin/gml:TimeInstant/gml:timePosition`;\n> `indeterminatePosition` (`now`, `unknown`) lässt die Grenze offen; ungültige Werte → `date_text`.\n>\n> Schreiben: offene Grenze als leeres Element mit `indeterminatePosition=\"unknown\"`;\n> `gml:TimePeriod` mit `gml:id`; `date_text` wird nicht geschrieben.\n",
+                    "dcat-ap": "# Lesen & schreiben\n\n`dct:temporal | dct:issued | dct:modified | dct:created`\n\n## Mapping (logic)\n\n- `date_range` ↔ `dct:temporal` (`dct:PeriodOfTime`; `gte` ↔ `dcat:startDate`, `lte` ↔\n  `dcat:endDate`)\n- `date` mit `date_type`: `first_published` ↔ `dct:issued`, `last_updated` ↔ `dct:modified`,\n  `created` ↔ `dct:created`\n\n> Schreiben: `date` ohne `date_type` als `dct:temporal` mit gleichem Start- und Enddatum;\n> `date_text` wird nicht geschrieben.\n>\n> DCAT-AP 1.x / DCAT-AP.de 1.x: `schema:startDate`/`schema:endDate` statt\n> `dcat:startDate`/`dcat:endDate` (nur lesen). DCAT-AP 3.0 erlaubt zusätzlich\n> `time:hasBeginning`/`time:hasEnd` (nur lesen).\n"
+                  },
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Datum des Ereignisses"
+                      },
+                      "date_range": {
+                        "type": "object",
+                        "title": "Zeitabschnitt",
+                        "description": "Zeitabschnitt des Ereignis. Diese Angabe ist optimiert für die Verwendung in Elasticsearch, welches den Typ \"date_range\" unterstützt und optimiert abgefragt werden kann.",
+                        "unevaluatedProperties": false,
+                        "properties": {
+                          "gte": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Startdatum der Zeitangabe"
+                          },
+                          "lte": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Enddatum der Zeitangabe"
+                          }
+                        }
+                      },
+                      "date_text": {
+                        "type": "string",
+                        "description": "Wird verwendet, wenn der Wert nicht in eine gültige DateRange Übertragbar ist",
+                        "examples": [
+                          "Sommer 2010"
+                        ]
+                      },
+                      "date_type": {
+                        "type": "string",
+                        "description": "Typ der Zeitangabe",
+                        "enum": [
+                          "created",
+                          "last_updated",
+                          "first_published"
+                        ]
+                      }
+                    },
+                    "oneOf": [
+                      {
+                        "required": [
+                          "date"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "date_range"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "date_text"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "title": "InGrid Temporal",
+              "properties": {
+                "accrual_periodicity": {
+                  "type": "string",
+                  "description": "Die Aktualisierungsfrequenz des Datensatzes"
+                },
+                "accrual_periodicity_ref_uri": {
+                  "type": "string",
+                  "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                  "examples": [
+                    "/codelist/1234/3"
+                  ]
+                },
+                "data": {
+                  "type": "object",
+                  "description": "Zeitbezug der Daten, wie er im InGrid-Editor erfasst wurde.",
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Art des Zeitbezugs: Zeitraum (`range`), Zeitpunkt (`at`) oder keine Angabe (`none`).",
+                      "enum": [
+                        "range",
+                        "at",
+                        "none"
+                      ]
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Zeitpunkt, bei `type` `at`."
+                    },
+                    "date_range": {
+                      "type": "object",
+                      "description": "Zeitraum, bei `type` `range`.",
+                      "unevaluatedProperties": false,
+                      "properties": {
+                        "start": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Beginn des Zeitraums."
+                        },
+                        "end": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Ende des Zeitraums."
+                        }
+                      }
+                    },
+                    "interval_from": {
+                      "type": "string",
+                      "description": "Art des Beginns: festes Datum (`date`) oder nicht verfügbar (`not-available`).",
+                      "enum": [
+                        "date",
+                        "not-available"
+                      ]
+                    },
+                    "interval_to": {
+                      "type": "string",
+                      "description": "Art des Endes: festes Datum (`date`), fortlaufend (`continuously`) oder nicht verfügbar (`not-available`).",
+                      "enum": [
+                        "date",
+                        "continuously",
+                        "not-available"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
         "exports": {
           "unevaluatedProperties": false,
           "properties": {
@@ -2233,12 +2389,16 @@
                 }
               }
             },
-            "political_geocoding_level": {
+            "political_geocoding_level_uri": {
               "type": "string",
-              "description": "Werte kommen aus der Katalog-Codeliste 20006. TODO enum verwenden oder flexibel bleiben?",
+              "description": "Geopolitische Abdeckung des Datensatzes, etwa durch Kennzeichnung der Verwaltungsebene Bund, Bundesland, Kreis oder Kommune. Werte kommen aus der Katalog-Codeliste 20006. TODO enum verwenden oder flexibel bleiben?",
               "x-transform": {
                 "dcat-ap": "# Lesen & schreiben\n\n`dcatde:politicalGeocodingLevelURI`\n\n> DCAT-AP.de-Erweiterung.\n"
               }
+            },
+            "quality_process_uri": {
+              "type": "string",
+              "description": "Eine URI, die auf den Prozess zur Qualitätssicherung des Datensatzes verweist. Es handelt sich idealerweise um die URL einer Webseite."
             }
           }
         }
@@ -2393,6 +2553,160 @@
       "type": "object",
       "title": "OpenData",
       "properties": {
+        "temporal": {
+          "type": "object",
+          "description": "Enthält zusätzliche Informationen zur Aktualität des Datensatzes, einschließlich Status, Pflegeintervall und benutzerdefinierten Pflegeintervall.",
+          "unevaluatedProperties": false,
+          "allOf": [
+            {
+              "type": "object",
+              "unevaluatedProperties": true,
+              "properties": {
+                "data_temporal": {
+                  "type": "array",
+                  "x-transform": {
+                    "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:extent/gmd:EX_Extent/gmd:temporalElement/gmd:EX_TemporalExtent/gmd:extent | gmd:identificationInfo/*/gmd:citation/gmd:CI_Citation/gmd:date/gmd:CI_Date`\n\n## Mapping (logic)\n\n- `date_range` ↔ `gml:TimePeriod` (`gte` ↔ `gml:beginPosition`, `lte` ↔ `gml:endPosition`)\n- `date` ↔ `gml:TimeInstant/gml:timePosition`\n- `date` mit `date_type` ↔ `gmd:CI_Date`: `created` ↔ `creation`, `last_updated` ↔ `revision`,\n  `first_published` ↔ `publication`\n\n> Lesen: auch GML 3.2 (`gml32:`) und `gml:begin/gml:TimeInstant/gml:timePosition`;\n> `indeterminatePosition` (`now`, `unknown`) lässt die Grenze offen; ungültige Werte → `date_text`.\n>\n> Schreiben: offene Grenze als leeres Element mit `indeterminatePosition=\"unknown\"`;\n> `gml:TimePeriod` mit `gml:id`; `date_text` wird nicht geschrieben.\n",
+                    "dcat-ap": "# Lesen & schreiben\n\n`dct:temporal | dct:issued | dct:modified | dct:created`\n\n## Mapping (logic)\n\n- `date_range` ↔ `dct:temporal` (`dct:PeriodOfTime`; `gte` ↔ `dcat:startDate`, `lte` ↔\n  `dcat:endDate`)\n- `date` mit `date_type`: `first_published` ↔ `dct:issued`, `last_updated` ↔ `dct:modified`,\n  `created` ↔ `dct:created`\n\n> Schreiben: `date` ohne `date_type` als `dct:temporal` mit gleichem Start- und Enddatum;\n> `date_text` wird nicht geschrieben.\n>\n> DCAT-AP 1.x / DCAT-AP.de 1.x: `schema:startDate`/`schema:endDate` statt\n> `dcat:startDate`/`dcat:endDate` (nur lesen). DCAT-AP 3.0 erlaubt zusätzlich\n> `time:hasBeginning`/`time:hasEnd` (nur lesen).\n"
+                  },
+                  "items": {
+                    "type": "object",
+                    "unevaluatedProperties": false,
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Datum des Ereignisses"
+                      },
+                      "date_range": {
+                        "type": "object",
+                        "title": "Zeitabschnitt",
+                        "description": "Zeitabschnitt des Ereignis. Diese Angabe ist optimiert für die Verwendung in Elasticsearch, welches den Typ \"date_range\" unterstützt und optimiert abgefragt werden kann.",
+                        "unevaluatedProperties": false,
+                        "properties": {
+                          "gte": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Startdatum der Zeitangabe"
+                          },
+                          "lte": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Enddatum der Zeitangabe"
+                          }
+                        }
+                      },
+                      "date_text": {
+                        "type": "string",
+                        "description": "Wird verwendet, wenn der Wert nicht in eine gültige DateRange Übertragbar ist",
+                        "examples": [
+                          "Sommer 2010"
+                        ]
+                      },
+                      "date_type": {
+                        "type": "string",
+                        "description": "Typ der Zeitangabe",
+                        "enum": [
+                          "created",
+                          "last_updated",
+                          "first_published"
+                        ]
+                      }
+                    },
+                    "oneOf": [
+                      {
+                        "required": [
+                          "date"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "date_range"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "date_text"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "title": "InGrid Temporal",
+              "properties": {
+                "accrual_periodicity": {
+                  "type": "string",
+                  "description": "Die Aktualisierungsfrequenz des Datensatzes"
+                },
+                "accrual_periodicity_ref_uri": {
+                  "type": "string",
+                  "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                  "examples": [
+                    "/codelist/1234/3"
+                  ]
+                },
+                "data": {
+                  "type": "object",
+                  "description": "Zeitbezug der Daten, wie er im InGrid-Editor erfasst wurde.",
+                  "unevaluatedProperties": false,
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Art des Zeitbezugs: Zeitraum (`range`), Zeitpunkt (`at`) oder keine Angabe (`none`).",
+                      "enum": [
+                        "range",
+                        "at",
+                        "none"
+                      ]
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Zeitpunkt, bei `type` `at`."
+                    },
+                    "date_range": {
+                      "type": "object",
+                      "description": "Zeitraum, bei `type` `range`.",
+                      "unevaluatedProperties": false,
+                      "properties": {
+                        "start": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Beginn des Zeitraums."
+                        },
+                        "end": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Ende des Zeitraums."
+                        }
+                      }
+                    },
+                    "interval_from": {
+                      "type": "string",
+                      "description": "Art des Beginns: festes Datum (`date`) oder nicht verfügbar (`not-available`).",
+                      "enum": [
+                        "date",
+                        "not-available"
+                      ]
+                    },
+                    "interval_to": {
+                      "type": "string",
+                      "description": "Art des Endes: festes Datum (`date`), fortlaufend (`continuously`) oder nicht verfügbar (`not-available`).",
+                      "enum": [
+                        "date",
+                        "continuously",
+                        "not-available"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
         "exports": {
           "unevaluatedProperties": false,
           "properties": {
@@ -2513,12 +2827,16 @@
                 }
               }
             },
-            "political_geocoding_level": {
+            "political_geocoding_level_uri": {
               "type": "string",
-              "description": "Werte kommen aus der Katalog-Codeliste 20006. TODO enum verwenden oder flexibel bleiben?",
+              "description": "Geopolitische Abdeckung des Datensatzes, etwa durch Kennzeichnung der Verwaltungsebene Bund, Bundesland, Kreis oder Kommune. Werte kommen aus der Katalog-Codeliste 20006. TODO enum verwenden oder flexibel bleiben?",
               "x-transform": {
                 "dcat-ap": "# Lesen & schreiben\n\n`dcatde:politicalGeocodingLevelURI`\n\n> DCAT-AP.de-Erweiterung.\n"
               }
+            },
+            "quality_process_uri": {
+              "type": "string",
+              "description": "Eine URI, die auf den Prozess zur Qualitätssicherung des Datensatzes verweist. Es handelt sich idealerweise um die URL einer Webseite."
             }
           }
         }

@@ -37,6 +37,7 @@ import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneMetadata
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneOpenData
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneSpatial
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTemporal
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTemporalData
 import de.ingrid.igeserver.utils.convertBoundingBoxToGeoJson
 import de.ingrid.igeserver.utils.convertWktToGeoJson
 import de.ingrid.igeserver.utils.getBoolean
@@ -255,6 +256,19 @@ class OpenDataModelTransformer(
         val metadataLanguage = langKey?.let { LuceneKeyValue(it, langValue) }
         val temporalStart = getTemporalStart()
         val temporalEnd = getTemporalEnd()
+        val temporalDataType = doc.data.getString("temporal.data.type")
+        val temporalData = LuceneTemporalData(
+            type = temporalDataType,
+            date = resourceDate.takeIf { temporalDataType == "at" },
+            dateRange = resourceDateRange?.let { range ->
+                LuceneDateRange(
+                    start = range.getString("start"),
+                    end = range.getString("end"),
+                )
+            },
+            intervalFrom = doc.data.getString("temporal.data.intervalFrom"),
+            intervalTo = doc.data.getString("temporal.data.intervalTo"),
+        ).takeIf { temporalDataType != null || it.date != null || it.dateRange != null || it.intervalFrom != null || it.intervalTo != null }
 
         return LuceneDocumentOpenData(
             id = handleContent(getUuid()),
@@ -289,6 +303,9 @@ class OpenDataModelTransformer(
                 } else {
                     emptyList()
                 },
+                data = temporalData,
+                accrualPeriodicity = getPeriodicity().takeIf { it.isNotBlank() },
+                accrualPeriodicityRefUri = codelistRef("518", periodicityKey),
             ),
             keywords = getKeywords().map { keyword ->
                 LuceneKeyword(
@@ -322,8 +339,6 @@ class OpenDataModelTransformer(
                 legalBasis = getLegalBasis().takeIf { it.isNotBlank() },
                 qualityProcessURI = getQualityProcessURI().takeIf { it.isNotBlank() },
                 politicalGeocodingLevelURI = getPoliticalGeocodingLevel()?.takeIf { it.isNotBlank() },
-                accrualPeriodicity = getPeriodicity().takeIf { it.isNotBlank() },
-                accrualPeriodicityRefUri = codelistRef("518", periodicityKey),
             ),
         )
     }

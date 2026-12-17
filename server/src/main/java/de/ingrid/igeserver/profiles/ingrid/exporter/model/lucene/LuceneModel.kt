@@ -172,10 +172,6 @@ data class LuceneOpenData(
     val qualityProcessURI: String? = null,
     @JsonProperty("political_geocoding_level_uri")
     val politicalGeocodingLevelURI: String? = null,
-    @JsonProperty("accrual_periodicity")
-    val accrualPeriodicity: String? = null,
-    @JsonProperty("accrual_periodicity_ref_uri")
-    val accrualPeriodicityRefUri: String? = null,
     val content: List<String> = emptyList(),
 )
 
@@ -224,6 +220,10 @@ data class LuceneTemporal(
     @JsonProperty("data_temporal")
     val dataTemporal: List<LuceneDataTemporal> = emptyList(),
     val data: LuceneTemporalData? = null,
+    @JsonProperty("accrual_periodicity")
+    val accrualPeriodicity: String? = null,
+    @JsonProperty("accrual_periodicity_ref_uri")
+    val accrualPeriodicityRefUri: String? = null,
     val status: String? = null,
     @JsonProperty("status_ref_uri")
     val statusRefUri: String? = null,
