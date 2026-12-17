@@ -34,7 +34,7 @@ class IngridIndexDirectusExporter(
         DocumentCategory.DATA,
         "indexInGridDirectusBeta",
         "Beta: Export Portal Neues Indexformat für Directus (InGrid)",
-        "Export von Ingrid Dokumenten ins InGrid-Index Format für die Anzeige im Portal und der Recherche für Schnittstellen im neuen Indexformat, welches ab Version 9.x.x standardmäßig verwendet werden soll (Einlieferung über die Push-Schnittstelle von Directus.",
+        "Export von Ingrid Dokumenten ins InGrid-Index Format für die Anzeige im Portal und der Recherche für Schnittstellen im neuen Indexformat, welches ab Version 9.x.x standardmäßig verwendet werden soll (Einlieferung über die Push-Schnittstelle von Directus).  Liefert Datensätze und Adressen zusammen nach Directus aus.",
         "application/json",
         "json",
         listOf("ingrid"),

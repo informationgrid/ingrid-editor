@@ -174,8 +174,8 @@ data class LuceneOpenData(
     val politicalGeocodingLevelURI: String? = null,
     @JsonProperty("accrual_periodicity")
     val accrualPeriodicity: String? = null,
-    @JsonProperty("accrual_periodicity_key")
-    val accrualPeriodicityKey: String? = null,
+    @JsonProperty("accrual_periodicity_ref_uri")
+    val accrualPeriodicityRefUri: String? = null,
     val content: List<String> = emptyList(),
 )
 

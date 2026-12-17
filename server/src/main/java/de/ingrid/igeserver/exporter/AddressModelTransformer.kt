@@ -383,6 +383,7 @@ open class AddressModelTransformer(
         )
     }
 
+    // TODO: refactor into base class to be used by other transformers
     private fun codelistRef(id: String, key: String?): String? = key?.takeIf { it.isNotEmpty() }?.let { "/codelist/$id/$it" }
 
     fun getSortHash(): String = DigestUtils.sha1Hex(title)

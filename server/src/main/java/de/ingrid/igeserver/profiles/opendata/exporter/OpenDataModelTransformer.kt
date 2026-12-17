@@ -236,11 +236,14 @@ class OpenDataModelTransformer(
             url = licenseKey,
             name = value ?: "",
             attributionByText = byClause.takeIf { it.isNotBlank() },
-            languages = languages,
+//            languages = languages,
         )
     }
 
     private fun mapLanguage(it: JsonNode): String? = codelistTransformer.getCatalogCodelistValue("20007", KeyValue(it.getString("key")!!))
+
+    // TODO: refactor into base class to be used by other transformers
+    private fun codelistRef(id: String, key: String?): String? = key?.takeIf { it.isNotEmpty() }?.let { "/codelist/$id/$it" }
 
     fun toLuceneDocument(
         catalog: Catalog,
@@ -320,7 +323,7 @@ class OpenDataModelTransformer(
                 qualityProcessURI = getQualityProcessURI().takeIf { it.isNotBlank() },
                 politicalGeocodingLevelURI = getPoliticalGeocodingLevel()?.takeIf { it.isNotBlank() },
                 accrualPeriodicity = getPeriodicity().takeIf { it.isNotBlank() },
-                accrualPeriodicityKey = periodicityKey?.takeIf { it.isNotBlank() },
+                accrualPeriodicityRefUri = codelistRef("518", periodicityKey),
             ),
         )
     }

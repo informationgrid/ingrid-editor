@@ -28,7 +28,7 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
 @Service
-class IngridExporterOpenDataInGridAddress(
+class IngridExporterOpenDataInGridAddressClassic(
     @Qualifier("ingridIDFExporter") idfExporter: IngridIDFExporter,
     @Qualifier("ingridLuceneExporterClassic") luceneExporter: IngridLuceneExporterClassic,
 ) : IngridIndexExporterClassic(idfExporter, luceneExporter) {
@@ -36,7 +36,7 @@ class IngridExporterOpenDataInGridAddress(
     override val typeInfo = ExportTypeInfo(
         DocumentCategory.ADDRESS,
         "indexInGridIDFOpenInGrid",
-        "Ingrid IDF Address (Elasticsearch)",
+        "Ingrid IDF Address (Elasticsearch, Classic)",
         "Export von Ingrid Adressen ins IDF Format für die Anzeige im Portal ins Elasticsearch-Format.",
         "application/json",
         "json",
