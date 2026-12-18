@@ -649,23 +649,28 @@ open class IngridModelTransformer(
 
     fun getAllKeywords() = listOfNotNull(
         convertKeyValueToKeyword("invekos", data.invekosKeywords),
-        convertKeyValueToKeyword("adv", data.advProductGroups),
-        convertKeyValueToKeyword("inspire_themes", data.themes),
-        convertKeyValueToKeyword("inspire_priority_data_set", data.priorityDatasets),
-        convertKeyValueToKeyword("inspire_spatial_scope", data.spatialScope?.let { listOf(data.spatialScope) }),
-        convertKeyValueToKeyword("iso_topics", data.topicCategories),
+        convertKeyValueToKeyword("adv", data.advProductGroups, "8010"),
+        convertKeyValueToKeyword("inspire_themes", data.themes, "6100"),
+        convertKeyValueToKeyword("inspire_priority_data_set", data.priorityDatasets, "6350"),
+        convertKeyValueToKeyword("inspire_spatial_scope", data.spatialScope?.let { listOf(data.spatialScope) }, "6360"),
+        convertKeyValueToKeyword("iso_topics", data.topicCategories, "527"),
         data.keywords?.gemet?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("gemet", data.keywords.gemet) },
         data.keywords?.umthes?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("umthes", data.keywords.umthes) },
         data.keywords?.free?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("free", data.keywords.free) },
     )
 
-    private fun convertKeyValueToKeyword(type: String, values: List<KeyValue>?): TypedKeywordWrapper? {
+    private fun convertKeyValueToKeyword(
+        type: String,
+        values: List<KeyValue>?,
+        codelistId: String? = null,
+    ): TypedKeywordWrapper? {
         if ((values?.size ?: 0) == 0) return null
 
         return TypedKeywordWrapper(
             type,
             values!!.map {
-                Keyword(it.key, it.value ?: "???", null)
+                val label = if (codelistId != null) codelists.getValue(codelistId, it) else it.value
+                Keyword(it.key, label ?: "???", null)
             },
         )
     }

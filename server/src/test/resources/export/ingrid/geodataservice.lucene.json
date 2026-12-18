@@ -49,46 +49,50 @@
       "date_type": "first_published",
       "date": "2023-06-30T22:00:00Z"
     } ],
+    "data": {
+      "type": "at",
+      "date": "2023-06-30T22:00:00Z"
+    },
     "status": "kontinuierliche Aktualisierung",
     "status_ref_uri": "/codelist/523/4",
     "maintenance_frequency": "kontinuierlich (benutzerdefiniert)",
     "maintenance_frequency_ref_uri": "/codelist/518/1",
-    "user_defined_maintenance_frequency_in_sec": "4"
+    "user_defined_maintenance_frequency_in_sec": "14400"
   },
   "keywords": [ {
-    "term": "???",
+    "term": "INSPIRE Gewässernetz",
     "id": "18",
     "source": "adv"
   }, {
-    "term": "???",
+    "term": "INSPIRE Orthofotografie",
     "id": "23",
     "source": "adv"
   }, {
-    "term": "???",
+    "term": "Digitale Landschaftsmodelle",
     "id": "1",
     "source": "adv"
   }, {
-    "term": "???",
+    "term": "Boden",
     "id": "303",
     "source": "inspire_themes"
   }, {
-    "term": "???",
+    "term": "Bodenbedeckung",
     "id": "202",
     "source": "inspire_themes"
   }, {
-    "term": "???",
+    "term": "Gebäude",
     "id": "302",
     "source": "inspire_themes"
   }, {
-    "term": "???",
+    "term": "Badegewässer (Badegewässer-Richtlinie)",
     "id": "176198897",
     "source": "inspire_priority_data_set"
   }, {
-    "term": "???",
+    "term": "Große Wasserversorgungsgebiete (Trinkwasserrichtlinie)",
     "id": "1071855318",
     "source": "inspire_priority_data_set"
   }, {
-    "term": "???",
+    "term": "National",
     "id": "-673152846",
     "source": "inspire_spatial_scope"
   }, {
@@ -120,8 +124,10 @@
     "type": "graphicOverview",
     "title": "Hallo Flutter!"
   } ],
+  "tags": [ "isInspireIdentified:conform", "isInspireIdentified", "isAdVCompatible", "isOpenData" ],
   "contacts": [ {
-    "role": "pointOfContact",
+    "id": "14a37ded-4ca5-4677-bfed-3607bed3071d",
+    "role": "Ansprechpartner",
     "name": "Mustermann, Max",
     "communications": [ {
       "type": "email",
@@ -137,6 +143,52 @@
       "value": "https://mustermann.com"
     } ],
     "street": "Mustermann Str.",
+    "code": "60314",
+    "pocode": "60314",
+    "locality": "Frankfurt am Main",
+    "country": "DEU",
+    "administrative_area": "Hessen"
+  }, {
+    "id": "14a37ded-4ca5-4677-bfed-3607bed3071d",
+    "role": "Bearbeiter",
+    "name": "Mustermann, Max",
+    "communications": [ {
+      "type": "email",
+      "value": "mustermann@wemove.com"
+    }, {
+      "type": "phone",
+      "value": "123456789"
+    }, {
+      "type": "fax",
+      "value": "123456789"
+    }, {
+      "type": "website",
+      "value": "https://mustermann.com"
+    } ],
+    "street": "Mustermann Str.",
+    "code": "60314",
+    "pocode": "60314",
+    "locality": "Frankfurt am Main",
+    "country": "DEU",
+    "administrative_area": "Hessen"
+  }, {
+    "id": "fc521f66-0f47-45fb-ae42-b14fc669942e",
+    "role": "Ansprechpartner",
+    "name": "Musterfrau, Max",
+    "communications": [ {
+      "type": "email",
+      "value": "musterfrau@wemove.com"
+    }, {
+      "type": "phone",
+      "value": "123456789"
+    }, {
+      "type": "fax",
+      "value": "123456789"
+    }, {
+      "type": "website",
+      "value": "https://musterfrau.com"
+    } ],
+    "street": "Musterfrau Str.",
     "code": "60314",
     "pocode": "60314",
     "locality": "Frankfurt am Main",

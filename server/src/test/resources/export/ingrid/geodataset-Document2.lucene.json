@@ -1,295 +1,303 @@
 {
-  "id" : "B02B301C-FDE9-4064-97DB-AD7BA7B15947",
-  "$schema" : "https://schema.ingrid-oss.eu/index/draft/index-ingrid.html",
-  "metadata" : {
-    "data_type" : "INGRID",
-    "created" : "2023-02-21T11:16:50.000+01:00",
-    "modified" : "2023-02-21T11:35:51.009+01:00",
-    "language" : "de",
-    "datasource" : {
-      "id" : "test-catalog",
-      "name" : "n/a"
+  "id": "B02B301C-FDE9-4064-97DB-AD7BA7B15947",
+  "$schema": "https://schema.ingrid-oss.eu/index/draft/index-ingrid.html",
+  "metadata": {
+    "data_type": "INGRID",
+    "created": "2023-02-21T11:16:50.000+01:00",
+    "modified": "2023-02-21T11:35:51.009+01:00",
+    "language": "de",
+    "datasource": {
+      "id": "test-catalog",
+      "name": "n/a"
     }
   },
-  "title" : "Kompletter Geodatensatz",
-  "description" : "Beschreibung von Kompletter Geodatensatz",
-  "spatials" : [ {
-    "name" : "Auenland",
-    "bbox" : [ 3.0, 4.0, 5.0, 6.0 ],
-    "geometry" : {
-      "type" : "Polygon",
-      "coordinates" : [ [ [ 3, 4 ], [ 3, 6 ], [ 5, 6 ], [ 5, 4 ], [ 3, 4 ] ] ]
+  "title": "Kompletter Geodatensatz",
+  "description": "Beschreibung von Kompletter Geodatensatz",
+  "spatials": [ {
+    "name": "Auenland",
+    "bbox": [ 3.0, 4.0, 5.0, 6.0 ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [ [ [ 3, 4 ], [ 3, 6 ], [ 5, 6 ], [ 5, 4 ], [ 3, 4 ] ] ]
     }
   }, {
-    "name" : "Hannover",
-    "bbox" : [ 9.60443, 52.3051373, 9.9184259, 52.4543349 ],
-    "geometry" : {
-      "type" : "Polygon",
-      "coordinates" : [ [ [ 9.60443, 52.3051373 ], [ 9.60443, 52.4543349 ], [ 9.9184259, 52.4543349 ], [ 9.9184259, 52.3051373 ], [ 9.60443, 52.3051373 ] ] ]
+    "name": "Hannover",
+    "bbox": [ 9.60443, 52.3051373, 9.9184259, 52.4543349 ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [ [ [ 9.60443, 52.3051373 ], [ 9.60443, 52.4543349 ], [ 9.9184259, 52.4543349 ], [ 9.9184259, 52.3051373 ], [ 9.60443, 52.3051373 ] ] ]
     }
   }, {
-    "administrative" : {
-      "regional_key" : "12"
+    "administrative": {
+      "regional_key": "12"
     }
   } ],
-  "temporal" : {
-    "data_temporal" : [ {
-      "date_type" : "created",
-      "date" : "2023-02-20T23:00:00Z"
+  "temporal": {
+    "data_temporal": [ {
+      "date_type": "created",
+      "date": "2023-02-20T23:00:00Z"
     } ],
-    "status" : "erforderlich",
-    "status_ref_uri" : "/codelist/523/6",
-    "maintenance_frequency" : "kontinuierlich (benutzerdefiniert)",
-    "maintenance_frequency_ref_uri" : "/codelist/518/1",
-    "user_defined_maintenance_frequency_in_sec" : "3"
+    "data": {
+      "type": "range",
+      "date": "2023-02-01T23:00:00Z",
+      "interval_from": "date",
+      "interval_to": "continuously"
+    },
+    "status": "erforderlich",
+    "status_ref_uri": "/codelist/523/6",
+    "maintenance_frequency": "kontinuierlich (benutzerdefiniert)",
+    "maintenance_frequency_ref_uri": "/codelist/518/1",
+    "user_defined_maintenance_frequency_in_sec": "7776000"
   },
-  "keywords" : [ {
-    "term" : "???",
-    "id" : "4",
-    "source" : "adv"
+  "keywords": [ {
+    "term": "3D-Gebäudemodelle",
+    "id": "4",
+    "source": "adv"
   }, {
-    "term" : "???",
-    "id" : "8",
-    "source" : "adv"
+    "term": "ALKIS",
+    "id": "8",
+    "source": "adv"
   }, {
-    "term" : "???",
-    "id" : "314",
-    "source" : "inspire_themes"
+    "term": "Meteorologisch-geografische Kennwerte",
+    "id": "314",
+    "source": "inspire_themes"
   }, {
-    "term" : "???",
-    "id" : "105",
-    "source" : "inspire_themes"
+    "term": "Adressen",
+    "id": "105",
+    "source": "inspire_themes"
   }, {
-    "term" : "???",
-    "id" : "837881524",
-    "source" : "inspire_priority_data_set"
+    "term": "Agglomerations - aircraft noise exposure delineation",
+    "id": "837881524",
+    "source": "inspire_priority_data_set"
   }, {
-    "term" : "???",
-    "id" : "-673152846",
-    "source" : "inspire_spatial_scope"
+    "term": "National",
+    "id": "-673152846",
+    "source": "inspire_spatial_scope"
   }, {
-    "term" : "???",
-    "id" : "13",
-    "source" : "iso_topics"
+    "term": "Ortsangaben",
+    "id": "13",
+    "source": "iso_topics"
   }, {
-    "term" : "???",
-    "id" : "17",
-    "source" : "iso_topics"
+    "term": "Bauwerke",
+    "id": "17",
+    "source": "iso_topics"
   }, {
-    "term" : "Frei1",
-    "source" : "free"
+    "term": "Frei1",
+    "source": "free"
   }, {
-    "term" : "Frei2",
-    "source" : "free"
+    "term": "Frei2",
+    "source": "free"
   } ],
-  "references" : [ {
-    "url" : "https://wemove.com",
-    "type" : "Datendownload",
-    "type_ref_uri" : "/codelist/2000/9990",
-    "title" : "Testverweis",
-    "explanation" : "ErläuterungenVerweis"
+  "references": [ {
+    "url": "https://wemove.com",
+    "type": "Datendownload",
+    "type_ref_uri": "/codelist/2000/9990",
+    "title": "Testverweis",
+    "explanation": "ErläuterungenVerweis"
   }, {
-    "url" : "http://wemove.com/",
-    "type" : "graphicOverview",
-    "title" : "vorschau-beschreibung"
+    "url": "http://wemove.com/",
+    "type": "graphicOverview",
+    "title": "vorschau-beschreibung"
   } ],
-  "contacts" : [ {
-    "role" : "pointOfContact",
-    "name" : "Wemove Test",
-    "communications" : [ {
-      "type" : "email",
-      "value" : "mustermann@wemove.com"
+  "tags": [ "isInspireIdentified:conform", "isInspireIdentified", "isAdVCompatible", "isOpenData", "subType:5", "subType" ],
+  "contacts": [ {
+    "id": "25d56d6c-ed8d-4589-8c14-f8cfcb669115",
+    "role": "Ansprechpartner",
+    "name": "Wemove Test",
+    "communications": [ {
+      "type": "email",
+      "value": "mustermann@wemove.com"
     }, {
-      "type" : "phone",
-      "value" : "0123456789"
+      "type": "phone",
+      "value": "0123456789"
     }, {
-      "type" : "fax",
-      "value" : "0123456789"
+      "type": "fax",
+      "value": "0123456789"
     }, {
-      "type" : "website",
-      "value" : "https://wemove.com"
+      "type": "website",
+      "value": "https://wemove.com"
     } ],
-    "street" : "Hanauer Landstr. 52",
-    "code" : "60314",
-    "pocode" : "60314",
-    "locality" : "Frankfurt am Main",
-    "country" : "DEU",
-    "administrative_area" : "Hessen"
+    "street": "Hanauer Landstr. 52",
+    "code": "60314",
+    "pocode": "60314",
+    "locality": "Frankfurt am Main",
+    "country": "DEU",
+    "administrative_area": "Hessen"
   } ],
-  "ingrid" : {
-    "document_type" : "InGridGeoDataset",
-    "alternate_title" : "kurzbezeichnung",
-    "licenses" : [ {
-      "type" : "accessConstraints",
-      "items" : [ {
-        "name" : "Es gelten keine Zugriffsbeschränkungen",
-        "name_ref_uri" : "/codelist/6010/1"
+  "ingrid": {
+    "document_type": "InGridGeoDataset",
+    "alternate_title": "kurzbezeichnung",
+    "licenses": [ {
+      "type": "accessConstraints",
+      "items": [ {
+        "name": "Es gelten keine Zugriffsbeschränkungen",
+        "name_ref_uri": "/codelist/6010/1"
       } ]
     }, {
-      "type" : "useConstraints",
-      "items" : [ {
-        "name" : "Es gelten keine Bedingungen",
-        "name_ref_uri" : "/codelist/6500/26",
-        "source" : "quellenvermerk1"
+      "type": "useConstraints",
+      "items": [ {
+        "name": "Es gelten keine Bedingungen",
+        "name_ref_uri": "/codelist/6500/26",
+        "source": "quellenvermerk1"
       }, {
-        "name" : "Datenlizenz Deutschland – Zero – Version 2.0",
-        "name_ref_uri" : "/codelist/6500/25",
-        "source" : "quellenvermerk2"
+        "name": "Datenlizenz Deutschland – Zero – Version 2.0",
+        "name_ref_uri": "/codelist/6500/25",
+        "source": "quellenvermerk2"
       } ]
     }, {
-      "type" : "useLimitations",
-      "items" : [ {
-        "name" : "Anwendungseinschränkungen test"
+      "type": "useLimitations",
+      "items": [ {
+        "name": "Anwendungseinschränkungen test"
       } ]
     } ],
-    "parent_identifier" : "ueber-id",
-    "datasource_identifier" : "https://registry.gdi-de.org/id/test-catalog/test-identifikator",
-    "spatial_representation" : {
-      "types" : [ "grid", "tin" ],
-      "grid" : {
-        "axes" : [ {
-          "label" : "Spalte",
-          "number" : 1,
-          "resolution" : 3.0
+    "parent_identifier": "ueber-id",
+    "datasource_identifier": "https://registry.gdi-de.org/id/test-catalog/test-identifikator",
+    "spatial_representation": {
+      "types": [ "grid", "tin" ],
+      "grid": {
+        "axes": [ {
+          "label": "Spalte",
+          "number": 1,
+          "resolution": 3.0
         }, {
-          "label" : "CrossTrack",
-          "number" : 3,
-          "resolution" : 5.0
+          "label": "CrossTrack",
+          "number": 3,
+          "resolution": 5.0
         } ],
-        "available_parameters" : true,
-        "number_dimensions" : 2,
-        "cell_geometry" : "Fläche",
-        "referenced" : {
+        "available_parameters": true,
+        "number_dimensions": 2,
+        "cell_geometry": "Fläche",
+        "referenced": {
           "orientation_parameter_availability": false,
           "control_point_availability": false
         },
-        "cell_geometry_ref_uri" : "/codelist/509/2"
+        "cell_geometry_ref_uri": "/codelist/509/2"
       }
     },
-    "specific_usage" : "Eignung/Nutzung test",
-    "purpose" : "Herstellungszweck test",
-    "conformance_result" : [ {
-      "pass" : "conformant",
-      "specification" : "VERORDNUNG (EG) Nr. 1089/2010 DER KOMMISSION vom 23. November 2010 zur Durchführung der Richtlinie 2007/2/EG des Europäischen Parlaments und des Rates hinsichtlich der Interoperabilität von Geodatensätzen und -diensten",
-      "specification_ref_uri" : "/codelist/6005/12",
-      "publication_date" : "2010-12-08",
-      "explanation" : "see the referenced specification"
+    "specific_usage": "Eignung/Nutzung test",
+    "purpose": "Herstellungszweck test",
+    "conformance_result": [ {
+      "pass": "conformant",
+      "specification": "VERORDNUNG (EG) Nr. 1089/2010 DER KOMMISSION vom 23. November 2010 zur Durchführung der Richtlinie 2007/2/EG des Europäischen Parlaments und des Rates hinsichtlich der Interoperabilität von Geodatensätzen und -diensten",
+      "specification_ref_uri": "/codelist/6005/12",
+      "publication_date": "2010-12-08",
+      "explanation": "see the referenced specification"
     } ],
-    "order_info" : "Bestellinformation test",
-    "data_quality" : {
-      "completeness_omission" : 25.0,
-      "positional_accuracy" : {
-        "horizontal" : 13.0,
-        "vertical" : 12.0
+    "order_info": "Bestellinformation test",
+    "data_quality": {
+      "completeness_omission": 25.0,
+      "positional_accuracy": {
+        "horizontal": 13.0,
+        "vertical": 12.0
       },
-      "qualities" : [ {
-        "type" : "conceptualConsistency",
-        "measure_type" : "Conceptual Schema compliance",
-        "measure_type_ref_uri" : "/codelist/7112/2",
-        "value" : 88.0,
-        "parameter" : "66"
+      "qualities": [ {
+        "type": "conceptualConsistency",
+        "measure_type": "Conceptual Schema compliance",
+        "measure_type_ref_uri": "/codelist/7112/2",
+        "value": 88.0,
+        "parameter": "66"
       }, {
-        "type" : "temporalConsistency",
-        "measure_type" : "Percentage of items that are correctly events ordered",
-        "measure_type_ref_uri" : "/codelist/7120/1",
-        "value" : 3.0,
-        "parameter" : "h"
+        "type": "temporalConsistency",
+        "measure_type": "Percentage of items that are correctly events ordered",
+        "measure_type_ref_uri": "/codelist/7120/1",
+        "value": 3.0,
+        "parameter": "h"
       }, {
-        "type" : "conceptualConsistency",
-        "measure_type" : "Compliance rate with the rules of the conceptual schema",
-        "measure_type_ref_uri" : "/codelist/7112/3",
-        "value" : 2.0,
-        "parameter" : "3"
+        "type": "conceptualConsistency",
+        "measure_type": "Compliance rate with the rules of the conceptual schema",
+        "measure_type_ref_uri": "/codelist/7112/3",
+        "value": 2.0,
+        "parameter": "3"
       }, {
-        "type" : "domainConsistency",
-        "measure_type" : "Value domain non conformance rate",
-        "measure_type_ref_uri" : "/codelist/7113/1",
-        "value" : 34.0,
-        "parameter" : "mm"
+        "type": "domainConsistency",
+        "measure_type": "Value domain non conformance rate",
+        "measure_type_ref_uri": "/codelist/7113/1",
+        "value": 34.0,
+        "parameter": "mm"
       }, {
-        "type" : "thematicClassificationCorrectness",
-        "measure_type" : "Misclassification rate",
-        "measure_type_ref_uri" : "/codelist/7125/1",
-        "value" : 12.0,
-        "parameter" : "%"
+        "type": "thematicClassificationCorrectness",
+        "measure_type": "Misclassification rate",
+        "measure_type_ref_uri": "/codelist/7125/1",
+        "value": 12.0,
+        "parameter": "%"
       }, {
-        "type" : "nonQuantitativeAttributeAccuracy",
-        "measure_type" : "Number of incorrect attribute values",
-        "measure_type_ref_uri" : "/codelist/7126/1",
-        "value" : 23.0,
-        "parameter" : "rat"
+        "type": "nonQuantitativeAttributeAccuracy",
+        "measure_type": "Number of incorrect attribute values",
+        "measure_type_ref_uri": "/codelist/7126/1",
+        "value": 23.0,
+        "parameter": "rat"
       }, {
-        "type" : "relativeInternalPositionalAccuracy",
-        "measure_type" : "mean value of positional uncertainties (1D)",
-        "measure_type_ref_uri" : "/codelist/7128/1",
-        "value" : 6.0,
-        "parameter" : "tol"
+        "type": "relativeInternalPositionalAccuracy",
+        "measure_type": "mean value of positional uncertainties (1D)",
+        "measure_type_ref_uri": "/codelist/7128/1",
+        "value": 6.0,
+        "parameter": "tol"
       }, {
-        "type" : "completenessComission",
-        "measure_type" : "Number of duplicate feature instances",
-        "measure_type_ref_uri" : "/codelist/7109/2",
-        "value" : 11.0,
-        "parameter" : "param1"
+        "type": "completenessComission",
+        "measure_type": "Number of duplicate feature instances",
+        "measure_type_ref_uri": "/codelist/7109/2",
+        "value": 11.0,
+        "parameter": "param1"
       }, {
-        "type" : "topologicalConsistency",
-        "measure_type" : "Number of invalid overlaps of surfaces",
-        "measure_type_ref_uri" : "/codelist/7115/1",
-        "value" : 23.0,
-        "parameter" : "hl"
+        "type": "topologicalConsistency",
+        "measure_type": "Number of invalid overlaps of surfaces",
+        "measure_type_ref_uri": "/codelist/7115/1",
+        "value": 23.0,
+        "parameter": "hl"
       }, {
-        "type" : "quantitativeAttributeAccuracy",
-        "measure_type" : "Attribute value uncertainty at 95 % significance level",
-        "measure_type_ref_uri" : "/codelist/7127/1",
-        "value" : 21.0,
-        "parameter" : "ter"
+        "type": "quantitativeAttributeAccuracy",
+        "measure_type": "Attribute value uncertainty at 95 % significance level",
+        "measure_type_ref_uri": "/codelist/7127/1",
+        "value": 21.0,
+        "parameter": "ter"
       }, {
-        "type" : "completenessComission",
-        "measure_type" : "Rate of excess items",
-        "measure_type_ref_uri" : "/codelist/7109/1",
-        "value" : 55.0,
-        "parameter" : "param2"
+        "type": "completenessComission",
+        "measure_type": "Rate of excess items",
+        "measure_type_ref_uri": "/codelist/7109/1",
+        "value": 55.0,
+        "parameter": "param2"
       }, {
-        "type" : "formatConsistency",
-        "measure_type" : "Physical structure conflict rate",
-        "measure_type_ref_uri" : "/codelist/7114/1",
-        "value" : 7.0,
-        "parameter" : "kk"
+        "type": "formatConsistency",
+        "measure_type": "Physical structure conflict rate",
+        "measure_type_ref_uri": "/codelist/7114/1",
+        "value": 7.0,
+        "parameter": "kk"
       } ]
     },
-    "spatial_resolution_scale" : {
-      "scale" : 15,
-      "resolution_ground" : 30.0,
-      "resolution_scan" : 400.0
+    "spatial_resolution_scale": {
+      "scale": 15,
+      "resolution_ground": 30.0,
+      "resolution_scan": 400.0
     },
-    "lineage" : {
-      "statement" : "Fachliche Grundlage Text"
+    "lineage": {
+      "statement": "Fachliche Grundlage Text"
     },
-    "process_step_description" : [ "Herstellungsprozess, text" ],
-    "symbol_catalogue" : [ {
-      "title" : "1",
-      "date" : "2023-02-21T00:00:00.000+01:00",
-      "version" : "3"
+    "process_step_description": [ "Herstellungsprozess, text" ],
+    "symbol_catalogue": [ {
+      "title": "1",
+      "date": "2023-02-21T00:00:00.000+01:00",
+      "version": "3"
     } ],
-    "codelist_reference" : [ {
-      "title" : "1",
-      "date" : "2023-02-21T00:00:00.000+01:00",
-      "version" : "4"
+    "codelist_reference": [ {
+      "title": "1",
+      "date": "2023-02-21T00:00:00.000+01:00",
+      "version": "4"
     } ],
-    "spatial" : {
-      "description" : "Test-Erläuterungen 1",
-      "vertical_extent" : {
-        "minimum" : 1.0,
-        "maximum" : 2.0,
-        "unit" : "Fuss",
-        "unit_ref_uri" : "/codelist/102/9002",
-        "vdatum" : "DE_DHHN85_NOH",
-        "vdatum_ref_uri" : "/codelist/101/900007"
+    "spatial": {
+      "description": "Test-Erläuterungen 1",
+      "vertical_extent": {
+        "minimum": 1.0,
+        "maximum": 2.0,
+        "unit": "Fuss",
+        "unit_ref_uri": "/codelist/102/9002",
+        "vdatum": "DE_DHHN85_NOH",
+        "vdatum_ref_uri": "/codelist/101/900007"
       }
     },
-    "character_set" : "utf7",
-    "character_set_ref_uri" : "/codelist/510/3"
+    "character_set": "utf7",
+    "character_set_ref_uri": "/codelist/510/3"
   },
-  "exports" : {
-    "iso" : ""
+  "exports": {
+    "iso": ""
   }
 }
