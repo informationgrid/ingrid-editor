@@ -106,6 +106,15 @@
   }, {
     "term": "Schlagwort",
     "source": "free"
+  }, {
+    "term": "AdVMIS",
+    "source": "free"
+  }, {
+    "term": "inspireidentifiziert",
+    "source": "free"
+  }, {
+    "term": "opendata",
+    "source": "free"
   } ],
   "references": [ {
     "url": "https://verweise.com",
@@ -244,6 +253,23 @@
       "explanation": "see the referenced specification"
     } ],
     "order_info": "Verfügbarkeit Bestellinformation",
+    "distribution": {
+      "format": [ {
+        "name": "WinWord",
+        "name_ref_uri": "/codelist/1320/1",
+        "version": "1",
+        "compression": "Kom",
+        "specification": "Spezi"
+      } ]
+    },
+    "digitalTransferOptions": [ {
+      "name": "E-Mail",
+      "transferSize": {
+        "value": 12,
+        "unit": "MB"
+      },
+      "mediumNote": "Ort"
+    } ],
     "cross_references": [ {
       "uuid": "a910fde0-3910-413e-9c14-4fa86f3d12c2",
       "name": "Test-Datensatz",

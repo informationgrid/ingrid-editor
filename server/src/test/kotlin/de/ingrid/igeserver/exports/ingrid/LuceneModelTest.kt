@@ -213,6 +213,102 @@ class LuceneModelTest : GeodatasetBase() {
             )
         }
 
+        should("export property keywords in Lucene document without duplicating opendata") {
+            val input = SchemaUtils.getJsonFileContent("/export/ingrid/geo-dataset.minimal.sample.json")
+            val doc = convertToDocument(input)
+            doc.data.putObject("properties").apply {
+                put("isOpenData", true)
+                put("isAdVCompatible", true)
+                put("isInspireIdentified", "conform")
+                put("isIzg", true)
+            }
+            doc.data.putObject("keywords").putArray("free").addObject().put("label", "opendata")
+
+            val result = luceneExporter.run(doc, "test-catalog", ExportOptions(includeDraft = false))
+
+            result.get("keywords").values()
+                .filter { it.get("source").asString() == "free" }
+                .map { it.get("term").asString() } shouldBe listOf(
+                "opendata",
+                "AdVMIS",
+                "inspireidentifiziert",
+                "izg-relevant",
+            )
+        }
+
+        should("export distribution formats and digital transfer options in Lucene document") {
+            val input = SchemaUtils.getJsonFileContent("/export/ingrid/geo-dataset.minimal.sample.json")
+            val doc = convertToDocument(input)
+            val distributionFormats = doc.data.putObject("distribution").putArray("format")
+            distributionFormats.addObject().apply {
+                putObject("name").put("key", "21").put("value", "PDF")
+                put("version", "1.0")
+                put("compression", "ZIP")
+                put("specification", "PDF/A")
+            }
+            distributionFormats.addObject().putObject("name").put("value", "GeoJSON")
+            doc.data.putArray("digitalTransferOptions").addObject().apply {
+                putObject("name").put("value", "Direct download")
+                putObject("transferSize").apply {
+                    put("value", "12")
+                    putObject("unit").put("key", "MB")
+                }
+                put("mediumNote", "Available online")
+            }
+
+            val result = luceneExporter.run(doc, "test-catalog", ExportOptions(includeDraft = false))
+
+            val ingrid = result.get("ingrid")
+            val format = ingrid.get("distribution").get("format").get(0)
+            format.get("name").asString() shouldBe "PDF"
+            format.get("name_ref_uri").asString() shouldBe "/codelist/1320/21"
+            format.get("version").asString() shouldBe "1.0"
+            format.get("compression").asString() shouldBe "ZIP"
+            format.get("specification").asString() shouldBe "PDF/A"
+            ingrid.get("distribution").get("format").get(1).get("name").asString() shouldBe "GeoJSON"
+            ingrid.get("distribution").get("format").get(1).has("name_ref_uri") shouldBe false
+
+            val transferOption = ingrid.get("digitalTransferOptions").get(0)
+            transferOption.get("name").asString() shouldBe "Direct download"
+            transferOption.get("transferSize").get("value").asInt() shouldBe 12
+            transferOption.get("transferSize").get("unit").asString() shouldBe "MB"
+            transferOption.get("mediumNote").asString() shouldBe "Available online"
+            SchemaUtils.validate(
+                result.toString(),
+                SchemaUtils.getJsonFileContent("/templates/export/ingrid/schemes/index-ingrid.json"),
+            )
+        }
+
+        should("preserve decimal transfer sizes and omit blank or missing sizes") {
+            val input = SchemaUtils.getJsonFileContent("/export/ingrid/geo-dataset.minimal.sample.json")
+            val doc = convertToDocument(input)
+            doc.data.putArray("digitalTransferOptions").apply {
+                addObject().apply {
+                    putObject("name").put("value", "Decimal size")
+                    putObject("transferSize").apply {
+                        put("value", "1.5")
+                        putObject("unit").put("key", "GB")
+                    }
+                }
+                addObject().apply {
+                    putObject("name").put("value", "Blank size")
+                    putObject("transferSize").apply {
+                        put("value", " ")
+                        putObject("unit").put("key", "MB")
+                    }
+                }
+                addObject().putObject("name").put("value", "Missing size")
+            }
+
+            val result = luceneExporter.run(doc, "test-catalog", ExportOptions(includeDraft = false))
+            val transferOptions = result.get("ingrid").get("digitalTransferOptions")
+
+            transferOptions.get(0).get("transferSize").get("value").asDouble() shouldBe 1.5
+            transferOptions.get(0).get("transferSize").get("unit").asString() shouldBe "GB"
+            transferOptions.get(1).has("transferSize") shouldBe false
+            transferOptions.get(2).has("transferSize") shouldBe false
+        }
+
         should("convert user-defined maintenance frequency to seconds in Lucene export") {
             val input = SchemaUtils.getJsonFileContent("/export/ingrid/geo-dataset.minimal.sample.json")
             val doc = convertToDocument(input)

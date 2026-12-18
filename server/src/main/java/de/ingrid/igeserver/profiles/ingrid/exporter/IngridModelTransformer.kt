@@ -56,6 +56,9 @@ import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneCrossRefe
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDataTemporal
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDatasource
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDateRange
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDigitalTransferOption
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDistribution
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDistributionFormat
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneDocumentInGrid
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneIngrid
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneIngridSpatial
@@ -67,6 +70,7 @@ import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneReference
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneSpatial
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTemporal
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTemporalData
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneTransferSize
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.LuceneVerticalExtent
 import de.ingrid.igeserver.profiles.ingrid.getLanguageISO639v2Value
 import de.ingrid.igeserver.profiles.ingrid.importer.iso19139.DigitalTransferOption
@@ -647,17 +651,28 @@ open class IngridModelTransformer(
         name = "GEMET - Concepts, version 3.1",
     )
 
-    fun getAllKeywords() = listOfNotNull(
-        convertKeyValueToKeyword("invekos", data.invekosKeywords),
-        convertKeyValueToKeyword("adv", data.advProductGroups, "8010"),
-        convertKeyValueToKeyword("inspire_themes", data.themes, "6100"),
-        convertKeyValueToKeyword("inspire_priority_data_set", data.priorityDatasets, "6350"),
-        convertKeyValueToKeyword("inspire_spatial_scope", data.spatialScope?.let { listOf(data.spatialScope) }, "6360"),
-        convertKeyValueToKeyword("iso_topics", data.topicCategories, "527"),
-        data.keywords?.gemet?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("gemet", data.keywords.gemet) },
-        data.keywords?.umthes?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("umthes", data.keywords.umthes) },
-        data.keywords?.free?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("free", data.keywords.free) },
-    )
+    fun getAllKeywords(): List<TypedKeywordWrapper> {
+        val freeKeywords = data.keywords?.free.orEmpty() + listOfNotNull(
+            data.properties?.isAdVCompatible?.takeIf { it }?.let { Keyword(null, "AdVMIS", null) },
+            data.properties?.isInspireIdentified?.let { Keyword(null, "inspireidentifiziert", null) },
+            data.properties?.isIzg?.takeIf { it }?.let { Keyword(null, "izg-relevant", null) },
+            data.properties?.isOpenData?.takeIf {
+                it && data.keywords?.free.orEmpty().none { keyword -> keyword.label == "opendata" }
+            }?.let { Keyword(null, "opendata", null) },
+        )
+
+        return listOfNotNull(
+            convertKeyValueToKeyword("invekos", data.invekosKeywords),
+            convertKeyValueToKeyword("adv", data.advProductGroups, "8010"),
+            convertKeyValueToKeyword("inspire_themes", data.themes, "6100"),
+            convertKeyValueToKeyword("inspire_priority_data_set", data.priorityDatasets, "6350"),
+            convertKeyValueToKeyword("inspire_spatial_scope", data.spatialScope?.let { listOf(data.spatialScope) }, "6360"),
+            convertKeyValueToKeyword("iso_topics", data.topicCategories, "527"),
+            data.keywords?.gemet?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("gemet", data.keywords.gemet) },
+            data.keywords?.umthes?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("umthes", data.keywords.umthes) },
+            freeKeywords.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("free", it) },
+        )
+    }
 
     private fun convertKeyValueToKeyword(
         type: String,
@@ -1693,6 +1708,36 @@ open class IngridModelTransformer(
                 )
             } ?: emptyList(),
             orderInfo = data.orderInfo,
+            distribution = distributionFormats.takeIf { it.isNotEmpty() }?.let { formats ->
+                LuceneDistribution(
+                    formats.map { format ->
+                        LuceneDistributionFormat(
+                            name = format.name?.let { codelists.getValue("1320", it) ?: it.value },
+                            nameRefUri = codelistRef("1320", format.name?.key),
+                            version = format.version,
+                            compression = format.compression,
+                            specification = format.specification,
+                        )
+                    },
+                )
+            },
+            digitalTransferOptions = digitalTransferOptions.map { option ->
+                val transferSize = option.transferSize?.value?.takeIf { it.isNotBlank() }?.let { value ->
+                    (value.toLongOrNull() ?: value.toDoubleOrNull())?.let { parsedValue ->
+                        LuceneTransferSize(
+                            value = parsedValue,
+                            unit = option.transferSize.unit?.let { it.value ?: it.key },
+                            unitRefUri = null,
+                        )
+                    }
+                }
+
+                LuceneDigitalTransferOption(
+                    name = codelists.getValue("520", option.name),
+                    transferSize = transferSize,
+                    mediumNote = option.mediumNote,
+                )
+            },
             crossReferences = getCrossReferences().map {
                 LuceneCrossReference(
                     uuid = it.uuid,
@@ -1795,7 +1840,14 @@ data class Spatial(
     val wkt: String?,
     val toponym: String?,
     val administrativeArea: String?,
-)
+) {
+    fun getTitleWithArs(): String? {
+        if (this.title != null && !this.administrativeArea.isNullOrEmpty()) {
+            return "${this.title} (ARS: ${this.administrativeArea})"
+        }
+        return this.title
+    }
+}
 
 data class TemporalItem(
     val type: TemporalItemType,

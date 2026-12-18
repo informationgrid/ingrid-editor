@@ -87,6 +87,15 @@
   }, {
     "term": "Frei2",
     "source": "free"
+  }, {
+    "term": "AdVMIS",
+    "source": "free"
+  }, {
+    "term": "inspireidentifiziert",
+    "source": "free"
+  }, {
+    "term": "opendata",
+    "source": "free"
   } ],
   "references": [ {
     "url": "https://wemove.com",
@@ -184,6 +193,36 @@
       "explanation": "see the referenced specification"
     } ],
     "order_info": "Bestellinformation test",
+    "distribution": {
+      "format": [ {
+        "name": "AI",
+        "name_ref_uri": "/codelist/1320/23",
+        "version": "4",
+        "compression": "5",
+        "specification": "6"
+      }, {
+        "name": "3D-Shape",
+        "name_ref_uri": "/codelist/1320/24",
+        "version": "1",
+        "compression": "2",
+        "specification": "3"
+      } ]
+    },
+    "digitalTransferOptions": [ {
+      "name": "3,5-Zoll Diskette",
+      "transferSize": {
+        "value": 3,
+        "unit": "MB"
+      },
+      "mediumNote": "4"
+    }, {
+      "name": "0,5-Zoll Kassette",
+      "transferSize": {
+        "value": 1,
+        "unit": "MB"
+      },
+      "mediumNote": "2"
+    } ],
     "data_quality": {
       "completeness_omission": 25.0,
       "positional_accuracy": {

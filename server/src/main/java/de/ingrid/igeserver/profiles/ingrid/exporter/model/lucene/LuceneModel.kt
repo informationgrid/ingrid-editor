@@ -301,6 +301,36 @@ data class LuceneKeyValue(
 )
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
+data class LuceneDistribution(
+    val format: List<LuceneDistributionFormat>,
+)
+
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
+data class LuceneDistributionFormat(
+    val name: String?,
+    @JsonProperty("name_ref_uri")
+    val nameRefUri: String?,
+    val version: String?,
+    val compression: String?,
+    val specification: String?,
+)
+
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
+data class LuceneDigitalTransferOption(
+    val name: String?,
+    val transferSize: LuceneTransferSize?,
+    val mediumNote: String?,
+)
+
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
+data class LuceneTransferSize(
+    val value: Number?,
+    val unit: String?,
+    @JsonProperty("unit_ref_uri")
+    val unitRefUri: String?,
+)
+
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
 data class LuceneIngrid(
     @JsonProperty("document_type")
     val documentType: String,
@@ -320,6 +350,8 @@ data class LuceneIngrid(
     val conformanceResult: List<LuceneConformanceResult> = emptyList(),
     @JsonProperty("order_info")
     val orderInfo: String? = null,
+    val distribution: LuceneDistribution? = null,
+    val digitalTransferOptions: List<LuceneDigitalTransferOption> = emptyList(),
     @JsonProperty("data_quality")
     val dataQuality: LuceneDataQuality? = null,
     @JsonProperty("spatial_resolution_scale")
