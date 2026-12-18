@@ -301,14 +301,18 @@ export class DynamicFormComponent implements OnInit, OnDestroy, AfterViewInit {
     // during save
     this.docEvents
       .beforeSave$(this.address())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.showBlocker.set(true));
 
     // reset dirty flag after save
-    this.docEvents.afterSave$(this.address()).subscribe((data) => {
-      this.formStateService.updateMetadata(data.metadata);
-      // TODO AW: do not update form data after save, since metadata is enough
-      this.updateFormWithData(data);
-    });
+    this.docEvents
+      .afterSave$(this.address())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => {
+        this.formStateService.updateMetadata(data.metadata);
+        // TODO AW: do not update form data after save, since metadata is enough
+        this.updateFormWithData(data);
+      });
 
     this.documentService.documentOperationFinished$
       .pipe(takeUntilDestroyed(this.destroyRef))
