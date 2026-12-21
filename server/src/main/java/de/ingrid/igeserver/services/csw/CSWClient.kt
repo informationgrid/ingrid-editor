@@ -21,13 +21,10 @@ package de.ingrid.igeserver.services.csw
 
 import de.ingrid.igeserver.exceptions.IndexException
 import de.ingrid.utils.ElasticDocument
-import io.ktor.client.HttpClient
-import io.ktor.client.request.get
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
+import io.ktor.client.*
+import io.ktor.client.request.*
+import io.ktor.client.statement.*
+import io.ktor.http.*
 import kotlinx.coroutines.runBlocking
 import org.apache.logging.log4j.kotlin.logger
 import org.w3c.dom.Document
@@ -77,7 +74,10 @@ class CSWClient(
 
     fun insertOrUpdate(doc: ElasticDocument, catalogId: String, transactionId: String) {
         val response = doc["idf"]?.toString()
-            ?: throw RuntimeException("Document ${doc.get("t01_object.id")} does not contain an IDF. Skipping it.")
+            ?: run {
+                log.warn("Document ${doc["t01_object.id"] ?: doc["id"]} does not contain an IDF. Skipping it.")
+                return
+            }
         val idfXml = documentBuilder.parse(InputSource(StringReader(response)))
         val transformedXml = transformXml(idfXml)
 
