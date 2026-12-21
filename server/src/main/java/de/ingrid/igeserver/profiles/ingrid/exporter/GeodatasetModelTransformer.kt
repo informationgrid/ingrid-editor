@@ -34,6 +34,7 @@ import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresen
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationGrid
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationGridRectified
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationGridReferenced
+import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationType
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationVector
 import de.ingrid.igeserver.utils.getString
 
@@ -346,7 +347,8 @@ open class GeodatasetModelTransformer(transformerConfig: TransformerConfig) : In
                     },
                     qualities = data.qualities?.map {
                         LuceneQuality(
-                            type = it._type,
+                            // fix spelling in export
+                            type = if (it._type == "completenessComission") "completenessCommission" else it._type,
                             measureType = codelists.getValue(qualitytypeCodelistMap.getOrDefault(it._type, ""), it.measureType),
                             measureTypeRefUri = codelistRef(qualitytypeCodelistMap[it._type], it.measureType?.key),
                             value = it.value.toDouble(),
@@ -359,7 +361,11 @@ open class GeodatasetModelTransformer(transformerConfig: TransformerConfig) : In
     }
 
     fun getSpatialRepresentation(): SpatialRepresentation {
-        val types = data.spatialRepresentationType?.mapNotNull { codelists.getValue("526", it) } ?: emptyList()
+        val types = data.spatialRepresentationType?.mapNotNull { type ->
+            codelists.getValue("526", type)?.let { name ->
+                SpatialRepresentationType(name, codelistRef("526", type.key))
+            }
+        } ?: emptyList()
 
         return SpatialRepresentation(
             types,

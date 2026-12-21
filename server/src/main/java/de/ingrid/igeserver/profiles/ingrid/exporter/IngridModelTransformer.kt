@@ -668,6 +668,7 @@ open class IngridModelTransformer(
             convertKeyValueToKeyword("inspire_priority_data_set", data.priorityDatasets, "6350"),
             convertKeyValueToKeyword("inspire_spatial_scope", data.spatialScope?.let { listOf(data.spatialScope) }, "6360"),
             convertKeyValueToKeyword("iso_topics", data.topicCategories, "527"),
+            convertKeyValueToKeyword("opendata_categories", data.openDataCategories, "6400"),
             data.keywords?.gemet?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("gemet", data.keywords.gemet) },
             data.keywords?.umthes?.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("umthes", data.keywords.umthes) },
             freeKeywords.takeIf { it.isNotEmpty() }?.let { TypedKeywordWrapper("free", it) },

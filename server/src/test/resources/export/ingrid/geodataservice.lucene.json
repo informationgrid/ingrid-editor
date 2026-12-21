@@ -13,42 +13,73 @@
   },
   "title": "Test-Geodatendienst",
   "description": "Hier ist die Beschreibung.",
-  "spatials": [ {
-    "name": "Berlin",
-    "bbox": [ 13.082744, 52.35918, 13.784928, 52.688663 ],
-    "administrative": {
-      "regional_key": "11"
+  "spatials": [
+    {
+      "name": "Berlin",
+      "bbox": [13.082744, 52.35918, 13.784928, 52.688663],
+      "administrative": {
+        "regional_key": "11"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [13.082744, 52.35918],
+            [13.082744, 52.688663],
+            [13.784928, 52.688663],
+            [13.784928, 52.35918],
+            [13.082744, 52.35918]
+          ]
+        ]
+      }
     },
-    "geometry": {
-      "type": "Polygon",
-      "coordinates": [ [ [ 13.082744, 52.35918 ], [ 13.082744, 52.688663 ], [ 13.784928, 52.688663 ], [ 13.784928, 52.35918 ], [ 13.082744, 52.35918 ] ] ]
-    }
-  }, {
-    "name": "Hamburg",
-    "bbox": [ 8.117716, 53.39813, 10.344088, 54.02584 ],
-    "administrative": {
-      "regional_key": "02"
+    {
+      "name": "Hamburg",
+      "bbox": [8.117716, 53.39813, 10.344088, 54.02584],
+      "administrative": {
+        "regional_key": "02"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [8.117716, 53.39813],
+            [8.117716, 54.02584],
+            [10.344088, 54.02584],
+            [10.344088, 53.39813],
+            [8.117716, 53.39813]
+          ]
+        ]
+      }
     },
-    "geometry": {
-      "type": "Polygon",
-      "coordinates": [ [ [ 8.117716, 53.39813 ], [ 8.117716, 54.02584 ], [ 10.344088, 54.02584 ], [ 10.344088, 53.39813 ], [ 8.117716, 53.39813 ] ] ]
+    {
+      "name": "Harz, Sachsen-Anhalt, Deutschland (region)",
+      "bbox": [10.184021, 51.494774, 11.464914, 51.95506],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [10.184021, 51.494774],
+            [10.184021, 51.95506],
+            [11.464914, 51.95506],
+            [11.464914, 51.494774],
+            [10.184021, 51.494774]
+          ]
+        ]
+      }
     }
-  }, {
-    "name": "Harz, Sachsen-Anhalt, Deutschland (region)",
-    "bbox": [ 10.184021, 51.494774, 11.464914, 51.95506 ],
-    "geometry": {
-      "type": "Polygon",
-      "coordinates": [ [ [ 10.184021, 51.494774 ], [ 10.184021, 51.95506 ], [ 11.464914, 51.95506 ], [ 11.464914, 51.494774 ], [ 10.184021, 51.494774 ] ] ]
-    }
-  } ],
+  ],
   "temporal": {
-    "data_temporal": [ {
-      "date_type": "created",
-      "date": "2023-06-30T22:00:00Z"
-    }, {
-      "date_type": "first_published",
-      "date": "2023-06-30T22:00:00Z"
-    } ],
+    "events": [
+      {
+        "date_type": "created",
+        "date": "2023-06-30T22:00:00Z"
+      },
+      {
+        "date_type": "first_published",
+        "date": "2023-06-30T22:00:00Z"
+      }
+    ],
     "data": {
       "type": "at",
       "date": "2023-06-30T22:00:00Z"
@@ -60,224 +91,305 @@
     "maintenance_note": "Zeitbezug Erläuterungen",
     "user_defined_maintenance_frequency_in_sec": "14400"
   },
-  "keywords": [ {
-    "term": "INSPIRE Gewässernetz",
-    "id": "18",
-    "source": "adv"
-  }, {
-    "term": "INSPIRE Orthofotografie",
-    "id": "23",
-    "source": "adv"
-  }, {
-    "term": "Digitale Landschaftsmodelle",
-    "id": "1",
-    "source": "adv"
-  }, {
-    "term": "Boden",
-    "id": "303",
-    "source": "inspire_themes"
-  }, {
-    "term": "Bodenbedeckung",
-    "id": "202",
-    "source": "inspire_themes"
-  }, {
-    "term": "Gebäude",
-    "id": "302",
-    "source": "inspire_themes"
-  }, {
-    "term": "Badegewässer (Badegewässer-Richtlinie)",
-    "id": "176198897",
-    "source": "inspire_priority_data_set"
-  }, {
-    "term": "Große Wasserversorgungsgebiete (Trinkwasserrichtlinie)",
-    "id": "1071855318",
-    "source": "inspire_priority_data_set"
-  }, {
-    "term": "National",
-    "id": "-673152846",
-    "source": "inspire_spatial_scope"
-  }, {
-    "term": "Binnenmeer",
-    "id": "https://sns.uba.de/umthes/TH_00040996",
-    "source": "umthes"
-  }, {
-    "term": "Küste",
-    "id": "https://sns.uba.de/umthes/TH_00015341",
-    "source": "umthes"
-  }, {
-    "term": "Schlagwort",
-    "source": "free"
-  }, {
-    "term": "AdVMIS",
-    "source": "free"
-  }, {
-    "term": "inspireidentifiziert",
-    "source": "free"
-  }, {
-    "term": "opendata",
-    "source": "free"
-  } ],
-  "references": [ {
-    "url": "https://verweise.com",
-    "type": "Datendownload",
-    "type_ref_uri": "/codelist/2000/9990",
-    "title": "Titel der Verweise",
-    "explanation": "Verweise Erläuterungen"
-  }, {
-    "url": "https://suche.com",
-    "type": "Suche",
-    "type_ref_uri": "/codelist/2000/5305",
-    "title": "Titel der Suche",
-    "explanation": "Verweise Erläuterungen"
-  }, {
-    "url": "https://storage.googleapis.com/cms-storage-bucket/6a07d8a62f4308d2b854.svg",
-    "type": "graphicOverview",
-    "title": "Hallo Flutter!"
-  } ],
-  "tags": [ "isInspireIdentified:conform", "isInspireIdentified", "isAdVCompatible", "isOpenData" ],
-  "contacts": [ {
-    "id": "14a37ded-4ca5-4677-bfed-3607bed3071d",
-    "role": "Ansprechpartner",
-    "name": "Mustermann, Max",
-    "communications": [ {
-      "type": "email",
-      "value": "mustermann@wemove.com"
-    }, {
-      "type": "phone",
-      "value": "123456789"
-    }, {
-      "type": "fax",
-      "value": "123456789"
-    }, {
-      "type": "website",
-      "value": "https://mustermann.com"
-    } ],
-    "street": "Mustermann Str.",
-    "code": "60314",
-    "pocode": "60314",
-    "locality": "Frankfurt am Main",
-    "country": "DEU",
-    "administrative_area": "Hessen"
-  }, {
-    "id": "14a37ded-4ca5-4677-bfed-3607bed3071d",
-    "role": "Bearbeiter",
-    "name": "Mustermann, Max",
-    "communications": [ {
-      "type": "email",
-      "value": "mustermann@wemove.com"
-    }, {
-      "type": "phone",
-      "value": "123456789"
-    }, {
-      "type": "fax",
-      "value": "123456789"
-    }, {
-      "type": "website",
-      "value": "https://mustermann.com"
-    } ],
-    "street": "Mustermann Str.",
-    "code": "60314",
-    "pocode": "60314",
-    "locality": "Frankfurt am Main",
-    "country": "DEU",
-    "administrative_area": "Hessen"
-  }, {
-    "id": "fc521f66-0f47-45fb-ae42-b14fc669942e",
-    "role": "Ansprechpartner",
-    "name": "Musterfrau, Max",
-    "communications": [ {
-      "type": "email",
-      "value": "musterfrau@wemove.com"
-    }, {
-      "type": "phone",
-      "value": "123456789"
-    }, {
-      "type": "fax",
-      "value": "123456789"
-    }, {
-      "type": "website",
-      "value": "https://musterfrau.com"
-    } ],
-    "street": "Musterfrau Str.",
-    "code": "60314",
-    "pocode": "60314",
-    "locality": "Frankfurt am Main",
-    "country": "DEU",
-    "administrative_area": "Hessen"
-  } ],
+  "keywords": [
+    {
+      "term": "INSPIRE Gewässernetz",
+      "id": "18",
+      "source": "adv"
+    },
+    {
+      "term": "INSPIRE Orthofotografie",
+      "id": "23",
+      "source": "adv"
+    },
+    {
+      "term": "Digitale Landschaftsmodelle",
+      "id": "1",
+      "source": "adv"
+    },
+    {
+      "term": "Boden",
+      "id": "303",
+      "source": "inspire_themes"
+    },
+    {
+      "term": "Bodenbedeckung",
+      "id": "202",
+      "source": "inspire_themes"
+    },
+    {
+      "term": "Gebäude",
+      "id": "302",
+      "source": "inspire_themes"
+    },
+    {
+      "term": "Badegewässer (Badegewässer-Richtlinie)",
+      "id": "176198897",
+      "source": "inspire_priority_data_set"
+    },
+    {
+      "term": "Große Wasserversorgungsgebiete (Trinkwasserrichtlinie)",
+      "id": "1071855318",
+      "source": "inspire_priority_data_set"
+    },
+    {
+      "term": "National",
+      "id": "-673152846",
+      "source": "inspire_spatial_scope"
+    },
+    {
+      "term": "Regionen und Städte",
+      "id": "11",
+      "source": "opendata_categories"
+    },
+    {
+      "term": "Wissenschaft und Technologie",
+      "id": "12",
+      "source": "opendata_categories"
+    },
+    {
+      "term": "Regierung und öffentlicher Sektor",
+      "id": "10",
+      "source": "opendata_categories"
+    },
+    {
+      "term": "Binnenmeer",
+      "id": "https://sns.uba.de/umthes/TH_00040996",
+      "source": "umthes"
+    },
+    {
+      "term": "Küste",
+      "id": "https://sns.uba.de/umthes/TH_00015341",
+      "source": "umthes"
+    },
+    {
+      "term": "Schlagwort",
+      "source": "free"
+    },
+    {
+      "term": "AdVMIS",
+      "source": "free"
+    },
+    {
+      "term": "inspireidentifiziert",
+      "source": "free"
+    },
+    {
+      "term": "opendata",
+      "source": "free"
+    }
+  ],
+  "references": [
+    {
+      "url": "https://verweise.com",
+      "type": "Datendownload",
+      "type_ref_uri": "/codelist/2000/9990",
+      "title": "Titel der Verweise",
+      "explanation": "Verweise Erläuterungen"
+    },
+    {
+      "url": "https://suche.com",
+      "type": "Suche",
+      "type_ref_uri": "/codelist/2000/5305",
+      "title": "Titel der Suche",
+      "explanation": "Verweise Erläuterungen"
+    },
+    {
+      "url": "https://storage.googleapis.com/cms-storage-bucket/6a07d8a62f4308d2b854.svg",
+      "type": "graphicOverview",
+      "title": "Hallo Flutter!"
+    }
+  ],
+  "tags": [
+    "isInspireIdentified:conform",
+    "isInspireIdentified",
+    "isAdVCompatible",
+    "isOpenData"
+  ],
+  "contacts": [
+    {
+      "id": "14a37ded-4ca5-4677-bfed-3607bed3071d",
+      "role": "Ansprechpartner",
+      "name": "Mustermann, Max",
+      "communications": [
+        {
+          "type": "email",
+          "value": "mustermann@wemove.com"
+        },
+        {
+          "type": "phone",
+          "value": "123456789"
+        },
+        {
+          "type": "fax",
+          "value": "123456789"
+        },
+        {
+          "type": "website",
+          "value": "https://mustermann.com"
+        }
+      ],
+      "street": "Mustermann Str.",
+      "code": "60314",
+      "pocode": "60314",
+      "locality": "Frankfurt am Main",
+      "country": "DEU",
+      "administrative_area": "Hessen"
+    },
+    {
+      "id": "14a37ded-4ca5-4677-bfed-3607bed3071d",
+      "role": "Bearbeiter",
+      "name": "Mustermann, Max",
+      "communications": [
+        {
+          "type": "email",
+          "value": "mustermann@wemove.com"
+        },
+        {
+          "type": "phone",
+          "value": "123456789"
+        },
+        {
+          "type": "fax",
+          "value": "123456789"
+        },
+        {
+          "type": "website",
+          "value": "https://mustermann.com"
+        }
+      ],
+      "street": "Mustermann Str.",
+      "code": "60314",
+      "pocode": "60314",
+      "locality": "Frankfurt am Main",
+      "country": "DEU",
+      "administrative_area": "Hessen"
+    },
+    {
+      "id": "fc521f66-0f47-45fb-ae42-b14fc669942e",
+      "role": "Ansprechpartner",
+      "name": "Musterfrau, Max",
+      "communications": [
+        {
+          "type": "email",
+          "value": "musterfrau@wemove.com"
+        },
+        {
+          "type": "phone",
+          "value": "123456789"
+        },
+        {
+          "type": "fax",
+          "value": "123456789"
+        },
+        {
+          "type": "website",
+          "value": "https://musterfrau.com"
+        }
+      ],
+      "street": "Musterfrau Str.",
+      "code": "60314",
+      "pocode": "60314",
+      "locality": "Frankfurt am Main",
+      "country": "DEU",
+      "administrative_area": "Hessen"
+    }
+  ],
   "ingrid": {
     "document_type": "InGridGeoService",
     "alternate_title": "Hier ist die Kurzbezeichnung.",
-    "licenses": [ {
-      "type": "accessConstraints",
-      "items": [ {
-        "name": "aufgrund der Rechte des geistigen Eigentums",
-        "name_ref_uri": "/codelist/6010/6"
-      }, {
-        "name": "aufgrund der Vertraulichkeit der Verfahren von Behörden",
-        "name_ref_uri": "/codelist/6010/2"
-      }, {
-        "name": "aufgrund der Vertraulichkeit personenbezogener Daten",
-        "name_ref_uri": "/codelist/6010/7"
-      } ]
-    }, {
-      "type": "useConstraints",
-      "items": [ {
-        "name": "Amtliches Werk, lizenzfrei nach §5 Abs. 1 UrhG",
-        "name_ref_uri": "/codelist/6500/2",
-        "source": "Quelle"
-      }, {
-        "name": "Andere Freeware Lizenz",
-        "name_ref_uri": "/codelist/6500/18",
-        "source": "Quelle"
-      } ]
-    }, {
-      "type": "useLimitations",
-      "items": [ {
-        "name": "Verfügbarkeit  Anwendungseinschränkungen"
-      } ]
-    } ],
+    "licenses": [
+      {
+        "type": "accessConstraints",
+        "items": [
+          {
+            "name": "aufgrund der Rechte des geistigen Eigentums",
+            "name_ref_uri": "/codelist/6010/6"
+          },
+          {
+            "name": "aufgrund der Vertraulichkeit der Verfahren von Behörden",
+            "name_ref_uri": "/codelist/6010/2"
+          },
+          {
+            "name": "aufgrund der Vertraulichkeit personenbezogener Daten",
+            "name_ref_uri": "/codelist/6010/7"
+          }
+        ]
+      },
+      {
+        "type": "useConstraints",
+        "items": [
+          {
+            "name": "Amtliches Werk, lizenzfrei nach §5 Abs. 1 UrhG",
+            "name_ref_uri": "/codelist/6500/2",
+            "source": "Quelle"
+          },
+          {
+            "name": "Andere Freeware Lizenz",
+            "name_ref_uri": "/codelist/6500/18",
+            "source": "Quelle"
+          }
+        ]
+      },
+      {
+        "type": "useLimitations",
+        "items": [
+          {
+            "name": "Verfügbarkeit  Anwendungseinschränkungen"
+          }
+        ]
+      }
+    ],
     "parent_identifier": "93CD0919-5A2F-4286-B731-645C34614AA1",
     "specific_usage": "Zusatzinformation Eignung/Nutzung",
     "purpose": "Zusatzinformation Herstellungszweck",
-    "conformance_result": [ {
-      "pass": "not-evaluated",
-      "specification": "VERORDNUNG (EG) Nr. 976/2009 DER KOMMISSION vom 19. Oktober 2009 zur Durchführung der Richtlinie 2007/2/EG des Europäischen Parlaments und des Rates hinsichtlich der Netzdienste",
-      "specification_ref_uri": "/codelist/6005/10",
-      "publication_date": "2009-10-20",
-      "explanation": "see the referenced specification"
-    }, {
-      "pass": "conformant",
-      "specification": "VERORDNUNG (EG) Nr. 1089/2010 DER KOMMISSION vom 23. November 2010 zur Durchführung der Richtlinie 2007/2/EG des Europäischen Parlaments und des Rates hinsichtlich der Interoperabilität von Geodatensätzen und -diensten",
-      "specification_ref_uri": "/codelist/6005/12",
-      "publication_date": "2010-12-08",
-      "explanation": "see the referenced specification"
-    } ],
+    "conformance_result": [
+      {
+        "pass": "not-evaluated",
+        "specification": "VERORDNUNG (EG) Nr. 976/2009 DER KOMMISSION vom 19. Oktober 2009 zur Durchführung der Richtlinie 2007/2/EG des Europäischen Parlaments und des Rates hinsichtlich der Netzdienste",
+        "specification_ref_uri": "/codelist/6005/10",
+        "publication_date": "2009-10-20",
+        "explanation": "see the referenced specification"
+      },
+      {
+        "pass": "conformant",
+        "specification": "VERORDNUNG (EG) Nr. 1089/2010 DER KOMMISSION vom 23. November 2010 zur Durchführung der Richtlinie 2007/2/EG des Europäischen Parlaments und des Rates hinsichtlich der Interoperabilität von Geodatensätzen und -diensten",
+        "specification_ref_uri": "/codelist/6005/12",
+        "publication_date": "2010-12-08",
+        "explanation": "see the referenced specification"
+      }
+    ],
     "order_info": "Verfügbarkeit Bestellinformation",
     "distribution": {
-      "format": [ {
-        "name": "WinWord",
-        "name_ref_uri": "/codelist/1320/1",
-        "version": "1",
-        "compression": "Kom",
-        "specification": "Spezi"
-      } ]
+      "format": [
+        {
+          "name": "WinWord",
+          "name_ref_uri": "/codelist/1320/1",
+          "version": "1",
+          "compression": "Kom",
+          "specification": "Spezi"
+        }
+      ]
     },
-    "digitalTransferOptions": [ {
-      "name": "E-Mail",
-      "transferSize": {
-        "value": 12,
-        "unit": "MB"
-      },
-      "mediumNote": "Ort"
-    } ],
-    "cross_references": [ {
-      "uuid": "a910fde0-3910-413e-9c14-4fa86f3d12c2",
-      "name": "Test-Datensatz",
-      "document_type": "1",
-      "description": "Hier ist die Beschreibung.",
-      "direction": "OUT"
-    } ],
+    "digitalTransferOptions": [
+      {
+        "name": "E-Mail",
+        "transferSize": {
+          "value": 12,
+          "unit": "MB"
+        },
+        "mediumNote": "Ort"
+      }
+    ],
+    "cross_references": [
+      {
+        "uuid": "a910fde0-3910-413e-9c14-4fa86f3d12c2",
+        "name": "Test-Datensatz",
+        "document_type": "1",
+        "description": "Hier ist die Beschreibung.",
+        "direction": "OUT"
+      }
+    ],
     "spatial": {
       "description": "Raumbezug Erläuterung",
       "vertical_extent": {
@@ -291,17 +403,20 @@
     },
     "service": {
       "type": "3",
-      "classifications": [ "201", "701" ],
-      "versions": [ "1" ],
-      "operations": [ {
-        "name": "6",
-        "description": "OP Beschreibung",
-        "access_url": "https://op.com"
-      }, {
-        "name": "2",
-        "description": "OP2 Beschreibung",
-        "access_url": "https://op2.com"
-      } ],
+      "classifications": ["201", "701"],
+      "versions": ["1"],
+      "operations": [
+        {
+          "name": "6",
+          "description": "OP Beschreibung",
+          "access_url": "https://op.com"
+        },
+        {
+          "name": "2",
+          "description": "OP2 Beschreibung",
+          "access_url": "https://op2.com"
+        }
+      ],
       "environment_description": "Fachbezug Systemumgebung",
       "service_history": "Fachbezug Historie",
       "additional_information": "Fachbezug Erläuterungen",

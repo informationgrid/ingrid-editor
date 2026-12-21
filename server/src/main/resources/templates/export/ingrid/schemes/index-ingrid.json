@@ -30,9 +30,7 @@
             "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Enthält die `$id` des Index-Schemas, gegen das das Dokument\nvalidiert wird.\n",
             "dcat-ap": "Kein Gegenstück in DCAT-AP. Enthält die `$id` des Index-Schemas, gegen das das Dokument validiert\nwird.\n"
           },
-          "examples": [
-            "https://example.com/schemas/order/v2.1.0/schema.json"
-          ]
+          "examples": ["https://example.com/schemas/order/v2.1.0/schema.json"]
         },
         "metadata": {
           "description": "Enthält Metadaten über den Datensatz. Dies kann das Erstellungs- oder Änderungsdatum sein, oder aus welcher Quelle der Datensatz stammt.",
@@ -51,46 +49,31 @@
               ]
             },
             "created": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "format": "date-time",
               "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
               "x-transform": {
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Erstellungsdatum des Metadatensatzes;\nWert `null`.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP. DCAT-AP enthält kein Erstellungsdatum des Metadatensatzes; Wert `null`.\n"
               },
-              "examples": [
-                "2026-04-22T12:00:00Z",
-                "2026-04-22T12:00:00+01:00"
-              ]
+              "examples": ["2026-04-22T12:00:00Z", "2026-04-22T12:00:00+01:00"]
             },
             "modified": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "format": "date-time",
               "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:dateStamp/gco:DateTime`\n\n> Lesen: auch `gco:Date`; ein reines Datum gilt als 00:00 UTC.\n",
                 "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:modified`\n\n> Lesen: ohne `dcat:CatalogRecord` das `dct:modified` der Ressource.\n"
               },
-              "examples": [
-                "2026-04-22T12:00:00Z",
-                "2026-04-22T12:00:00+01:00"
-              ]
+              "examples": ["2026-04-22T12:00:00Z", "2026-04-22T12:00:00+01:00"]
             },
             "issued": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "format": "date-time",
               "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n",
               "x-transform": {
-                "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.data_temporal` (`first_published`).\n",
+                "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.events` (`first_published`).\n",
                 "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:issued`\n\n> Aufnahme in den Katalog laut `dcat:CatalogRecord`.\n"
               }
             },
@@ -101,10 +84,7 @@
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Partner, aus dessen Bestand der Datensatz stammt.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP. Partner, aus dessen Bestand der Datensatz stammt.\n"
               },
-              "examples": [
-                "bb",
-                "st"
-              ]
+              "examples": ["bb", "st"]
             },
             "provider": {
               "type": "string",
@@ -113,19 +93,13 @@
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Anbieter, aus dessen Bestand der Datensatz stammt.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP. Anbieter, aus dessen Bestand der Datensatz stammt.\n"
               },
-              "examples": [
-                "ni_gll",
-                "bw_mj"
-              ]
+              "examples": ["ni_gll", "bw_mj"]
             },
             "language": {
               "title": "language",
               "type": "string",
               "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
-              "examples": [
-                "de",
-                "en"
-              ],
+              "examples": ["de", "en"],
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:language/gmd:LanguageCode/@codeListValue`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ dessen ISO-Wert (ISO 639-2/B, z. B. `ger`)\n\n> Sprache des Metadatensatzes. Lesen: auch als `gco:CharacterString`. Schreiben: `@codeList`\n> `http://www.loc.gov/standards/iso639-2/`.\n",
                 "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:language`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ IRI der EU-Normdatei für Sprachen (Code nach ISO\n  639-2)\n\n> Sprache des Metadatensatzes.\n"
@@ -165,11 +139,7 @@
               }
             }
           },
-          "required": [
-            "data_type",
-            "created",
-            "modified"
-          ]
+          "required": ["data_type", "created", "modified"]
         },
         "sort_uuid": {
           "description": "Sortier-UUID für die Sortierung von Datensätzen, die bei einer leeren Suche durchmischt angezeigt werden sollen. Außerdem wird hiermit gewährt, dass die Reihenfolge der Datensätze beim Paging erhalten bleibt. Hier wird eine UUID verwendet, die über alle Indizes einmalig sein sollte.",
@@ -198,10 +168,7 @@
         "language": {
           "type": "string",
           "description": "Angabe der Sprache des Datensatzes im ISO 639-1 Format",
-          "examples": [
-            "de",
-            "en"
-          ],
+          "examples": ["de", "en"],
           "x-transform": {
             "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:language/gmd:LanguageCode/@codeListValue`\n\n## Mapping (lookup)\n\n- `de` ↔ `ger` (lesen auch `deu`, `de`)\n- `en` ↔ `eng` (lesen auch `en`)\n\n> Sprache der Ressource, nicht des Metadatensatzes. Lesen: auch als `gco:CharacterString`; ohne\n> Angabe oder ohne Treffer `de`.\n",
             "dcat-ap": "# Lesen & schreiben\n\n`dct:language`\n\n## Mapping (lookup)\n\n- `de` ↔ `http://publications.europa.eu/resource/authority/language/DEU`\n- `en` ↔ `http://publications.europa.eu/resource/authority/language/ENG`\n\n> Sprache der Ressource. Lesen: auch die Literale `de`, `deu`, `ger`, `en`, `eng`; ohne Angabe `de`.\n"
@@ -219,9 +186,7 @@
               "id": {
                 "type": "string",
                 "description": "Referenz-ID auf einen Kontakt, üblicherweise eine UUID",
-                "examples": [
-                  "0b114942-db3b-4a99-bd22-8990d8a69fc5"
-                ]
+                "examples": ["0b114942-db3b-4a99-bd22-8990d8a69fc5"]
               },
               "role": {
                 "type": "string",
@@ -333,9 +298,7 @@
                   "iso19139-2007": "Kein Gegenstück in ISO 19139:2007.\n",
                   "dcat-ap": "Kein Gegenstück in DCAT-AP.\n"
                 },
-                "examples": [
-                  "<oid>-<geometrie-id> (für UMWELTNAVI)"
-                ]
+                "examples": ["<oid>-<geometrie-id> (für UMWELTNAVI)"]
               },
               "geometry": {
                 "type": "object",
@@ -348,16 +311,11 @@
                   {
                     "title": "GeoJSON Point",
                     "type": "object",
-                    "required": [
-                      "type",
-                      "coordinates"
-                    ],
+                    "required": ["type", "coordinates"],
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "Point"
-                        ]
+                        "enum": ["Point"]
                       },
                       "coordinates": {
                         "type": "array",
@@ -378,16 +336,11 @@
                   {
                     "title": "GeoJSON LineString",
                     "type": "object",
-                    "required": [
-                      "type",
-                      "coordinates"
-                    ],
+                    "required": ["type", "coordinates"],
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "LineString"
-                        ]
+                        "enum": ["LineString"]
                       },
                       "coordinates": {
                         "type": "array",
@@ -412,16 +365,11 @@
                   {
                     "title": "GeoJSON Polygon",
                     "type": "object",
-                    "required": [
-                      "type",
-                      "coordinates"
-                    ],
+                    "required": ["type", "coordinates"],
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "Polygon"
-                        ]
+                        "enum": ["Polygon"]
                       },
                       "coordinates": {
                         "type": "array",
@@ -449,16 +397,11 @@
                   {
                     "title": "GeoJSON MultiPoint",
                     "type": "object",
-                    "required": [
-                      "type",
-                      "coordinates"
-                    ],
+                    "required": ["type", "coordinates"],
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "MultiPoint"
-                        ]
+                        "enum": ["MultiPoint"]
                       },
                       "coordinates": {
                         "type": "array",
@@ -482,16 +425,11 @@
                   {
                     "title": "GeoJSON MultiLineString",
                     "type": "object",
-                    "required": [
-                      "type",
-                      "coordinates"
-                    ],
+                    "required": ["type", "coordinates"],
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "MultiLineString"
-                        ]
+                        "enum": ["MultiLineString"]
                       },
                       "coordinates": {
                         "type": "array",
@@ -518,16 +456,11 @@
                   {
                     "title": "GeoJSON MultiPolygon",
                     "type": "object",
-                    "required": [
-                      "type",
-                      "coordinates"
-                    ],
+                    "required": ["type", "coordinates"],
                     "properties": {
                       "type": {
                         "type": "string",
-                        "enum": [
-                          "MultiPolygon"
-                        ]
+                        "enum": ["MultiPolygon"]
                       },
                       "coordinates": {
                         "type": "array",
@@ -592,10 +525,7 @@
                 "items": {
                   "type": "string",
                   "description": "Textueller Raumbezug (wie Stadtnamen oder Flussnamen)",
-                  "examples": [
-                    "Frankfurt am Main",
-                    "Hamburg"
-                  ]
+                  "examples": ["Frankfurt am Main", "Hamburg"]
                 },
                 "minItems": 0
               },
@@ -624,24 +554,16 @@
             },
             "anyOf": [
               {
-                "required": [
-                  "bbox"
-                ]
+                "required": ["bbox"]
               },
               {
-                "required": [
-                  "wkt"
-                ]
+                "required": ["wkt"]
               },
               {
-                "required": [
-                  "toponym"
-                ]
+                "required": ["toponym"]
               },
               {
-                "required": [
-                  "administrative"
-                ]
+                "required": ["administrative"]
               }
             ]
           },
@@ -657,9 +579,7 @@
           },
           "items": {
             "type": "string",
-            "examples": [
-              "EPSG:25832"
-            ]
+            "examples": ["EPSG:25832"]
           }
         },
         "temporal": {
@@ -668,7 +588,7 @@
           "type": "object",
           "unevaluatedProperties": true,
           "properties": {
-            "data_temporal": {
+            "events": {
               "type": "array",
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:extent/gmd:EX_Extent/gmd:temporalElement/gmd:EX_TemporalExtent/gmd:extent | gmd:identificationInfo/*/gmd:citation/gmd:CI_Citation/gmd:date/gmd:CI_Date`\n\n## Mapping (logic)\n\n- `date_range` ↔ `gml:TimePeriod` (`gte` ↔ `gml:beginPosition`, `lte` ↔ `gml:endPosition`)\n- `date` ↔ `gml:TimeInstant/gml:timePosition`\n- `date` mit `date_type` ↔ `gmd:CI_Date`: `created` ↔ `creation`, `last_updated` ↔ `revision`,\n  `first_published` ↔ `publication`\n\n> Lesen: auch GML 3.2 (`gml32:`) und `gml:begin/gml:TimeInstant/gml:timePosition`;\n> `indeterminatePosition` (`now`, `unknown`) lässt die Grenze offen; ungültige Werte → `date_text`.\n>\n> Schreiben: offene Grenze als leeres Element mit `indeterminatePosition=\"unknown\"`;\n> `gml:TimePeriod` mit `gml:id`; `date_text` wird nicht geschrieben.\n",
@@ -704,35 +624,23 @@
                   "date_text": {
                     "type": "string",
                     "description": "Wird verwendet, wenn der Wert nicht in eine gültige DateRange Übertragbar ist",
-                    "examples": [
-                      "Sommer 2010"
-                    ]
+                    "examples": ["Sommer 2010"]
                   },
                   "date_type": {
                     "type": "string",
                     "description": "Typ der Zeitangabe",
-                    "enum": [
-                      "created",
-                      "last_updated",
-                      "first_published"
-                    ]
+                    "enum": ["created", "last_updated", "first_published"]
                   }
                 },
                 "oneOf": [
                   {
-                    "required": [
-                      "date"
-                    ]
+                    "required": ["date"]
                   },
                   {
-                    "required": [
-                      "date_range"
-                    ]
+                    "required": ["date_range"]
                   },
                   {
-                    "required": [
-                      "date_text"
-                    ]
+                    "required": ["date_text"]
                   }
                 ]
               }
@@ -757,23 +665,15 @@
               "id": {
                 "type": "string",
                 "description": "Eindeutiger Identifier des Keywords bezüglich der Quelle oder auch  URL-freundliche Form des Keywords (Slug)",
-                "examples": [
-                  "wk000680"
-                ]
+                "examples": ["wk000680"]
               },
               "source": {
                 "type": "string",
                 "description": "Quelle des Keywords",
-                "examples": [
-                  "gemet",
-                  "umthes",
-                  "iso_topic"
-                ]
+                "examples": ["gemet", "umthes", "iso_topic"]
               }
             },
-            "required": [
-              "term"
-            ]
+            "required": ["term"]
           }
         },
         "tags": {
@@ -811,9 +711,7 @@
               "type_ref_uri": {
                 "type": "string",
                 "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                "examples": [
-                  "/codelist/1234/3"
-                ]
+                "examples": ["/codelist/1234/3"]
               },
               "title": {
                 "type": "string",
@@ -843,12 +741,7 @@
           "description": "Hier werden die zusätzlichen Export-Formate gehalten, die mit dem Datensatz ausgeliefert werden. Die Export-Formate können z.B. CSV, JSON oder andere Formate sein."
         }
       },
-      "required": [
-        "id",
-        "$schema",
-        "metadata",
-        "title"
-      ],
+      "required": ["id", "$schema", "metadata", "title"],
       "$defs": {
         "SpatialItem": {
           "title": "Spatial Core",
@@ -861,9 +754,7 @@
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP.\n"
               },
-              "examples": [
-                "<oid>-<geometrie-id> (für UMWELTNAVI)"
-              ]
+              "examples": ["<oid>-<geometrie-id> (für UMWELTNAVI)"]
             },
             "geometry": {
               "type": "object",
@@ -876,16 +767,11 @@
                 {
                   "title": "GeoJSON Point",
                   "type": "object",
-                  "required": [
-                    "type",
-                    "coordinates"
-                  ],
+                  "required": ["type", "coordinates"],
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": [
-                        "Point"
-                      ]
+                      "enum": ["Point"]
                     },
                     "coordinates": {
                       "type": "array",
@@ -906,16 +792,11 @@
                 {
                   "title": "GeoJSON LineString",
                   "type": "object",
-                  "required": [
-                    "type",
-                    "coordinates"
-                  ],
+                  "required": ["type", "coordinates"],
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": [
-                        "LineString"
-                      ]
+                      "enum": ["LineString"]
                     },
                     "coordinates": {
                       "type": "array",
@@ -940,16 +821,11 @@
                 {
                   "title": "GeoJSON Polygon",
                   "type": "object",
-                  "required": [
-                    "type",
-                    "coordinates"
-                  ],
+                  "required": ["type", "coordinates"],
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": [
-                        "Polygon"
-                      ]
+                      "enum": ["Polygon"]
                     },
                     "coordinates": {
                       "type": "array",
@@ -977,16 +853,11 @@
                 {
                   "title": "GeoJSON MultiPoint",
                   "type": "object",
-                  "required": [
-                    "type",
-                    "coordinates"
-                  ],
+                  "required": ["type", "coordinates"],
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": [
-                        "MultiPoint"
-                      ]
+                      "enum": ["MultiPoint"]
                     },
                     "coordinates": {
                       "type": "array",
@@ -1010,16 +881,11 @@
                 {
                   "title": "GeoJSON MultiLineString",
                   "type": "object",
-                  "required": [
-                    "type",
-                    "coordinates"
-                  ],
+                  "required": ["type", "coordinates"],
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": [
-                        "MultiLineString"
-                      ]
+                      "enum": ["MultiLineString"]
                     },
                     "coordinates": {
                       "type": "array",
@@ -1046,16 +912,11 @@
                 {
                   "title": "GeoJSON MultiPolygon",
                   "type": "object",
-                  "required": [
-                    "type",
-                    "coordinates"
-                  ],
+                  "required": ["type", "coordinates"],
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": [
-                        "MultiPolygon"
-                      ]
+                      "enum": ["MultiPolygon"]
                     },
                     "coordinates": {
                       "type": "array",
@@ -1120,10 +981,7 @@
               "items": {
                 "type": "string",
                 "description": "Textueller Raumbezug (wie Stadtnamen oder Flussnamen)",
-                "examples": [
-                  "Frankfurt am Main",
-                  "Hamburg"
-                ]
+                "examples": ["Frankfurt am Main", "Hamburg"]
               },
               "minItems": 0
             },
@@ -1152,24 +1010,16 @@
           },
           "anyOf": [
             {
-              "required": [
-                "bbox"
-              ]
+              "required": ["bbox"]
             },
             {
-              "required": [
-                "wkt"
-              ]
+              "required": ["wkt"]
             },
             {
-              "required": [
-                "toponym"
-              ]
+              "required": ["toponym"]
             },
             {
-              "required": [
-                "administrative"
-              ]
+              "required": ["administrative"]
             }
           ]
         },
@@ -1191,9 +1041,7 @@
                           "iso19139-2007": "Kein Gegenstück in ISO 19139:2007.\n",
                           "dcat-ap": "Kein Gegenstück in DCAT-AP.\n"
                         },
-                        "examples": [
-                          "<oid>-<geometrie-id> (für UMWELTNAVI)"
-                        ]
+                        "examples": ["<oid>-<geometrie-id> (für UMWELTNAVI)"]
                       },
                       "geometry": {
                         "type": "object",
@@ -1206,16 +1054,11 @@
                           {
                             "title": "GeoJSON Point",
                             "type": "object",
-                            "required": [
-                              "type",
-                              "coordinates"
-                            ],
+                            "required": ["type", "coordinates"],
                             "properties": {
                               "type": {
                                 "type": "string",
-                                "enum": [
-                                  "Point"
-                                ]
+                                "enum": ["Point"]
                               },
                               "coordinates": {
                                 "type": "array",
@@ -1236,16 +1079,11 @@
                           {
                             "title": "GeoJSON LineString",
                             "type": "object",
-                            "required": [
-                              "type",
-                              "coordinates"
-                            ],
+                            "required": ["type", "coordinates"],
                             "properties": {
                               "type": {
                                 "type": "string",
-                                "enum": [
-                                  "LineString"
-                                ]
+                                "enum": ["LineString"]
                               },
                               "coordinates": {
                                 "type": "array",
@@ -1270,16 +1108,11 @@
                           {
                             "title": "GeoJSON Polygon",
                             "type": "object",
-                            "required": [
-                              "type",
-                              "coordinates"
-                            ],
+                            "required": ["type", "coordinates"],
                             "properties": {
                               "type": {
                                 "type": "string",
-                                "enum": [
-                                  "Polygon"
-                                ]
+                                "enum": ["Polygon"]
                               },
                               "coordinates": {
                                 "type": "array",
@@ -1307,16 +1140,11 @@
                           {
                             "title": "GeoJSON MultiPoint",
                             "type": "object",
-                            "required": [
-                              "type",
-                              "coordinates"
-                            ],
+                            "required": ["type", "coordinates"],
                             "properties": {
                               "type": {
                                 "type": "string",
-                                "enum": [
-                                  "MultiPoint"
-                                ]
+                                "enum": ["MultiPoint"]
                               },
                               "coordinates": {
                                 "type": "array",
@@ -1340,16 +1168,11 @@
                           {
                             "title": "GeoJSON MultiLineString",
                             "type": "object",
-                            "required": [
-                              "type",
-                              "coordinates"
-                            ],
+                            "required": ["type", "coordinates"],
                             "properties": {
                               "type": {
                                 "type": "string",
-                                "enum": [
-                                  "MultiLineString"
-                                ]
+                                "enum": ["MultiLineString"]
                               },
                               "coordinates": {
                                 "type": "array",
@@ -1376,16 +1199,11 @@
                           {
                             "title": "GeoJSON MultiPolygon",
                             "type": "object",
-                            "required": [
-                              "type",
-                              "coordinates"
-                            ],
+                            "required": ["type", "coordinates"],
                             "properties": {
                               "type": {
                                 "type": "string",
-                                "enum": [
-                                  "MultiPolygon"
-                                ]
+                                "enum": ["MultiPolygon"]
                               },
                               "coordinates": {
                                 "type": "array",
@@ -1450,10 +1268,7 @@
                         "items": {
                           "type": "string",
                           "description": "Textueller Raumbezug (wie Stadtnamen oder Flussnamen)",
-                          "examples": [
-                            "Frankfurt am Main",
-                            "Hamburg"
-                          ]
+                          "examples": ["Frankfurt am Main", "Hamburg"]
                         },
                         "minItems": 0
                       },
@@ -1482,24 +1297,16 @@
                     },
                     "anyOf": [
                       {
-                        "required": [
-                          "bbox"
-                        ]
+                        "required": ["bbox"]
                       },
                       {
-                        "required": [
-                          "wkt"
-                        ]
+                        "required": ["wkt"]
                       },
                       {
-                        "required": [
-                          "toponym"
-                        ]
+                        "required": ["toponym"]
                       },
                       {
-                        "required": [
-                          "administrative"
-                        ]
+                        "required": ["administrative"]
                       }
                     ]
                   }
@@ -1536,9 +1343,7 @@
                       "type_ref_uri": {
                         "type": "string",
                         "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                        "examples": [
-                          "/codelist/1234/3"
-                        ]
+                        "examples": ["/codelist/1234/3"]
                       },
                       "title": {
                         "type": "string",
@@ -1572,46 +1377,31 @@
               ]
             },
             "created": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "format": "date-time",
               "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
               "x-transform": {
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Erstellungsdatum des Metadatensatzes;\nWert `null`.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP. DCAT-AP enthält kein Erstellungsdatum des Metadatensatzes; Wert `null`.\n"
               },
-              "examples": [
-                "2026-04-22T12:00:00Z",
-                "2026-04-22T12:00:00+01:00"
-              ]
+              "examples": ["2026-04-22T12:00:00Z", "2026-04-22T12:00:00+01:00"]
             },
             "modified": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "format": "date-time",
               "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:dateStamp/gco:DateTime`\n\n> Lesen: auch `gco:Date`; ein reines Datum gilt als 00:00 UTC.\n",
                 "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:modified`\n\n> Lesen: ohne `dcat:CatalogRecord` das `dct:modified` der Ressource.\n"
               },
-              "examples": [
-                "2026-04-22T12:00:00Z",
-                "2026-04-22T12:00:00+01:00"
-              ]
+              "examples": ["2026-04-22T12:00:00Z", "2026-04-22T12:00:00+01:00"]
             },
             "issued": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "format": "date-time",
               "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n",
               "x-transform": {
-                "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.data_temporal` (`first_published`).\n",
+                "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.events` (`first_published`).\n",
                 "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:issued`\n\n> Aufnahme in den Katalog laut `dcat:CatalogRecord`.\n"
               }
             },
@@ -1622,10 +1412,7 @@
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Partner, aus dessen Bestand der Datensatz stammt.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP. Partner, aus dessen Bestand der Datensatz stammt.\n"
               },
-              "examples": [
-                "bb",
-                "st"
-              ]
+              "examples": ["bb", "st"]
             },
             "provider": {
               "type": "string",
@@ -1634,19 +1421,13 @@
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Anbieter, aus dessen Bestand der Datensatz stammt.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP. Anbieter, aus dessen Bestand der Datensatz stammt.\n"
               },
-              "examples": [
-                "ni_gll",
-                "bw_mj"
-              ]
+              "examples": ["ni_gll", "bw_mj"]
             },
             "language": {
               "title": "language",
               "type": "string",
               "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
-              "examples": [
-                "de",
-                "en"
-              ],
+              "examples": ["de", "en"],
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:language/gmd:LanguageCode/@codeListValue`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ dessen ISO-Wert (ISO 639-2/B, z. B. `ger`)\n\n> Sprache des Metadatensatzes. Lesen: auch als `gco:CharacterString`. Schreiben: `@codeList`\n> `http://www.loc.gov/standards/iso639-2/`.\n",
                 "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:language`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ IRI der EU-Normdatei für Sprachen (Code nach ISO\n  639-2)\n\n> Sprache des Metadatensatzes.\n"
@@ -1686,11 +1467,7 @@
               }
             }
           },
-          "required": [
-            "data_type",
-            "created",
-            "modified"
-          ]
+          "required": ["data_type", "created", "modified"]
         },
         "ReferenceItem": {
           "type": "object",
@@ -1712,9 +1489,7 @@
             "type_ref_uri": {
               "type": "string",
               "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-              "examples": [
-                "/codelist/1234/3"
-              ]
+              "examples": ["/codelist/1234/3"]
             },
             "title": {
               "type": "string",
@@ -1746,9 +1521,7 @@
                       "iso19139-2007": "Kein Gegenstück in ISO 19139:2007.\n",
                       "dcat-ap": "Kein Gegenstück in DCAT-AP.\n"
                     },
-                    "examples": [
-                      "<oid>-<geometrie-id> (für UMWELTNAVI)"
-                    ]
+                    "examples": ["<oid>-<geometrie-id> (für UMWELTNAVI)"]
                   },
                   "geometry": {
                     "type": "object",
@@ -1761,16 +1534,11 @@
                       {
                         "title": "GeoJSON Point",
                         "type": "object",
-                        "required": [
-                          "type",
-                          "coordinates"
-                        ],
+                        "required": ["type", "coordinates"],
                         "properties": {
                           "type": {
                             "type": "string",
-                            "enum": [
-                              "Point"
-                            ]
+                            "enum": ["Point"]
                           },
                           "coordinates": {
                             "type": "array",
@@ -1791,16 +1559,11 @@
                       {
                         "title": "GeoJSON LineString",
                         "type": "object",
-                        "required": [
-                          "type",
-                          "coordinates"
-                        ],
+                        "required": ["type", "coordinates"],
                         "properties": {
                           "type": {
                             "type": "string",
-                            "enum": [
-                              "LineString"
-                            ]
+                            "enum": ["LineString"]
                           },
                           "coordinates": {
                             "type": "array",
@@ -1825,16 +1588,11 @@
                       {
                         "title": "GeoJSON Polygon",
                         "type": "object",
-                        "required": [
-                          "type",
-                          "coordinates"
-                        ],
+                        "required": ["type", "coordinates"],
                         "properties": {
                           "type": {
                             "type": "string",
-                            "enum": [
-                              "Polygon"
-                            ]
+                            "enum": ["Polygon"]
                           },
                           "coordinates": {
                             "type": "array",
@@ -1862,16 +1620,11 @@
                       {
                         "title": "GeoJSON MultiPoint",
                         "type": "object",
-                        "required": [
-                          "type",
-                          "coordinates"
-                        ],
+                        "required": ["type", "coordinates"],
                         "properties": {
                           "type": {
                             "type": "string",
-                            "enum": [
-                              "MultiPoint"
-                            ]
+                            "enum": ["MultiPoint"]
                           },
                           "coordinates": {
                             "type": "array",
@@ -1895,16 +1648,11 @@
                       {
                         "title": "GeoJSON MultiLineString",
                         "type": "object",
-                        "required": [
-                          "type",
-                          "coordinates"
-                        ],
+                        "required": ["type", "coordinates"],
                         "properties": {
                           "type": {
                             "type": "string",
-                            "enum": [
-                              "MultiLineString"
-                            ]
+                            "enum": ["MultiLineString"]
                           },
                           "coordinates": {
                             "type": "array",
@@ -1931,16 +1679,11 @@
                       {
                         "title": "GeoJSON MultiPolygon",
                         "type": "object",
-                        "required": [
-                          "type",
-                          "coordinates"
-                        ],
+                        "required": ["type", "coordinates"],
                         "properties": {
                           "type": {
                             "type": "string",
-                            "enum": [
-                              "MultiPolygon"
-                            ]
+                            "enum": ["MultiPolygon"]
                           },
                           "coordinates": {
                             "type": "array",
@@ -2005,10 +1748,7 @@
                     "items": {
                       "type": "string",
                       "description": "Textueller Raumbezug (wie Stadtnamen oder Flussnamen)",
-                      "examples": [
-                        "Frankfurt am Main",
-                        "Hamburg"
-                      ]
+                      "examples": ["Frankfurt am Main", "Hamburg"]
                     },
                     "minItems": 0
                   },
@@ -2037,24 +1777,16 @@
                 },
                 "anyOf": [
                   {
-                    "required": [
-                      "bbox"
-                    ]
+                    "required": ["bbox"]
                   },
                   {
-                    "required": [
-                      "wkt"
-                    ]
+                    "required": ["wkt"]
                   },
                   {
-                    "required": [
-                      "toponym"
-                    ]
+                    "required": ["toponym"]
                   },
                   {
-                    "required": [
-                      "administrative"
-                    ]
+                    "required": ["administrative"]
                   }
                 ]
               }
@@ -2079,9 +1811,7 @@
         }
       },
       "then": {
-        "required": [
-          "ingrid"
-        ]
+        "required": ["ingrid"]
       },
       "properties": {
         "metadata": {
@@ -2104,10 +1834,7 @@
                   ]
                 },
                 "created": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "format": "date-time",
                   "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
                   "x-transform": {
@@ -2120,10 +1847,7 @@
                   ]
                 },
                 "modified": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "format": "date-time",
                   "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
                   "x-transform": {
@@ -2136,14 +1860,11 @@
                   ]
                 },
                 "issued": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "format": "date-time",
                   "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n",
                   "x-transform": {
-                    "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.data_temporal` (`first_published`).\n",
+                    "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.events` (`first_published`).\n",
                     "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:issued`\n\n> Aufnahme in den Katalog laut `dcat:CatalogRecord`.\n"
                   }
                 },
@@ -2154,10 +1875,7 @@
                     "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Partner, aus dessen Bestand der Datensatz stammt.\n",
                     "dcat-ap": "Kein Gegenstück in DCAT-AP. Partner, aus dessen Bestand der Datensatz stammt.\n"
                   },
-                  "examples": [
-                    "bb",
-                    "st"
-                  ]
+                  "examples": ["bb", "st"]
                 },
                 "provider": {
                   "type": "string",
@@ -2166,19 +1884,13 @@
                     "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Anbieter, aus dessen Bestand der Datensatz stammt.\n",
                     "dcat-ap": "Kein Gegenstück in DCAT-AP. Anbieter, aus dessen Bestand der Datensatz stammt.\n"
                   },
-                  "examples": [
-                    "ni_gll",
-                    "bw_mj"
-                  ]
+                  "examples": ["ni_gll", "bw_mj"]
                 },
                 "language": {
                   "title": "language",
                   "type": "string",
                   "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
-                  "examples": [
-                    "de",
-                    "en"
-                  ],
+                  "examples": ["de", "en"],
                   "x-transform": {
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:language/gmd:LanguageCode/@codeListValue`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ dessen ISO-Wert (ISO 639-2/B, z. B. `ger`)\n\n> Sprache des Metadatensatzes. Lesen: auch als `gco:CharacterString`. Schreiben: `@codeList`\n> `http://www.loc.gov/standards/iso639-2/`.\n",
                     "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:language`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ IRI der EU-Normdatei für Sprachen (Code nach ISO\n  639-2)\n\n> Sprache des Metadatensatzes.\n"
@@ -2218,11 +1930,7 @@
                   }
                 }
               },
-              "required": [
-                "data_type",
-                "created",
-                "modified"
-              ]
+              "required": ["data_type", "created", "modified"]
             },
             {
               "type": "object",
@@ -2238,9 +1946,7 @@
                 "provider": {
                   "type": "string",
                   "description": "Der Anbieter der Datenquelle als Kürzel. Dieser wird aus der Codeliste 111 genommen.",
-                  "examples": [
-                    "ni_gll"
-                  ]
+                  "examples": ["ni_gll"]
                 }
               }
             }
@@ -2255,7 +1961,7 @@
               "type": "object",
               "unevaluatedProperties": true,
               "properties": {
-                "data_temporal": {
+                "events": {
                   "type": "array",
                   "x-transform": {
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:extent/gmd:EX_Extent/gmd:temporalElement/gmd:EX_TemporalExtent/gmd:extent | gmd:identificationInfo/*/gmd:citation/gmd:CI_Citation/gmd:date/gmd:CI_Date`\n\n## Mapping (logic)\n\n- `date_range` ↔ `gml:TimePeriod` (`gte` ↔ `gml:beginPosition`, `lte` ↔ `gml:endPosition`)\n- `date` ↔ `gml:TimeInstant/gml:timePosition`\n- `date` mit `date_type` ↔ `gmd:CI_Date`: `created` ↔ `creation`, `last_updated` ↔ `revision`,\n  `first_published` ↔ `publication`\n\n> Lesen: auch GML 3.2 (`gml32:`) und `gml:begin/gml:TimeInstant/gml:timePosition`;\n> `indeterminatePosition` (`now`, `unknown`) lässt die Grenze offen; ungültige Werte → `date_text`.\n>\n> Schreiben: offene Grenze als leeres Element mit `indeterminatePosition=\"unknown\"`;\n> `gml:TimePeriod` mit `gml:id`; `date_text` wird nicht geschrieben.\n",
@@ -2291,35 +1997,23 @@
                       "date_text": {
                         "type": "string",
                         "description": "Wird verwendet, wenn der Wert nicht in eine gültige DateRange Übertragbar ist",
-                        "examples": [
-                          "Sommer 2010"
-                        ]
+                        "examples": ["Sommer 2010"]
                       },
                       "date_type": {
                         "type": "string",
                         "description": "Typ der Zeitangabe",
-                        "enum": [
-                          "created",
-                          "last_updated",
-                          "first_published"
-                        ]
+                        "enum": ["created", "last_updated", "first_published"]
                       }
                     },
                     "oneOf": [
                       {
-                        "required": [
-                          "date"
-                        ]
+                        "required": ["date"]
                       },
                       {
-                        "required": [
-                          "date_range"
-                        ]
+                        "required": ["date_range"]
                       },
                       {
-                        "required": [
-                          "date_text"
-                        ]
+                        "required": ["date_text"]
                       }
                     ]
                   }
@@ -2336,17 +2030,12 @@
                   "x-transform": {
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:status/gmd:MD_ProgressCode/@codeListValue`\n\n## Mapping (logic)\n\n- `value` ↔ Code\n- `key` ← ID des Eintrags der InGrid-Codeliste 523 zum Code\n"
                   },
-                  "examples": [
-                    "1 - abgeschlossen",
-                    "2 - historisches Archiv"
-                  ]
+                  "examples": ["1 - abgeschlossen", "2 - historisches Archiv"]
                 },
                 "status_ref_uri": {
                   "type": "string",
                   "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                  "examples": [
-                    "/codelist/1234/3"
-                  ]
+                  "examples": ["/codelist/1234/3"]
                 },
                 "maintenance_frequency": {
                   "type": "string",
@@ -2363,9 +2052,7 @@
                 "maintenance_frequency_ref_uri": {
                   "type": "string",
                   "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                  "examples": [
-                    "/codelist/1234/3"
-                  ]
+                  "examples": ["/codelist/1234/3"]
                 },
                 "maintenance_note": {
                   "type": "string",
@@ -2377,25 +2064,17 @@
                   "x-transform": {
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:resourceMaintenance/gmd:MD_MaintenanceInformation/gmd:userDefinedMaintenanceFrequency/gts:TM_PeriodDuration`\n\n## Mapping (logic)\n\n- Sekunden ↔ ISO-8601-Dauer (z. B. `P1D` = 86400; geschrieben als `PT<n>S`)\n"
                   },
-                  "examples": [
-                    60
-                  ]
+                  "examples": [60]
                 },
                 "user_defined_maintenance_frequency_unit": {
                   "type": "string",
                   "description": "Enthält die Einheit des benutzerdefinierten Pflegeintervalls des Datensatzes unter Verwendung der Codeliste 1230.",
-                  "examples": [
-                    "Sekunden",
-                    "Stunden",
-                    "Tage"
-                  ]
+                  "examples": ["Sekunden", "Stunden", "Tage"]
                 },
                 "user_defined_maintenance_frequency_unit_ref_uri": {
                   "type": "string",
                   "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                  "examples": [
-                    "/codelist/1234/3"
-                  ]
+                  "examples": ["/codelist/1234/3"]
                 },
                 "data": {
                   "type": "object",
@@ -2405,11 +2084,7 @@
                     "type": {
                       "type": "string",
                       "description": "Art des Zeitbezugs: Zeitraum (`range`), Zeitpunkt (`at`) oder keine Angabe (`none`).",
-                      "enum": [
-                        "range",
-                        "at",
-                        "none"
-                      ]
+                      "enum": ["range", "at", "none"]
                     },
                     "date": {
                       "type": "string",
@@ -2436,19 +2111,12 @@
                     "interval_from": {
                       "type": "string",
                       "description": "Art des Beginns: festes Datum (`date`) oder nicht verfügbar (`not-available`).",
-                      "enum": [
-                        "date",
-                        "not-available"
-                      ]
+                      "enum": ["date", "not-available"]
                     },
                     "interval_to": {
                       "type": "string",
                       "description": "Art des Endes: festes Datum (`date`), fortlaufend (`continuously`) oder nicht verfügbar (`not-available`).",
-                      "enum": [
-                        "date",
-                        "continuously",
-                        "not-available"
-                      ]
+                      "enum": ["date", "continuously", "not-available"]
                     }
                   }
                 }
@@ -2480,9 +2148,7 @@
                   "type_ref_uri": {
                     "type": "string",
                     "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                    "examples": [
-                      "/codelist/1234/3"
-                    ]
+                    "examples": ["/codelist/1234/3"]
                   },
                   "title": {
                     "type": "string",
@@ -2523,18 +2189,14 @@
         "ingrid": {
           "description": "Profilspezifische Angaben zum Metadatensatz. Bei `Folder` enthält `ingrid` nur `document_type`.\n",
           "unevaluatedProperties": false,
-          "required": [
-            "document_type"
-          ],
+          "required": ["document_type"],
           "if": {
             "properties": {
               "document_type": {
                 "const": "Folder"
               }
             },
-            "required": [
-              "document_type"
-            ]
+            "required": ["document_type"]
           },
           "then": {
             "description": "Ordner enthalten nur die \"Root fields\".",
@@ -2560,10 +2222,7 @@
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:hierarchyLevel/gmd:MD_ScopeCode/@codeListValue`\n\n## Mapping (lookup)\n\n- `InGridGeoDataset` ↔ `dataset` (lesen auch `series` und ohne Angabe)\n- `InGridGeoService` ↔ `service`\n- `InGridInformationSystem` ↔ `application`\n- `InGridSpecialisedTask` ↔ `nonGeographicDataset` mit `gmd:hierarchyLevelName` `job`\n- `InGridPublication` ↔ `nonGeographicDataset` mit `gmd:hierarchyLevelName` `document`\n- `InGridProject` ↔ `nonGeographicDataset` mit `gmd:hierarchyLevelName` `project`\n- `InGridDataCollection` ↔ `nonGeographicDataset` mit `gmd:hierarchyLevelName` `database`\n\n> Lesen: `nonGeographicDataset` mit anderem `gmd:hierarchyLevelName` → `InGridGeoDataset`.\n> Schreiben: `series` lässt sich nicht unterscheiden und wird `dataset`.\n> `Folder` hat kein Gegenstück in ISO 19139:2007; Ordner werden nicht geschrieben.\n"
               },
-              "examples": [
-                "InGridGeoDataset",
-                "InGridGeoService"
-              ]
+              "examples": ["InGridGeoDataset", "InGridGeoService"]
             },
             "alternate_title": {
               "type": "string",
@@ -2600,18 +2259,13 @@
                       "unevaluatedProperties": false,
                       "properties": {
                         "name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "Name der Einschränkung oder Nutzungsbedingung."
                         },
                         "name_ref_uri": {
                           "type": "string",
                           "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                          "examples": [
-                            "/codelist/1234/3"
-                          ]
+                          "examples": ["/codelist/1234/3"]
                         },
                         "source": {
                           "type": "string",
@@ -2655,15 +2309,17 @@
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialRepresentationType/gmd:MD_SpatialRepresentationTypeCode/@codeListValue`\n\n## Mapping (lookup)\n\n- `vector` ↔ `vector`\n- `grid` ↔ `grid`\n- `text` ↔ `textTable`\n- `tin` ↔ `tin`\n- `stereomodel` ↔ `stereoModel`\n- `video` ↔ `video`\n\n> Ein `gmd:spatialRepresentationType` je Wert; nur bei `gmd:MD_DataIdentification`. Lesen: zusätzlich\n> `vector` bei `gmd:MD_VectorSpatialRepresentation` und `grid` bei `gmd:MD_GridSpatialRepresentation`,\n> `gmd:MD_Georectified` oder `gmd:MD_Georeferenceable` unter `gmd:spatialRepresentationInfo`, ohne\n> Dubletten.\n"
                   },
                   "items": {
-                    "type": "string",
-                    "enum": [
-                      "text",
-                      "vector",
-                      "tin",
-                      "video",
-                      "stereomodel",
-                      "grid"
-                    ]
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "name_ref_uri": {
+                        "type": "string",
+                        "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                        "examples": ["/codelist/1234/3"]
+                      }
+                    }
                   }
                 },
                 "vector": {
@@ -2764,9 +2420,7 @@
                     "cell_geometry_ref_uri": {
                       "type": "string",
                       "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                      "examples": [
-                        "/codelist/1234/3"
-                      ]
+                      "examples": ["/codelist/1234/3"]
                     },
                     "rectified": {
                       "title": "Georektifiziertes Raster",
@@ -2802,9 +2456,7 @@
                         "point_in_pixel_ref_uri": {
                           "type": "string",
                           "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                          "examples": [
-                            "/codelist/1234/3"
-                          ]
+                          "examples": ["/codelist/1234/3"]
                         }
                       }
                     },
@@ -2854,9 +2506,7 @@
                     "x-transform": {
                       "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:equivalentScale/gmd:MD_RepresentativeFraction/gmd:denominator/gco:Integer`\n"
                     },
-                    "examples": [
-                      "25000 für 1:25.000"
-                    ]
+                    "examples": ["25000 für 1:25.000"]
                   },
                   "resolution_ground_in_m": {
                     "type": "number",
@@ -2909,10 +2559,7 @@
                   "direction": {
                     "type": "string",
                     "description": "`OUT`: dieses Dokument verweist auf das verknüpfte. `IN`: das verknüpfte Dokument verweist auf\ndieses.\n",
-                    "enum": [
-                      "IN",
-                      "OUT"
-                    ]
+                    "enum": ["IN", "OUT"]
                   }
                 }
               }
@@ -3078,9 +2725,7 @@
                     "unit_ref_uri": {
                       "type": "string",
                       "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                      "examples": [
-                        "/codelist/1234/3"
-                      ]
+                      "examples": ["/codelist/1234/3"]
                     },
                     "vdatum": {
                       "type": "string",
@@ -3092,9 +2737,7 @@
                     "vdatum_ref_uri": {
                       "type": "string",
                       "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                      "examples": [
-                        "/codelist/1234/3"
-                      ]
+                      "examples": ["/codelist/1234/3"]
                     }
                   }
                 }
@@ -3126,11 +2769,7 @@
                     "x-transform": {
                       "iso19139-2007": "# Lesen & schreiben\n\n`gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:report/gmd:DQ_DomainConsistency/gmd:result/gmd:DQ_ConformanceResult/gmd:pass/gco:Boolean`\n\n## Mapping (lookup)\n\n- `conformant` ↔ `true`\n- `not-conformant` ↔ `false`\n- `not-evaluated` ↔ ohne Wert (`gco:nilReason=\"unknown\"`)\n"
                     },
-                    "enum": [
-                      "conformant",
-                      "not-conformant",
-                      "not-evaluated"
-                    ]
+                    "enum": ["conformant", "not-conformant", "not-evaluated"]
                   },
                   "specification": {
                     "type": "string",
@@ -3141,9 +2780,7 @@
                   "specification_ref_uri": {
                     "type": "string",
                     "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                    "examples": [
-                      "/codelist/1234/3"
-                    ]
+                    "examples": ["/codelist/1234/3"]
                   },
                   "publication_date": {
                     "type": "string",
@@ -3185,9 +2822,7 @@
                       "name_ref_uri": {
                         "type": "string",
                         "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                        "examples": [
-                          "/codelist/1234/3"
-                        ]
+                        "examples": ["/codelist/1234/3"]
                       },
                       "version": {
                         "type": "string"
@@ -3228,9 +2863,7 @@
                       "unit_ref_uri": {
                         "type": "string",
                         "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                        "examples": [
-                          "/codelist/1234/3"
-                        ]
+                        "examples": ["/codelist/1234/3"]
                       }
                     }
                   },
@@ -3287,10 +2920,10 @@
                       "type": {
                         "type": "string",
                         "x-transform": {
-                          "iso19139-2007": "# Lesen & schreiben\n\n`gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:report/*`\n\n## Mapping (lookup)\n\n- `completenessComission` ↔ `gmd:DQ_CompletenessCommission`\n- `conceptualConsistency` ↔ `gmd:DQ_ConceptualConsistency`\n- `domainConsistency` ↔ `gmd:DQ_DomainConsistency`\n- `formatConsistency` ↔ `gmd:DQ_FormatConsistency`\n- `topologicalConsistency` ↔ `gmd:DQ_TopologicalConsistency`\n- `temporalConsistency` ↔ `gmd:DQ_TemporalConsistency`\n- `thematicClassificationCorrectness` ↔ `gmd:DQ_ThematicClassificationCorrectness`\n- `nonQuantitativeAttributeAccuracy` ↔ `gmd:DQ_NonQuantitativeAttributeAccuracy`\n- `quantitativeAttributeAccuracy` ↔ `gmd:DQ_QuantitativeAttributeAccuracy`\n- `relativeInternalPositionalAccuracy` ↔ `gmd:DQ_RelativeInternalPositionalAccuracy`\n\n> Der Wert bestimmt das Element unter `gmd:report`.\n"
+                          "iso19139-2007": "# Lesen & schreiben\n\n`gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:report/*`\n\n## Mapping (lookup)\n\n- `completenessCommission` ↔ `gmd:DQ_CompletenessCommission`\n- `conceptualConsistency` ↔ `gmd:DQ_ConceptualConsistency`\n- `domainConsistency` ↔ `gmd:DQ_DomainConsistency`\n- `formatConsistency` ↔ `gmd:DQ_FormatConsistency`\n- `topologicalConsistency` ↔ `gmd:DQ_TopologicalConsistency`\n- `temporalConsistency` ↔ `gmd:DQ_TemporalConsistency`\n- `thematicClassificationCorrectness` ↔ `gmd:DQ_ThematicClassificationCorrectness`\n- `nonQuantitativeAttributeAccuracy` ↔ `gmd:DQ_NonQuantitativeAttributeAccuracy`\n- `quantitativeAttributeAccuracy` ↔ `gmd:DQ_QuantitativeAttributeAccuracy`\n- `relativeInternalPositionalAccuracy` ↔ `gmd:DQ_RelativeInternalPositionalAccuracy`\n\n> Der Wert bestimmt das Element unter `gmd:report`.\n"
                         },
                         "enum": [
-                          "completenessComission",
+                          "completenessCommission",
                           "conceptualConsistency",
                           "domainConsistency",
                           "formatConsistency",
@@ -3311,9 +2944,7 @@
                       "measure_type_ref_uri": {
                         "type": "string",
                         "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                        "examples": [
-                          "/codelist/1234/3"
-                        ]
+                        "examples": ["/codelist/1234/3"]
                       },
                       "value": {
                         "type": "number",
@@ -3342,9 +2973,7 @@
             "character_set_ref_uri": {
               "type": "string",
               "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-              "examples": [
-                "/codelist/1234/3"
-              ]
+              "examples": ["/codelist/1234/3"]
             },
             "service": {
               "type": "object",
@@ -3368,9 +2997,7 @@
                   },
                   "items": {
                     "type": "string",
-                    "examples": [
-                      "Dienst für die Konversion von Koordinaten"
-                    ]
+                    "examples": ["Dienst für die Konversion von Koordinaten"]
                   }
                 },
                 "versions": {
@@ -3380,9 +3007,7 @@
                   },
                   "items": {
                     "type": "string",
-                    "examples": [
-                      "OGC:WMS 1.3.0"
-                    ]
+                    "examples": ["OGC:WMS 1.3.0"]
                   }
                 },
                 "operations": {
@@ -3553,9 +3178,7 @@
                 "document_type_ref_uri": {
                   "type": "string",
                   "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                  "examples": [
-                    "/codelist/1234/3"
-                  ]
+                  "examples": ["/codelist/1234/3"]
                 },
                 "base_data_text": {
                   "type": "string",
@@ -3796,46 +3419,31 @@
               ]
             },
             "created": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "format": "date-time",
               "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
               "x-transform": {
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Erstellungsdatum des Metadatensatzes;\nWert `null`.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP. DCAT-AP enthält kein Erstellungsdatum des Metadatensatzes; Wert `null`.\n"
               },
-              "examples": [
-                "2026-04-22T12:00:00Z",
-                "2026-04-22T12:00:00+01:00"
-              ]
+              "examples": ["2026-04-22T12:00:00Z", "2026-04-22T12:00:00+01:00"]
             },
             "modified": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "format": "date-time",
               "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:dateStamp/gco:DateTime`\n\n> Lesen: auch `gco:Date`; ein reines Datum gilt als 00:00 UTC.\n",
                 "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:modified`\n\n> Lesen: ohne `dcat:CatalogRecord` das `dct:modified` der Ressource.\n"
               },
-              "examples": [
-                "2026-04-22T12:00:00Z",
-                "2026-04-22T12:00:00+01:00"
-              ]
+              "examples": ["2026-04-22T12:00:00Z", "2026-04-22T12:00:00+01:00"]
             },
             "issued": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "format": "date-time",
               "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n",
               "x-transform": {
-                "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.data_temporal` (`first_published`).\n",
+                "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.events` (`first_published`).\n",
                 "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:issued`\n\n> Aufnahme in den Katalog laut `dcat:CatalogRecord`.\n"
               }
             },
@@ -3846,10 +3454,7 @@
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Partner, aus dessen Bestand der Datensatz stammt.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP. Partner, aus dessen Bestand der Datensatz stammt.\n"
               },
-              "examples": [
-                "bb",
-                "st"
-              ]
+              "examples": ["bb", "st"]
             },
             "provider": {
               "type": "string",
@@ -3858,19 +3463,13 @@
                 "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Anbieter, aus dessen Bestand der Datensatz stammt.\n",
                 "dcat-ap": "Kein Gegenstück in DCAT-AP. Anbieter, aus dessen Bestand der Datensatz stammt.\n"
               },
-              "examples": [
-                "ni_gll",
-                "bw_mj"
-              ]
+              "examples": ["ni_gll", "bw_mj"]
             },
             "language": {
               "title": "language",
               "type": "string",
               "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
-              "examples": [
-                "de",
-                "en"
-              ],
+              "examples": ["de", "en"],
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:language/gmd:LanguageCode/@codeListValue`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ dessen ISO-Wert (ISO 639-2/B, z. B. `ger`)\n\n> Sprache des Metadatensatzes. Lesen: auch als `gco:CharacterString`. Schreiben: `@codeList`\n> `http://www.loc.gov/standards/iso639-2/`.\n",
                 "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:language`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ IRI der EU-Normdatei für Sprachen (Code nach ISO\n  639-2)\n\n> Sprache des Metadatensatzes.\n"
@@ -3910,11 +3509,7 @@
               }
             }
           },
-          "required": [
-            "data_type",
-            "created",
-            "modified"
-          ]
+          "required": ["data_type", "created", "modified"]
         },
         {
           "type": "object",
@@ -3936,10 +3531,7 @@
                   ]
                 },
                 "created": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "format": "date-time",
                   "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
                   "x-transform": {
@@ -3952,10 +3544,7 @@
                   ]
                 },
                 "modified": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "format": "date-time",
                   "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
                   "x-transform": {
@@ -3968,14 +3557,11 @@
                   ]
                 },
                 "issued": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "format": "date-time",
                   "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n",
                   "x-transform": {
-                    "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.data_temporal` (`first_published`).\n",
+                    "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.events` (`first_published`).\n",
                     "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:issued`\n\n> Aufnahme in den Katalog laut `dcat:CatalogRecord`.\n"
                   }
                 },
@@ -3986,10 +3572,7 @@
                     "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Partner, aus dessen Bestand der Datensatz stammt.\n",
                     "dcat-ap": "Kein Gegenstück in DCAT-AP. Partner, aus dessen Bestand der Datensatz stammt.\n"
                   },
-                  "examples": [
-                    "bb",
-                    "st"
-                  ]
+                  "examples": ["bb", "st"]
                 },
                 "provider": {
                   "type": "string",
@@ -3998,19 +3581,13 @@
                     "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Anbieter, aus dessen Bestand der Datensatz stammt.\n",
                     "dcat-ap": "Kein Gegenstück in DCAT-AP. Anbieter, aus dessen Bestand der Datensatz stammt.\n"
                   },
-                  "examples": [
-                    "ni_gll",
-                    "bw_mj"
-                  ]
+                  "examples": ["ni_gll", "bw_mj"]
                 },
                 "language": {
                   "title": "language",
                   "type": "string",
                   "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
-                  "examples": [
-                    "de",
-                    "en"
-                  ],
+                  "examples": ["de", "en"],
                   "x-transform": {
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:language/gmd:LanguageCode/@codeListValue`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ dessen ISO-Wert (ISO 639-2/B, z. B. `ger`)\n\n> Sprache des Metadatensatzes. Lesen: auch als `gco:CharacterString`. Schreiben: `@codeList`\n> `http://www.loc.gov/standards/iso639-2/`.\n",
                     "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:language`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ IRI der EU-Normdatei für Sprachen (Code nach ISO\n  639-2)\n\n> Sprache des Metadatensatzes.\n"
@@ -4050,11 +3627,7 @@
                   }
                 }
               },
-              "required": [
-                "data_type",
-                "created",
-                "modified"
-              ]
+              "required": ["data_type", "created", "modified"]
             },
             {
               "type": "object",
@@ -4070,9 +3643,7 @@
                 "provider": {
                   "type": "string",
                   "description": "Der Anbieter der Datenquelle als Kürzel. Dieser wird aus der Codeliste 111 genommen.",
-                  "examples": [
-                    "ni_gll"
-                  ]
+                  "examples": ["ni_gll"]
                 }
               }
             }
@@ -4109,9 +3680,7 @@
         }
       },
       "then": {
-        "required": [
-          "ingrid"
-        ]
+        "required": ["ingrid"]
       },
       "properties": {
         "metadata": {
@@ -4134,10 +3703,7 @@
                   ]
                 },
                 "created": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "format": "date-time",
                   "description": "Das Datum der Erstellung des Metadatensatzes. ISO 8601 Format.\n",
                   "x-transform": {
@@ -4150,10 +3716,7 @@
                   ]
                 },
                 "modified": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "format": "date-time",
                   "description": "Das Datum der letzten Änderung des Metadatensatzes. ISO 8601 Format.\n",
                   "x-transform": {
@@ -4166,14 +3729,11 @@
                   ]
                 },
                 "issued": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "format": "date-time",
                   "description": "Das Datum der ersten Veröffentlichung des Metadatensatzes. ISO 8601 Format.\n",
                   "x-transform": {
-                    "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.data_temporal` (`first_published`).\n",
+                    "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. ISO 19139:2007 enthält kein Veröffentlichungsdatum des\nMetadatensatzes; das der Ressource steht in `temporal.events` (`first_published`).\n",
                     "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:issued`\n\n> Aufnahme in den Katalog laut `dcat:CatalogRecord`.\n"
                   }
                 },
@@ -4184,10 +3744,7 @@
                     "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Partner, aus dessen Bestand der Datensatz stammt.\n",
                     "dcat-ap": "Kein Gegenstück in DCAT-AP. Partner, aus dessen Bestand der Datensatz stammt.\n"
                   },
-                  "examples": [
-                    "bb",
-                    "st"
-                  ]
+                  "examples": ["bb", "st"]
                 },
                 "provider": {
                   "type": "string",
@@ -4196,19 +3753,13 @@
                     "iso19139-2007": "Kein Gegenstück in ISO 19139:2007. Anbieter, aus dessen Bestand der Datensatz stammt.\n",
                     "dcat-ap": "Kein Gegenstück in DCAT-AP. Anbieter, aus dessen Bestand der Datensatz stammt.\n"
                   },
-                  "examples": [
-                    "ni_gll",
-                    "bw_mj"
-                  ]
+                  "examples": ["ni_gll", "bw_mj"]
                 },
                 "language": {
                   "title": "language",
                   "type": "string",
                   "description": "Angabe der Sprache des Metadatensatzes im ISO 639-1 Format",
-                  "examples": [
-                    "de",
-                    "en"
-                  ],
+                  "examples": ["de", "en"],
                   "x-transform": {
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:language/gmd:LanguageCode/@codeListValue`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ dessen ISO-Wert (ISO 639-2/B, z. B. `ger`)\n\n> Sprache des Metadatensatzes. Lesen: auch als `gco:CharacterString`. Schreiben: `@codeList`\n> `http://www.loc.gov/standards/iso639-2/`.\n",
                     "dcat-ap": "# Lesen & schreiben\n\n`^foaf:primaryTopic/dct:language`\n\n## Mapping (logic)\n\n- ID des Eintrags der InGrid-Codeliste 99999999 ↔ IRI der EU-Normdatei für Sprachen (Code nach ISO\n  639-2)\n\n> Sprache des Metadatensatzes.\n"
@@ -4248,11 +3799,7 @@
                   }
                 }
               },
-              "required": [
-                "data_type",
-                "created",
-                "modified"
-              ]
+              "required": ["data_type", "created", "modified"]
             },
             {
               "type": "object",
@@ -4268,9 +3815,7 @@
                 "provider": {
                   "type": "string",
                   "description": "Der Anbieter der Datenquelle als Kürzel. Dieser wird aus der Codeliste 111 genommen.",
-                  "examples": [
-                    "ni_gll"
-                  ]
+                  "examples": ["ni_gll"]
                 }
               }
             }
@@ -4285,7 +3830,7 @@
               "type": "object",
               "unevaluatedProperties": true,
               "properties": {
-                "data_temporal": {
+                "events": {
                   "type": "array",
                   "x-transform": {
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:extent/gmd:EX_Extent/gmd:temporalElement/gmd:EX_TemporalExtent/gmd:extent | gmd:identificationInfo/*/gmd:citation/gmd:CI_Citation/gmd:date/gmd:CI_Date`\n\n## Mapping (logic)\n\n- `date_range` ↔ `gml:TimePeriod` (`gte` ↔ `gml:beginPosition`, `lte` ↔ `gml:endPosition`)\n- `date` ↔ `gml:TimeInstant/gml:timePosition`\n- `date` mit `date_type` ↔ `gmd:CI_Date`: `created` ↔ `creation`, `last_updated` ↔ `revision`,\n  `first_published` ↔ `publication`\n\n> Lesen: auch GML 3.2 (`gml32:`) und `gml:begin/gml:TimeInstant/gml:timePosition`;\n> `indeterminatePosition` (`now`, `unknown`) lässt die Grenze offen; ungültige Werte → `date_text`.\n>\n> Schreiben: offene Grenze als leeres Element mit `indeterminatePosition=\"unknown\"`;\n> `gml:TimePeriod` mit `gml:id`; `date_text` wird nicht geschrieben.\n",
@@ -4321,35 +3866,23 @@
                       "date_text": {
                         "type": "string",
                         "description": "Wird verwendet, wenn der Wert nicht in eine gültige DateRange Übertragbar ist",
-                        "examples": [
-                          "Sommer 2010"
-                        ]
+                        "examples": ["Sommer 2010"]
                       },
                       "date_type": {
                         "type": "string",
                         "description": "Typ der Zeitangabe",
-                        "enum": [
-                          "created",
-                          "last_updated",
-                          "first_published"
-                        ]
+                        "enum": ["created", "last_updated", "first_published"]
                       }
                     },
                     "oneOf": [
                       {
-                        "required": [
-                          "date"
-                        ]
+                        "required": ["date"]
                       },
                       {
-                        "required": [
-                          "date_range"
-                        ]
+                        "required": ["date_range"]
                       },
                       {
-                        "required": [
-                          "date_text"
-                        ]
+                        "required": ["date_text"]
                       }
                     ]
                   }
@@ -4366,17 +3899,12 @@
                   "x-transform": {
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:status/gmd:MD_ProgressCode/@codeListValue`\n\n## Mapping (logic)\n\n- `value` ↔ Code\n- `key` ← ID des Eintrags der InGrid-Codeliste 523 zum Code\n"
                   },
-                  "examples": [
-                    "1 - abgeschlossen",
-                    "2 - historisches Archiv"
-                  ]
+                  "examples": ["1 - abgeschlossen", "2 - historisches Archiv"]
                 },
                 "status_ref_uri": {
                   "type": "string",
                   "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                  "examples": [
-                    "/codelist/1234/3"
-                  ]
+                  "examples": ["/codelist/1234/3"]
                 },
                 "maintenance_frequency": {
                   "type": "string",
@@ -4393,9 +3921,7 @@
                 "maintenance_frequency_ref_uri": {
                   "type": "string",
                   "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                  "examples": [
-                    "/codelist/1234/3"
-                  ]
+                  "examples": ["/codelist/1234/3"]
                 },
                 "maintenance_note": {
                   "type": "string",
@@ -4407,25 +3933,17 @@
                   "x-transform": {
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:resourceMaintenance/gmd:MD_MaintenanceInformation/gmd:userDefinedMaintenanceFrequency/gts:TM_PeriodDuration`\n\n## Mapping (logic)\n\n- Sekunden ↔ ISO-8601-Dauer (z. B. `P1D` = 86400; geschrieben als `PT<n>S`)\n"
                   },
-                  "examples": [
-                    60
-                  ]
+                  "examples": [60]
                 },
                 "user_defined_maintenance_frequency_unit": {
                   "type": "string",
                   "description": "Enthält die Einheit des benutzerdefinierten Pflegeintervalls des Datensatzes unter Verwendung der Codeliste 1230.",
-                  "examples": [
-                    "Sekunden",
-                    "Stunden",
-                    "Tage"
-                  ]
+                  "examples": ["Sekunden", "Stunden", "Tage"]
                 },
                 "user_defined_maintenance_frequency_unit_ref_uri": {
                   "type": "string",
                   "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                  "examples": [
-                    "/codelist/1234/3"
-                  ]
+                  "examples": ["/codelist/1234/3"]
                 },
                 "data": {
                   "type": "object",
@@ -4435,11 +3953,7 @@
                     "type": {
                       "type": "string",
                       "description": "Art des Zeitbezugs: Zeitraum (`range`), Zeitpunkt (`at`) oder keine Angabe (`none`).",
-                      "enum": [
-                        "range",
-                        "at",
-                        "none"
-                      ]
+                      "enum": ["range", "at", "none"]
                     },
                     "date": {
                       "type": "string",
@@ -4466,19 +3980,12 @@
                     "interval_from": {
                       "type": "string",
                       "description": "Art des Beginns: festes Datum (`date`) oder nicht verfügbar (`not-available`).",
-                      "enum": [
-                        "date",
-                        "not-available"
-                      ]
+                      "enum": ["date", "not-available"]
                     },
                     "interval_to": {
                       "type": "string",
                       "description": "Art des Endes: festes Datum (`date`), fortlaufend (`continuously`) oder nicht verfügbar (`not-available`).",
-                      "enum": [
-                        "date",
-                        "continuously",
-                        "not-available"
-                      ]
+                      "enum": ["date", "continuously", "not-available"]
                     }
                   }
                 }
@@ -4510,9 +4017,7 @@
                   "type_ref_uri": {
                     "type": "string",
                     "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                    "examples": [
-                      "/codelist/1234/3"
-                    ]
+                    "examples": ["/codelist/1234/3"]
                   },
                   "title": {
                     "type": "string",
@@ -4553,18 +4058,14 @@
         "ingrid": {
           "description": "Profilspezifische Angaben zum Metadatensatz. Bei `Folder` enthält `ingrid` nur `document_type`.\n",
           "unevaluatedProperties": false,
-          "required": [
-            "document_type"
-          ],
+          "required": ["document_type"],
           "if": {
             "properties": {
               "document_type": {
                 "const": "Folder"
               }
             },
-            "required": [
-              "document_type"
-            ]
+            "required": ["document_type"]
           },
           "then": {
             "description": "Ordner enthalten nur die \"Root fields\".",
@@ -4590,10 +4091,7 @@
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:hierarchyLevel/gmd:MD_ScopeCode/@codeListValue`\n\n## Mapping (lookup)\n\n- `InGridGeoDataset` ↔ `dataset` (lesen auch `series` und ohne Angabe)\n- `InGridGeoService` ↔ `service`\n- `InGridInformationSystem` ↔ `application`\n- `InGridSpecialisedTask` ↔ `nonGeographicDataset` mit `gmd:hierarchyLevelName` `job`\n- `InGridPublication` ↔ `nonGeographicDataset` mit `gmd:hierarchyLevelName` `document`\n- `InGridProject` ↔ `nonGeographicDataset` mit `gmd:hierarchyLevelName` `project`\n- `InGridDataCollection` ↔ `nonGeographicDataset` mit `gmd:hierarchyLevelName` `database`\n\n> Lesen: `nonGeographicDataset` mit anderem `gmd:hierarchyLevelName` → `InGridGeoDataset`.\n> Schreiben: `series` lässt sich nicht unterscheiden und wird `dataset`.\n> `Folder` hat kein Gegenstück in ISO 19139:2007; Ordner werden nicht geschrieben.\n"
               },
-              "examples": [
-                "InGridGeoDataset",
-                "InGridGeoService"
-              ]
+              "examples": ["InGridGeoDataset", "InGridGeoService"]
             },
             "alternate_title": {
               "type": "string",
@@ -4630,18 +4128,13 @@
                       "unevaluatedProperties": false,
                       "properties": {
                         "name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "description": "Name der Einschränkung oder Nutzungsbedingung."
                         },
                         "name_ref_uri": {
                           "type": "string",
                           "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                          "examples": [
-                            "/codelist/1234/3"
-                          ]
+                          "examples": ["/codelist/1234/3"]
                         },
                         "source": {
                           "type": "string",
@@ -4685,15 +4178,17 @@
                     "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialRepresentationType/gmd:MD_SpatialRepresentationTypeCode/@codeListValue`\n\n## Mapping (lookup)\n\n- `vector` ↔ `vector`\n- `grid` ↔ `grid`\n- `text` ↔ `textTable`\n- `tin` ↔ `tin`\n- `stereomodel` ↔ `stereoModel`\n- `video` ↔ `video`\n\n> Ein `gmd:spatialRepresentationType` je Wert; nur bei `gmd:MD_DataIdentification`. Lesen: zusätzlich\n> `vector` bei `gmd:MD_VectorSpatialRepresentation` und `grid` bei `gmd:MD_GridSpatialRepresentation`,\n> `gmd:MD_Georectified` oder `gmd:MD_Georeferenceable` unter `gmd:spatialRepresentationInfo`, ohne\n> Dubletten.\n"
                   },
                   "items": {
-                    "type": "string",
-                    "enum": [
-                      "text",
-                      "vector",
-                      "tin",
-                      "video",
-                      "stereomodel",
-                      "grid"
-                    ]
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "name_ref_uri": {
+                        "type": "string",
+                        "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
+                        "examples": ["/codelist/1234/3"]
+                      }
+                    }
                   }
                 },
                 "vector": {
@@ -4794,9 +4289,7 @@
                     "cell_geometry_ref_uri": {
                       "type": "string",
                       "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                      "examples": [
-                        "/codelist/1234/3"
-                      ]
+                      "examples": ["/codelist/1234/3"]
                     },
                     "rectified": {
                       "title": "Georektifiziertes Raster",
@@ -4832,9 +4325,7 @@
                         "point_in_pixel_ref_uri": {
                           "type": "string",
                           "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                          "examples": [
-                            "/codelist/1234/3"
-                          ]
+                          "examples": ["/codelist/1234/3"]
                         }
                       }
                     },
@@ -4884,9 +4375,7 @@
                     "x-transform": {
                       "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:equivalentScale/gmd:MD_RepresentativeFraction/gmd:denominator/gco:Integer`\n"
                     },
-                    "examples": [
-                      "25000 für 1:25.000"
-                    ]
+                    "examples": ["25000 für 1:25.000"]
                   },
                   "resolution_ground_in_m": {
                     "type": "number",
@@ -4939,10 +4428,7 @@
                   "direction": {
                     "type": "string",
                     "description": "`OUT`: dieses Dokument verweist auf das verknüpfte. `IN`: das verknüpfte Dokument verweist auf\ndieses.\n",
-                    "enum": [
-                      "IN",
-                      "OUT"
-                    ]
+                    "enum": ["IN", "OUT"]
                   }
                 }
               }
@@ -5108,9 +4594,7 @@
                     "unit_ref_uri": {
                       "type": "string",
                       "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                      "examples": [
-                        "/codelist/1234/3"
-                      ]
+                      "examples": ["/codelist/1234/3"]
                     },
                     "vdatum": {
                       "type": "string",
@@ -5122,9 +4606,7 @@
                     "vdatum_ref_uri": {
                       "type": "string",
                       "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                      "examples": [
-                        "/codelist/1234/3"
-                      ]
+                      "examples": ["/codelist/1234/3"]
                     }
                   }
                 }
@@ -5156,11 +4638,7 @@
                     "x-transform": {
                       "iso19139-2007": "# Lesen & schreiben\n\n`gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:report/gmd:DQ_DomainConsistency/gmd:result/gmd:DQ_ConformanceResult/gmd:pass/gco:Boolean`\n\n## Mapping (lookup)\n\n- `conformant` ↔ `true`\n- `not-conformant` ↔ `false`\n- `not-evaluated` ↔ ohne Wert (`gco:nilReason=\"unknown\"`)\n"
                     },
-                    "enum": [
-                      "conformant",
-                      "not-conformant",
-                      "not-evaluated"
-                    ]
+                    "enum": ["conformant", "not-conformant", "not-evaluated"]
                   },
                   "specification": {
                     "type": "string",
@@ -5171,9 +4649,7 @@
                   "specification_ref_uri": {
                     "type": "string",
                     "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                    "examples": [
-                      "/codelist/1234/3"
-                    ]
+                    "examples": ["/codelist/1234/3"]
                   },
                   "publication_date": {
                     "type": "string",
@@ -5215,9 +4691,7 @@
                       "name_ref_uri": {
                         "type": "string",
                         "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                        "examples": [
-                          "/codelist/1234/3"
-                        ]
+                        "examples": ["/codelist/1234/3"]
                       },
                       "version": {
                         "type": "string"
@@ -5258,9 +4732,7 @@
                       "unit_ref_uri": {
                         "type": "string",
                         "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                        "examples": [
-                          "/codelist/1234/3"
-                        ]
+                        "examples": ["/codelist/1234/3"]
                       }
                     }
                   },
@@ -5317,10 +4789,10 @@
                       "type": {
                         "type": "string",
                         "x-transform": {
-                          "iso19139-2007": "# Lesen & schreiben\n\n`gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:report/*`\n\n## Mapping (lookup)\n\n- `completenessComission` ↔ `gmd:DQ_CompletenessCommission`\n- `conceptualConsistency` ↔ `gmd:DQ_ConceptualConsistency`\n- `domainConsistency` ↔ `gmd:DQ_DomainConsistency`\n- `formatConsistency` ↔ `gmd:DQ_FormatConsistency`\n- `topologicalConsistency` ↔ `gmd:DQ_TopologicalConsistency`\n- `temporalConsistency` ↔ `gmd:DQ_TemporalConsistency`\n- `thematicClassificationCorrectness` ↔ `gmd:DQ_ThematicClassificationCorrectness`\n- `nonQuantitativeAttributeAccuracy` ↔ `gmd:DQ_NonQuantitativeAttributeAccuracy`\n- `quantitativeAttributeAccuracy` ↔ `gmd:DQ_QuantitativeAttributeAccuracy`\n- `relativeInternalPositionalAccuracy` ↔ `gmd:DQ_RelativeInternalPositionalAccuracy`\n\n> Der Wert bestimmt das Element unter `gmd:report`.\n"
+                          "iso19139-2007": "# Lesen & schreiben\n\n`gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:report/*`\n\n## Mapping (lookup)\n\n- `completenessCommission` ↔ `gmd:DQ_CompletenessCommission`\n- `conceptualConsistency` ↔ `gmd:DQ_ConceptualConsistency`\n- `domainConsistency` ↔ `gmd:DQ_DomainConsistency`\n- `formatConsistency` ↔ `gmd:DQ_FormatConsistency`\n- `topologicalConsistency` ↔ `gmd:DQ_TopologicalConsistency`\n- `temporalConsistency` ↔ `gmd:DQ_TemporalConsistency`\n- `thematicClassificationCorrectness` ↔ `gmd:DQ_ThematicClassificationCorrectness`\n- `nonQuantitativeAttributeAccuracy` ↔ `gmd:DQ_NonQuantitativeAttributeAccuracy`\n- `quantitativeAttributeAccuracy` ↔ `gmd:DQ_QuantitativeAttributeAccuracy`\n- `relativeInternalPositionalAccuracy` ↔ `gmd:DQ_RelativeInternalPositionalAccuracy`\n\n> Der Wert bestimmt das Element unter `gmd:report`.\n"
                         },
                         "enum": [
-                          "completenessComission",
+                          "completenessCommission",
                           "conceptualConsistency",
                           "domainConsistency",
                           "formatConsistency",
@@ -5341,9 +4813,7 @@
                       "measure_type_ref_uri": {
                         "type": "string",
                         "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                        "examples": [
-                          "/codelist/1234/3"
-                        ]
+                        "examples": ["/codelist/1234/3"]
                       },
                       "value": {
                         "type": "number",
@@ -5372,9 +4842,7 @@
             "character_set_ref_uri": {
               "type": "string",
               "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-              "examples": [
-                "/codelist/1234/3"
-              ]
+              "examples": ["/codelist/1234/3"]
             },
             "service": {
               "type": "object",
@@ -5398,9 +4866,7 @@
                   },
                   "items": {
                     "type": "string",
-                    "examples": [
-                      "Dienst für die Konversion von Koordinaten"
-                    ]
+                    "examples": ["Dienst für die Konversion von Koordinaten"]
                   }
                 },
                 "versions": {
@@ -5410,9 +4876,7 @@
                   },
                   "items": {
                     "type": "string",
-                    "examples": [
-                      "OGC:WMS 1.3.0"
-                    ]
+                    "examples": ["OGC:WMS 1.3.0"]
                   }
                 },
                 "operations": {
@@ -5583,9 +5047,7 @@
                 "document_type_ref_uri": {
                   "type": "string",
                   "description": "Beschreibt eine URI, die auf eine Codeliste aus dem InGrid-Codelist-Repository verweist.",
-                  "examples": [
-                    "/codelist/1234/3"
-                  ]
+                  "examples": ["/codelist/1234/3"]
                 },
                 "base_data_text": {
                   "type": "string",

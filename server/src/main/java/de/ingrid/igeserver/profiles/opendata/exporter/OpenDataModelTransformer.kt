@@ -103,7 +103,12 @@ class OpenDataModelTransformer(
     fun getModified() = doc.modified.toString()
     val periodicityKey = doc.data.getString("accrualPeriodicity.key")
     fun getPeriodicity() = periodicityKey?.let { codelistTransformer.getValue("518", KeyValue(it)) } ?: ""
-    fun getKeywords(): List<Keyword> = getThemes() + getFreeKeywords() + handleOpendataKeyword() + izgKeyword
+    fun getKeywords(): List<Keyword> = buildList {
+        addAll(this@OpenDataModelTransformer.getThemes())
+        addAll(this@OpenDataModelTransformer.getFreeKeywords())
+        addAll(this@OpenDataModelTransformer.handleOpendataKeyword())
+        addAll(this@OpenDataModelTransformer.izgKeyword)
+    }
     private fun handleOpendataKeyword(): List<Keyword> {
         val flexOpenData = transformerConfig.flexOpenData
         val isOpendata = doc.data.getBoolean("properties.isOpenData")
@@ -311,7 +316,11 @@ class OpenDataModelTransformer(
                 LuceneKeyword(
                     term = keyword.term,
                     id = keyword.id,
-                    source = keyword.source,
+                    source = when (keyword.source) {
+                        "THEMES" -> "opendata_categories"
+                        "FREE" -> "free"
+                        else -> keyword.source
+                    },
                 )
             },
             references = emptyList(),

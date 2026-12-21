@@ -217,7 +217,7 @@ data class LuceneAdministrative(
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 data class LuceneTemporal(
-    @JsonProperty("data_temporal")
+    @JsonProperty("events")
     val dataTemporal: List<LuceneDataTemporal> = emptyList(),
     val data: LuceneTemporalData? = null,
     @JsonProperty("accrual_periodicity")
@@ -500,9 +500,16 @@ data class LuceneDoi(
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 data class SpatialRepresentation(
-    val types: List<String>,
+    val types: List<SpatialRepresentationType>,
     val vector: List<SpatialRepresentationVector> = emptyList(),
     val grid: SpatialRepresentationGrid? = null,
+)
+
+@JsonInclude(JsonInclude.Include.NON_EMPTY)
+data class SpatialRepresentationType(
+    val name: String?,
+    @JsonProperty("name_ref_uri")
+    val nameRefUri: String?,
 )
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
