@@ -1629,6 +1629,7 @@ open class IngridModelTransformer(
             statusRefUri = codelistRef("523", data.temporal.status?.key),
             maintenanceFrequency = codelists.getValue("518", data.maintenanceInformation?.maintenanceAndUpdateFrequency),
             maintenanceFrequencyRefUri = codelistRef("518", data.maintenanceInformation?.maintenanceAndUpdateFrequency?.key),
+            maintenanceNote = maintenanceNote,
             userDefinedMaintenanceFrequencyInSec = getUserDefinedMaintenanceFrequencyInSec(),
         ),
         keywords = getAllKeywords().flatMap { category ->

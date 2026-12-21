@@ -57,6 +57,7 @@
     "status_ref_uri": "/codelist/523/4",
     "maintenance_frequency": "kontinuierlich (benutzerdefiniert)",
     "maintenance_frequency_ref_uri": "/codelist/518/1",
+    "maintenance_note": "Zeitbezug Erläuterungen",
     "user_defined_maintenance_frequency_in_sec": "14400"
   },
   "keywords": [ {

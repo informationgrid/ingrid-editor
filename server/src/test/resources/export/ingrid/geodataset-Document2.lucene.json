@@ -47,6 +47,7 @@
     "status_ref_uri": "/codelist/523/6",
     "maintenance_frequency": "kontinuierlich (benutzerdefiniert)",
     "maintenance_frequency_ref_uri": "/codelist/518/1",
+    "maintenance_note": "Test-Erläuterungen 2",
     "user_defined_maintenance_frequency_in_sec": "7776000"
   },
   "keywords": [ {
@@ -162,7 +163,7 @@
     "parent_identifier": "ueber-id",
     "datasource_identifier": "https://registry.gdi-de.org/id/test-catalog/test-identifikator",
     "spatial_representation": {
-      "types": [ "grid", "tin" ],
+      "types": [ "Raster, Gitter", "TIN" ],
       "grid": {
         "axes": [ {
           "label": "Spalte",
@@ -303,11 +304,15 @@
         "parameter": "kk"
       } ]
     },
-    "spatial_resolution_scale": {
+    "spatial_resolution_scale": [ {
       "scale": 15,
-      "resolution_ground": 30.0,
-      "resolution_scan": 400.0
-    },
+      "resolution_ground_in_m": 30.0,
+      "resolution_scan_dpi": 400.0
+    }, {
+      "scale": 4,
+      "resolution_ground_in_m": 5.0,
+      "resolution_scan_dpi": 6.0
+    } ],
     "lineage": {
       "statement": "Fachliche Grundlage Text"
     },

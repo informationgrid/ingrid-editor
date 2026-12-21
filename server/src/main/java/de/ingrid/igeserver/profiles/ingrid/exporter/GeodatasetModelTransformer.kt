@@ -19,7 +19,6 @@
  */
 package de.ingrid.igeserver.profiles.ingrid.exporter
 
-import de.ingrid.igeserver.ServerException
 import de.ingrid.igeserver.exporter.TransformationTools
 import de.ingrid.igeserver.persistence.postgresql.jpa.model.ige.Catalog
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.Quality
@@ -35,7 +34,6 @@ import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresen
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationGrid
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationGridRectified
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationGridReferenced
-import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationType
 import de.ingrid.igeserver.profiles.ingrid.exporter.model.lucene.SpatialRepresentationVector
 import de.ingrid.igeserver.utils.getString
 
@@ -310,7 +308,7 @@ open class GeodatasetModelTransformer(transformerConfig: TransformerConfig) : In
                 },
                 datasourceIdentifier = resourceIdentifier,
                 spatialRepresentation = getSpatialRepresentation(),
-                spatialResolutionScale = (data.resolution?.firstOrNull() ?: data.service.resolution?.firstOrNull())?.let {
+                spatialResolutionScale = (data.resolution?.takeIf { it.isNotEmpty() } ?: data.service.resolution).orEmpty().map {
                     LuceneSpatialResolutionScale(
                         scale = it.denominator,
                         resolutionGround = it.distanceMeter?.toDouble(),
@@ -361,17 +359,7 @@ open class GeodatasetModelTransformer(transformerConfig: TransformerConfig) : In
     }
 
     fun getSpatialRepresentation(): SpatialRepresentation {
-        val types = data.spatialRepresentationType?.map { type ->
-            when (type.key) {
-                "1" -> SpatialRepresentationType.VECTOR
-                "2" -> SpatialRepresentationType.GRID
-                "3" -> SpatialRepresentationType.TEXT
-                "4" -> SpatialRepresentationType.TIN
-                "5" -> SpatialRepresentationType.STEREOMODEL
-                "6" -> SpatialRepresentationType.VIDEO
-                else -> throw ServerException.withReason("Unsupported spatial representation type: ${type.key}")
-            }
-        } ?: emptyList()
+        val types = data.spatialRepresentationType?.mapNotNull { codelists.getValue("526", it) } ?: emptyList()
 
         return SpatialRepresentation(
             types,

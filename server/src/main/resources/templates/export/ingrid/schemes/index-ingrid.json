@@ -2367,6 +2367,10 @@
                     "/codelist/1234/3"
                   ]
                 },
+                "maintenance_note": {
+                  "type": "string",
+                  "description": "Enthält eine Beschreibung des Pflegeintervalls des Datensatzes."
+                },
                 "user_defined_maintenance_frequency": {
                   "type": "string",
                   "description": "Enthält das benutzerdefinierte Pflegeintervall des Datensatzes. Die Einheit wird durch `user_defined_maintenance_frequency_unit` angegeben.",
@@ -2836,34 +2840,37 @@
               }
             },
             "spatial_resolution_scale": {
-              "type": "object",
+              "type": "array",
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution`\n\n> Nur Datensätze. Ein `gmd:MD_Resolution` enthält entweder `gmd:equivalentScale` oder\n> `gmd:distance`. Schreiben: ein `gmd:MD_Resolution` je gesetztem Unterfeld.\n"
               },
               "unevaluatedProperties": false,
-              "properties": {
-                "scale": {
-                  "type": "integer",
-                  "description": "Angabe des Erstellungsmaßstabs",
-                  "x-transform": {
-                    "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:equivalentScale/gmd:MD_RepresentativeFraction/gmd:denominator/gco:Integer`\n"
+              "items": {
+                "type": "object",
+                "properties": {
+                  "scale": {
+                    "type": "integer",
+                    "description": "Angabe des Erstellungsmaßstabs",
+                    "x-transform": {
+                      "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:equivalentScale/gmd:MD_RepresentativeFraction/gmd:denominator/gco:Integer`\n"
+                    },
+                    "examples": [
+                      "25000 für 1:25.000"
+                    ]
                   },
-                  "examples": [
-                    "25000 für 1:25.000"
-                  ]
-                },
-                "resolution_ground": {
-                  "type": "number",
-                  "description": "Bodenauflösung in Metern",
-                  "x-transform": {
-                    "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:distance/gco:Distance`\n\n> In Meter, geschrieben mit `@uom=\"m\"`. Lesen: `gco:Distance` mit anderer Einheit als `dpi`,\n> umgerechnet nach `@uom`.\n"
-                  }
-                },
-                "resolution_scan": {
-                  "type": "number",
-                  "description": "Scan-Auflösung in DPI",
-                  "x-transform": {
-                    "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:distance/gco:Distance`\n\n> In dpi: `gco:Distance` mit `@uom=\"dpi\"`.\n"
+                  "resolution_ground_in_m": {
+                    "type": "number",
+                    "description": "Bodenauflösung in Metern",
+                    "x-transform": {
+                      "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:distance/gco:Distance`\n\n> In Meter, geschrieben mit `@uom=\"m\"`. Lesen: `gco:Distance` mit anderer Einheit als `dpi`,\n> umgerechnet nach `@uom`.\n"
+                    }
+                  },
+                  "resolution_scan_dpi": {
+                    "type": "number",
+                    "description": "Scan-Auflösung in DPI",
+                    "x-transform": {
+                      "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:distance/gco:Distance`\n\n> In dpi: `gco:Distance` mit `@uom=\"dpi\"`.\n"
+                    }
                   }
                 }
               }
@@ -4390,6 +4397,10 @@
                     "/codelist/1234/3"
                   ]
                 },
+                "maintenance_note": {
+                  "type": "string",
+                  "description": "Enthält eine Beschreibung des Pflegeintervalls des Datensatzes."
+                },
                 "user_defined_maintenance_frequency": {
                   "type": "string",
                   "description": "Enthält das benutzerdefinierte Pflegeintervall des Datensatzes. Die Einheit wird durch `user_defined_maintenance_frequency_unit` angegeben.",
@@ -4859,34 +4870,37 @@
               }
             },
             "spatial_resolution_scale": {
-              "type": "object",
+              "type": "array",
               "x-transform": {
                 "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution`\n\n> Nur Datensätze. Ein `gmd:MD_Resolution` enthält entweder `gmd:equivalentScale` oder\n> `gmd:distance`. Schreiben: ein `gmd:MD_Resolution` je gesetztem Unterfeld.\n"
               },
               "unevaluatedProperties": false,
-              "properties": {
-                "scale": {
-                  "type": "integer",
-                  "description": "Angabe des Erstellungsmaßstabs",
-                  "x-transform": {
-                    "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:equivalentScale/gmd:MD_RepresentativeFraction/gmd:denominator/gco:Integer`\n"
+              "items": {
+                "type": "object",
+                "properties": {
+                  "scale": {
+                    "type": "integer",
+                    "description": "Angabe des Erstellungsmaßstabs",
+                    "x-transform": {
+                      "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:equivalentScale/gmd:MD_RepresentativeFraction/gmd:denominator/gco:Integer`\n"
+                    },
+                    "examples": [
+                      "25000 für 1:25.000"
+                    ]
                   },
-                  "examples": [
-                    "25000 für 1:25.000"
-                  ]
-                },
-                "resolution_ground": {
-                  "type": "number",
-                  "description": "Bodenauflösung in Metern",
-                  "x-transform": {
-                    "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:distance/gco:Distance`\n\n> In Meter, geschrieben mit `@uom=\"m\"`. Lesen: `gco:Distance` mit anderer Einheit als `dpi`,\n> umgerechnet nach `@uom`.\n"
-                  }
-                },
-                "resolution_scan": {
-                  "type": "number",
-                  "description": "Scan-Auflösung in DPI",
-                  "x-transform": {
-                    "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:distance/gco:Distance`\n\n> In dpi: `gco:Distance` mit `@uom=\"dpi\"`.\n"
+                  "resolution_ground_in_m": {
+                    "type": "number",
+                    "description": "Bodenauflösung in Metern",
+                    "x-transform": {
+                      "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:distance/gco:Distance`\n\n> In Meter, geschrieben mit `@uom=\"m\"`. Lesen: `gco:Distance` mit anderer Einheit als `dpi`,\n> umgerechnet nach `@uom`.\n"
+                    }
+                  },
+                  "resolution_scan_dpi": {
+                    "type": "number",
+                    "description": "Scan-Auflösung in DPI",
+                    "x-transform": {
+                      "iso19139-2007": "# Lesen & schreiben\n\n`gmd:identificationInfo/*/gmd:spatialResolution/gmd:MD_Resolution/gmd:distance/gco:Distance`\n\n> In dpi: `gco:Distance` mit `@uom=\"dpi\"`.\n"
+                    }
                   }
                 }
               }

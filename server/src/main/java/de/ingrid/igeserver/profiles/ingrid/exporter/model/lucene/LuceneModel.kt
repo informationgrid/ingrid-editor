@@ -231,6 +231,8 @@ data class LuceneTemporal(
     val maintenanceFrequency: String? = null,
     @JsonProperty("maintenance_frequency_ref_uri")
     val maintenanceFrequencyRefUri: String? = null,
+    @JsonProperty("maintenance_note")
+    val maintenanceNote: String? = null,
     @JsonProperty("user_defined_maintenance_frequency_in_sec")
     val userDefinedMaintenanceFrequencyInSec: String? = null,
 )
@@ -355,7 +357,7 @@ data class LuceneIngrid(
     @JsonProperty("data_quality")
     val dataQuality: LuceneDataQuality? = null,
     @JsonProperty("spatial_resolution_scale")
-    val spatialResolutionScale: LuceneSpatialResolutionScale? = null,
+    val spatialResolutionScale: List<LuceneSpatialResolutionScale> = emptyList(),
     @JsonProperty("cross_references")
     val crossReferences: List<LuceneCrossReference> = emptyList(),
     val lineage: LuceneLineage? = null,
@@ -384,9 +386,9 @@ data class LuceneIngrid(
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 data class LuceneSpatialResolutionScale(
     val scale: Int? = null,
-    @JsonProperty("resolution_ground")
+    @JsonProperty("resolution_ground_in_m")
     val resolutionGround: Double? = null,
-    @JsonProperty("resolution_scan")
+    @JsonProperty("resolution_scan_dpi")
     val resolutionScan: Double? = null,
 )
 
@@ -498,7 +500,7 @@ data class LuceneDoi(
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 data class SpatialRepresentation(
-    val types: List<SpatialRepresentationType>,
+    val types: List<String>,
     val vector: List<SpatialRepresentationVector> = emptyList(),
     val grid: SpatialRepresentationGrid? = null,
 )
@@ -555,26 +557,6 @@ data class SpatialRepresentationVector(
     val geometryType: String? = null,
     val number: Int? = null,
 )
-
-enum class SpatialRepresentationType {
-    @JsonProperty("text")
-    TEXT,
-
-    @JsonProperty("vector")
-    VECTOR,
-
-    @JsonProperty("tin")
-    TIN,
-
-    @JsonProperty("video")
-    VIDEO,
-
-    @JsonProperty("stereomodel")
-    STEREOMODEL,
-
-    @JsonProperty("grid")
-    GRID,
-}
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 data class LuceneReference(

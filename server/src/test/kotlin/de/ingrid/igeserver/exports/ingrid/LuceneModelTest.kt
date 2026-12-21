@@ -313,6 +313,7 @@ class LuceneModelTest : GeodatasetBase() {
             val input = SchemaUtils.getJsonFileContent("/export/ingrid/geo-dataset.minimal.sample.json")
             val doc = convertToDocument(input)
             val maintenanceInformation = doc.data.putObject("maintenanceInformation")
+            maintenanceInformation.put("description", "Maintained every two hours")
             val userDefinedMaintenanceFrequency = maintenanceInformation.putObject("userDefinedMaintenanceFrequency")
             userDefinedMaintenanceFrequency.put("number", 2)
             userDefinedMaintenanceFrequency.putObject("unit").put("key", "3")
@@ -320,6 +321,7 @@ class LuceneModelTest : GeodatasetBase() {
             val result = luceneExporter.run(doc, "test-catalog", ExportOptions(includeDraft = false))
 
             result.get("temporal").get("user_defined_maintenance_frequency_in_sec").asString() shouldBe "7200"
+            result.get("temporal").get("maintenance_note").asString() shouldBe "Maintained every two hours"
         }
 
         should("export time-reference range data in Lucene temporal") {
