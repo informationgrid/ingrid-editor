@@ -325,7 +325,7 @@ open class GeodatasetMapper(isoData: IsoImportData) : GeneralMapper(isoData) {
                 )
             } else if (report.dqCompletenessCommission != null) {
                 QualityInfo(
-                    "completenessCommission",
+                    "completenessComission",
                     "7109",
                     report.dqCompletenessCommission,
                 )
